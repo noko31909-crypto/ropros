@@ -5,6 +5,7 @@ import { Send, Trash2 } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabaseClient";
 import { useAuth } from "@/components/auth/auth-provider";
 import { Avatar } from "@/components/auth/avatar";
+import { MakerLink } from "@/components/makers/maker-link";
 import { useToast } from "@/components/ui/toast";
 import { useLocale, useMessages } from "@/components/i18n/locale-provider";
 import { LOCALE_TAG } from "@/lib/i18n/config";
@@ -98,7 +99,7 @@ export function Comments({ postId, postAuthorId, onCountChange }: { postId: stri
                 <span className="shrink-0"><Avatar name={c.author} size="sm" level={c.authorLevel} /></span>
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-baseline gap-x-2 text-xs">
-                    <span className="font-semibold text-fg">@{c.author}</span>
+                    <MakerLink name={c.author} className="font-semibold text-fg" />
                     {c.user_id === postAuthorId && <span className="rounded-full border border-line px-1.5 font-mono text-[10px] text-fg-subtle">{t.authorBadge}</span>}
                     <span className="font-mono text-[11px] text-fg-subtle">{dateFmt.format(new Date(c.created_at))}</span>
                   </p>

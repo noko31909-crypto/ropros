@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { BookOpen, Heart, X } from "lucide-react";
 import { Avatar } from "@/components/auth/avatar";
+import { MakerLink } from "@/components/makers/maker-link";
 import { useMessages } from "@/components/i18n/locale-provider";
 import { community } from "@/lib/i18n/messages/community";
 import { Comments } from "./comments";
@@ -53,7 +54,7 @@ export function PostDialog({ post, guideTitle, onClose, onCountChange }: { post:
             <div className="min-w-0 flex-1">
               <h2 id={`post-title-${post.id}`} className="text-lg font-semibold leading-snug text-fg">{post.title}</h2>
               <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-fg-muted">
-                <span>@{post.author}</span>
+                <MakerLink name={post.author} className="font-medium" />
                 <span className="inline-flex items-center gap-1 font-mono text-xs"><Heart className="h-3.5 w-3.5" aria-hidden />{t.dialog.likes(post.likes_count)}</span>
               </p>
               {guide && (

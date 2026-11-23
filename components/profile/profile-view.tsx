@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { clsx } from "clsx";
-import { Bug, CheckCircle2, Crown, Heart, Layers, ListChecks, Lock, LogOut, Package, ShieldAlert, Terminal, type LucideIcon } from "lucide-react";
+import { Bug, CheckCircle2, Crown, Heart, Layers, ListChecks, Lock, LogOut, Package, ShieldAlert, Terminal, UserRound, type LucideIcon } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabaseClient";
 import { levelBand, useAuth } from "@/components/auth/auth-provider";
 import { Avatar } from "@/components/auth/avatar";
@@ -23,6 +23,8 @@ import { WorkbenchSummary } from "@/components/workbench/workbench-summary";
 import { DeleteAccount } from "./delete-account";
 import { useIsAdmin } from "@/components/moderation/use-is-admin";
 import { moderationMessages } from "@/lib/i18n/messages/moderation";
+import { makerMessages } from "@/lib/i18n/messages/makers";
+import { makerHref } from "@/lib/makers";
 
 type Stats = { simulated: number; completed: number; posts: number; working: number; debugging: number; likes: number };
 type XpEvent = { id: number; reason: string; amount: number; created_at: string };
@@ -57,6 +59,7 @@ export function ProfileView() {
   const { saved, where: savedWhere } = useSavedBuilds();
   const isAdmin = useIsAdmin();
   const mod = useMessages(moderationMessages).admin;
+  const mk = useMessages(makerMessages);
   const savedProjects = saved.map((s) => getProject(s)).filter((p) => p !== undefined);
 
   useEffect(() => {
@@ -113,6 +116,7 @@ export function ProfileView() {
   }
 
   const band = levelBand(profile);
+  const publicHref = makerHref(profile.name);
   const levelTitle = c.levels[band.idx] ?? "";
   const dateFmt = new Intl.DateTimeFormat(LOCALE_TAG[locale], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const unlockedCount = stats ? ACHIEVEMENTS.filter((a) => a.test(stats, profile.level)).length : 0;
@@ -135,6 +139,11 @@ export function ProfileView() {
               <div className="h-full rounded-full bg-gradient-to-r from-signal to-accent transition-[width] duration-700 motion-reduce:transition-none" style={{ width: `${band.pct}%` }} />
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
+              {publicHref && (
+                <Link href={publicHref} className="inline-flex h-9 items-center gap-2 rounded-xl border border-line px-3 text-sm text-fg-muted hover:text-fg">
+                  <UserRound className="h-4 w-4" aria-hidden />{mk.publicPage}
+                </Link>
+              )}
               <button type="button" onClick={() => void signOut()} className="inline-flex h-9 items-center gap-2 rounded-xl border border-line px-3 text-sm text-fg-muted hover:text-fg">
                 <LogOut className="h-4 w-4" aria-hidden />{t.signOut}
               </button>

@@ -3,6 +3,7 @@
 import { clsx } from "clsx";
 import { Heart, MessageCircle } from "lucide-react";
 import { Avatar } from "@/components/auth/avatar";
+import { MakerLink } from "@/components/makers/maker-link";
 import { useMessages } from "@/components/i18n/locale-provider";
 import { community } from "@/lib/i18n/messages/community";
 import { DeletePost } from "./delete-post";
@@ -38,7 +39,7 @@ export function PostCard({ post, liked, mine, onLike, onDeleted, onOpen }: { pos
       <div className="flex flex-wrap items-center gap-2 p-2.5 sm:gap-3 sm:p-4">
         <span className="hidden sm:inline-flex"><Avatar name={post.author} size="sm" level={post.authorLevel} /></span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[12px] font-semibold text-fg sm:text-sm">@{post.author}</p>
+          <p className="truncate text-[12px] font-semibold text-fg sm:text-sm"><MakerLink name={post.author} /></p>
           {mine && <span className="mt-1 hidden items-center rounded-full border border-accent/40 bg-accent-soft px-2 py-0.5 text-[10.5px] font-semibold text-accent sm:inline-flex">{t.you}</span>}
         </div>
         {onOpen && (
