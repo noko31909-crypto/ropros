@@ -6,7 +6,7 @@ export const guideMessages = defineMessages({
     hub: "Project Hub", robotics: "Robotics", iot: "IoT", breadcrumb: "Breadcrumb",
     buildHours: (h: number) => `${h} h build`, xpReward: (n: number) => `+${n} XP`,
     welcome: "Welcome to the build", stepsCount: (n: number) => `${n} steps`, partsCount: (n: number) => `${n} parts`,
-    save: "Save guide", saved: "Saved", savedToast: "Guide saved on this device",
+    save: "Save guide", saved: "Saved", savedToast: "Guide saved on this device", savedToastAccount: "Guide saved to your account",
     tabs: { parts: "Parts", wiring: "Wiring diagram", steps: "Steps", code: "Code", troubleshooting: "Troubleshooting", label: "Guide sections", all: "All sections", showAll: "Show all", tabbed: "Tabbed view" },
     parts: { caption: "Parts list", part: "Part", qty: "Qty", spec: "Spec", role: "Role", optional: "optional", optionalShort: "opt." },
     diagram: {
@@ -27,13 +27,14 @@ export const guideMessages = defineMessages({
       xpGained: (n: number) => `+${n} XP`, savedNoXp: "Progress saved",
     },
     sim: { title: "Serial Monitor", running: "running", idle: "idle", finished: "done", close: "Close simulator", baud: (n: number) => `${n} baud`, leds: "Board LEDs" },
+    serial: { title: "Watch the real board", body: (baud: number) => `Uploaded the sketch? Open the serial monitor at ${baud} baud to see what your board prints.`, cta: "Open serial monitor" },
     notFound: { title: "Guide not found", body: "This build doesn’t exist or was moved.", back: "Back to Project Hub" },
   },
   ru: {
     hub: "Project Hub", robotics: "Робототехника", iot: "IoT", breadcrumb: "Хлебные крошки",
     buildHours: (h: number) => `${h.toLocaleString("ru-RU")} ч сборки`, xpReward: (n: number) => `+${n} XP`,
     welcome: "Добро пожаловать в сборку", stepsCount: (n: number) => `${n} ${ruPlural(n, "шаг", "шага", "шагов")}`, partsCount: (n: number) => `${n} ${ruPlural(n, "деталь", "детали", "деталей")}`,
-    save: "Сохранить гайд", saved: "Сохранено", savedToast: "Гайд сохранён на этом устройстве",
+    save: "Сохранить гайд", saved: "Сохранено", savedToast: "Гайд сохранён на этом устройстве", savedToastAccount: "Гайд сохранён в аккаунте",
     tabs: { parts: "Детали", wiring: "Схема", steps: "Шаги", code: "Код", troubleshooting: "Неполадки", label: "Разделы гайда", all: "Все разделы", showAll: "Показать всё", tabbed: "Вкладки" },
     parts: { caption: "Список деталей", part: "Деталь", qty: "Кол-во", spec: "Характеристики", role: "Назначение", optional: "опционально", optionalShort: "опц." },
     diagram: {
@@ -54,13 +55,14 @@ export const guideMessages = defineMessages({
       xpGained: (n: number) => `+${n} XP`, savedNoXp: "Прогресс сохранён",
     },
     sim: { title: "Монитор порта", running: "работает", idle: "ожидание", finished: "готово", close: "Закрыть симулятор", baud: (n: number) => `${n} бод`, leds: "Светодиоды платы" },
+    serial: { title: "Посмотрите на настоящую плату", body: (baud: number) => `Загрузили скетч? Откройте Serial-монитор на ${baud} бод и посмотрите, что печатает плата.`, cta: "Открыть Serial-монитор" },
     notFound: { title: "Гайд не найден", body: "Такой сборки нет или она перемещена.", back: "Вернуться в Project Hub" },
   },
   kk: {
     hub: "Project Hub", robotics: "Робототехника", iot: "IoT", breadcrumb: "Навигация жолы",
     buildHours: (h: number) => `${h.toLocaleString("kk-KZ")} сағ құрастыру`, xpReward: (n: number) => `+${n} XP`,
     welcome: "Құрастыруға қош келдіңіз", stepsCount: (n: number) => `${n} қадам`, partsCount: (n: number) => `${n} бөлшек`,
-    save: "Нұсқаулықты сақтау", saved: "Сақталды", savedToast: "Нұсқаулық осы құрылғыда сақталды",
+    save: "Нұсқаулықты сақтау", saved: "Сақталды", savedToast: "Нұсқаулық осы құрылғыда сақталды", savedToastAccount: "Нұсқаулық аккаунтта сақталды",
     tabs: { parts: "Бөлшектер", wiring: "Схема", steps: "Қадамдар", code: "Код", troubleshooting: "Ақаулар", label: "Нұсқаулық бөлімдері", all: "Барлық бөлімдер", showAll: "Барлығын көрсету", tabbed: "Қойындылар" },
     parts: { caption: "Бөлшектер тізімі", part: "Бөлшек", qty: "Саны", spec: "Сипаттамасы", role: "Мақсаты", optional: "міндетті емес", optionalShort: "қос." },
     diagram: {
@@ -81,6 +83,7 @@ export const guideMessages = defineMessages({
       xpGained: (n: number) => `+${n} XP`, savedNoXp: "Прогресс сақталды",
     },
     sim: { title: "Порт мониторы", running: "жұмыс істеуде", idle: "күту", finished: "дайын", close: "Симуляторды жабу", baud: (n: number) => `${n} бод`, leds: "Тақта жарықдиодтары" },
+    serial: { title: "Нақты тақтаны бақылаңыз", body: (baud: number) => `Скетчті жүктедіңіз бе? Тақта не басып шығаратынын көру үшін Serial-мониторды ${baud} бодпен ашыңыз.`, cta: "Serial-мониторды ашу" },
     notFound: { title: "Нұсқаулық табылмады", body: "Мұндай құрастыру жоқ немесе ол көшірілген.", back: "Project Hub-қа оралу" },
   },
 });
