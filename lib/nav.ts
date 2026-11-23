@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Bot, Boxes, CircuitBoard, Cpu, Layers, PackageSearch, Radio, ShoppingCart, Usb, Users, Wrench } from "lucide-react";
+import { Bot, Boxes, CircuitBoard, Cpu, Layers, PackageSearch, Radio, Route, ShoppingCart, Usb, Users, Wrench } from "lucide-react";
 import type { common } from "@/lib/i18n/messages/common";
 
 type T = (typeof common)["en"];
@@ -13,6 +13,7 @@ export function buildNav(t: T): NavItem[] {
   return [
     { key: "projects", label: t.nav.hub, icon: CircuitBoard, children: [
       { label: t.nav.allBuilds, href: "/projects", description: t.nav.allBuildsDesc, icon: Layers },
+      { label: t.nav.tracks, href: "/tracks", description: t.nav.tracksDesc, icon: Route },
       { label: t.nav.robotics, href: "/projects?category=robotics", description: t.nav.roboticsDesc, icon: Bot },
       { label: "Arduino", href: "/projects?board=arduino", description: t.nav.arduinoDesc, icon: Cpu },
       { label: "ESP32", href: "/projects?board=esp32", description: t.nav.esp32Desc, icon: Radio },
@@ -31,6 +32,7 @@ export function buildFooter(t: T): { title: string; links: NavLink[] }[] {
   return [
     { title: t.footer.build, links: [
       { label: t.nav.hub, href: "/projects" },
+      { label: t.nav.tracks, href: "/tracks" },
       { label: t.nav.robotics, href: "/projects?category=robotics" },
       { label: t.nav.components, href: "/components" },
     ]},
@@ -50,7 +52,7 @@ export function buildFooter(t: T): { title: string; links: NavLink[] }[] {
 export function sectionOf(pathname: string): string {
   if (pathname === "/") return "home";
   if (pathname.startsWith("/profile")) return "profile";
-  if (pathname.startsWith("/projects")) return "projects";
+  if (pathname.startsWith("/projects") || pathname.startsWith("/tracks")) return "projects";
   if (pathname.startsWith("/components")) return "components";
   if (pathname.startsWith("/finder") || pathname.startsWith("/shopping")) return "finder";
   if (pathname.startsWith("/serial")) return "serial";

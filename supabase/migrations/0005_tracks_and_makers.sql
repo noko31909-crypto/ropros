@@ -80,16 +80,19 @@ grant  execute on function public.claim_track_bonus(text) to authenticated;
 
 -- The signed-in maker's standing on every track. Security invoker: it reads only what RLS already
 -- lets them read (their own progress and XP, published tracks).
-create or replace function public.my_track_progress()
-returns table (slug text, total integer, done integer, claimed boolean)
+drop function if exists public.my_track_progress();
+create function public.my_track_progress()
+returns table (slug text, total integer, done integer, claimed boolean, done_guides text[])
 language sql stable set search_path = '' as $my_track_progress$
   select t.slug,
          count(s.project_id)::integer,
          count(up.project_id)::integer,
          exists (select 1 from public.xp_events e
-                  where e.user_id = auth.uid() and e.reason = 'track' and e.ref_id = t.id)
+                  where e.user_id = auth.uid() and e.reason = 'track' and e.ref_id = t.id),
+         coalesce(array_agg(p.slug order by s.position) filter (where up.project_id is not null and p.slug is not null), '{}')
     from public.learning_tracks t
     join public.learning_track_steps s on s.track_id = t.id
+    left join public.projects p on p.id = s.project_id
     left join public.user_progress up
       on up.project_id = s.project_id and up.user_id = auth.uid() and up.status = 'completed'
    where t.is_published

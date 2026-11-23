@@ -1,15 +1,17 @@
 import Link from "next/link";
-import { ArrowRight, Bot, Boxes, Cpu, PackageSearch, Radio, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, Bot, Boxes, Cpu, PackageSearch, Radio, Trophy, Users, type LucideIcon } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
 import { IntroVideo } from "@/components/home/intro-video";
-import { ProjectCard } from "@/components/cards/project-card";
+import { PlatformPill, ProjectCard } from "@/components/cards/project-card";
 import { WorkbenchSummary } from "@/components/workbench/workbench-summary";
 import { getLocale } from "@/lib/i18n/server";
 import { home } from "@/lib/i18n/messages/home";
 import { components } from "@/lib/i18n/messages/components";
 import { finder } from "@/lib/i18n/messages/finder";
-import { CATALOG_COUNTS, FEATURED } from "@/lib/projects";
+import { trackMessages } from "@/lib/i18n/messages/tracks";
+import { CATALOG_COUNTS, FEATURED, getProject } from "@/lib/projects";
+import { TRACKS } from "@/lib/tracks";
 
 function SectionHeading({ title, href, cta }: { title: string; href: string; cta: string }) {
   return (
@@ -40,6 +42,9 @@ export default async function HomePage() {
   const locale = await getLocale();
   const t = home[locale];
   const lib = components[locale];
+  const tm = trackMessages[locale];
+  // The platforms a track uses, as the same neon pills the cards carry.
+  const boardsOf = (guides: readonly string[]) => [...new Set(guides.flatMap((slug) => { const p = getProject(slug); return p ? [p.board] : []; }))];
   // Icons carry the platform colours of the card pills (Arduino teal, ESP32 orange, Raspberry Pi pink).
   const platforms: [string, string, string, LucideIcon, string][] = [
     ["Arduino", "/projects?board=arduino", t.platforms.arduino, Cpu, "text-signal"],
@@ -94,6 +99,27 @@ export default async function HomePage() {
           {/* A fixed grid (one aspect ratio) so the six cards end level, unlike the hub's masonry. */}
           <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-6 lg:grid-cols-3">
             {FEATURED.slice(0, 6).map((p) => <ProjectCard key={p.slug} project={p} locale={locale} />)}
+          </div>
+        </Container>
+      </section>
+
+      <section className="pt-14 sm:pt-28">
+        <Container>
+          <SectionHeading title={tm.homeTitle} href="/tracks" cta={tm.homeCta} />
+          {/* A swipeable row on phones, a grid from tablets up. */}
+          <div className="-mx-5 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:mt-10 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-5">
+            {TRACKS.map((track) => (
+              <Link key={track.slug} href={`/tracks#${track.slug}`}
+                className="group flex w-[78%] shrink-0 snap-start flex-col rounded-[28px] border border-line bg-ink-850 p-5 transition-colors hover:border-accent/40 sm:w-auto">
+                <div className="flex flex-wrap gap-1.5">{boardsOf(track.guides).map((b) => <PlatformPill key={b} board={b} />)}</div>
+                <h3 className="mt-4 text-lg font-semibold leading-snug text-fg transition-colors group-hover:text-accent">{track.title[locale]}</h3>
+                <p className="mt-2 line-clamp-3 text-sm text-fg-muted">{track.summary[locale]}</p>
+                <p className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-4 text-xs text-fg-muted">
+                  <span>{tm.guides(track.guides.length)}</span>
+                  <span className="inline-flex items-center gap-1 font-semibold text-accent"><Trophy className="h-3.5 w-3.5" aria-hidden />{tm.bonus(track.bonus)}</span>
+                </p>
+              </Link>
+            ))}
           </div>
         </Container>
       </section>

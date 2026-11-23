@@ -54,6 +54,8 @@ select qa.deny('tracks: cannot change a bonus', $q$update public.learning_tracks
 select qa.deny('tracks: cannot add steps', 'insert into public.learning_track_steps (track_id, position, project_id) select id, 9, ' || quote_literal(:'plant') || ' from public.learning_tracks where slug = ''qa-track-a''');
 select qa.deny('tracks: cannot write XP directly', 'insert into public.xp_events (user_id, reason, ref_id, amount) values (auth.uid(), ''track'', gen_random_uuid(), 1000)');
 select qa.eq('tracks: progress counts finished guides', $q$select total || '/' || done || '/' || claimed from public.my_track_progress() where slug = 'qa-track-a'$q$, '2/2/false');
+select qa.eq('tracks: progress lists the finished guides in track order', $q$select array_to_string(done_guides, ',') from public.my_track_progress() where slug = 'qa-track-a'$q$, 'obstacle-avoiding-robot,line-follower');
+select qa.eq('tracks: an untouched track lists no finished guides', $q$select done || '/' || cardinality(done_guides) from public.my_track_progress() where slug = 'qa-track-b'$q$, '0/0');
 select qa.eq('tracks: an unfinished track pays nothing', $q$select status from public.claim_track_bonus('qa-track-b')$q$, 'incomplete');
 select qa.eq('tracks: a finished track pays its bonus', $q$select status from public.claim_track_bonus('qa-track-a')$q$, 'awarded');
 select qa.eq('tracks: the bonus lands in XP', 'select xp::text from public.users where id = auth.uid()', '200');
