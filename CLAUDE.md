@@ -1,17 +1,20 @@
 # ropros — project context for Claude Code
 
 ropros is a premium maker platform: a repository of hardware builds (166 Arduino/ESP32/Raspberry Pi builds, 40 robotics guides)
-with an AI Project Finder, an AI build assistant, a component library and a community showcase.
+with a Project Finder (match the parts you own, kept as your workbench), a shopping list, a browser serial monitor,
+site search, a component library and a community showcase with comments. No AI features: the assistant and the project
+generator were removed; don't add AI wording or AI-styled UI back without the owner asking.
 
 ## Stack
 - Next.js (App Router) + TypeScript (strict) + Tailwind CSS v4 + lucide-react
 - Supabase (Postgres + Auth + Storage). Schema: `supabase/migrations/0001_init.sql` + `0002_security_hardening.sql`
-  (dashboard copies in `supabase/dashboard/` (6a–6e, run in order; max 2 functions per file, unique dollar tags — the SQL editor mis-parses bigger scripts); keep their comments free of quotes and semicolons for the SQL editor)
+  + `0003_workbench_comments.sql` + `0004_moderation_notifications.sql` (dashboard copies in `supabase/dashboard/` (6a–6e, 7a–7b, 8a–8g, 9a, run in order; max 2 functions per file, unique dollar tags — the SQL editor mis-parses bigger scripts); keep their comments free of quotes and semicolons for the SQL editor).
+  Attack tests: `supabase/tests/run.sh` against a throwaway local Postgres (CI runs it); every new rule or limit gets a check there, limits also a parallel one.
 - zod for every external input. Versions are pinned exactly in package.json; verify they are current before installing.
 
 ## Design system (do not drift)
 - Dark by default. Tokens live in `app/globals.css` (@theme): ink-950…700 slate surfaces, `line` hairlines,
-  `accent` #FF7A1A neon orange = primary actions, `signal` #2EE6C9 electric teal = AI features and live states only.
+  `accent` #FF7A1A neon orange = primary actions, `signal` #2EE6C9 electric teal = live states and the Arduino pill only.
 - Logo gradient (#EFB3A3 → #A5A57A) only for the wordmark and one display phrase per page.
 - Type: IBM Plex Sans (UI), JetBrains Mono (pins, code), Gloock (display). Respect prefers-reduced-motion.
 - Cards: Pinterest-style masonry (`columns-*`, `break-inside-avoid`), rounded-[28px], image on top, neon platform pill
@@ -23,29 +26,55 @@ with an AI Project Finder, an AI build assistant, a component library and a comm
   switched by `components/i18n/locale-switcher.tsx`. Every new UI string goes into all three languages.
 - `components/auth/auth-provider.tsx` — session, profile (XP/level from `public.users`), sign-in modal (`useAuth()`)
 - `lib/nav.ts` — single nav config (header, mobile, footer)
-- `lib/finder/*` — part normalization + matcher (pure, tested in `tests/finder.test.ts`); API at `app/api/finder/route.ts`
+- `content/guides/*.ts` — the guides. After adding or editing one, run `node --experimental-strip-types scripts/guides-index.ts`:
+  it regenerates `index.ts` (all guides, server only), `catalog.ts` (card fields for hub/home/profile), `finder.ts`
+  (what the parts finder searches) and `slugs.ts` (the 404 check in `proxy.ts`). Tests fail if they are stale.
+- `lib/finder/*` — part normalization + matcher (pure, tested in `tests/finder.test.ts`), searching every guide; page at `/finder`
+  (old `/ai/*` links redirect there, `next.config.ts`), API at `app/api/finder/route.ts`. `lib/parts-catalog.ts` must know every
+  part a guide requires (tests check it), so it can be owned, matched and shopped for.
+- Workbench (parts you own): `components/workbench/workbench-provider.tsx` (`useWorkbench()`): `public.user_parts` when signed in,
+  local storage (`ropros:workbench`) for guests, merged into the account on sign-in. The Finder desk is the workbench;
+  guide parts tables tick owned parts; `WorkbenchSummary` on home and profile.
+- `/shopping` — missing parts for saved builds (`lib/saved.ts`) minus the workbench (`lib/shopping.ts`, store search links, no affiliate tags).
+- `/serial` — Web Serial monitor (`components/serial/serial-monitor.tsx`, `lib/serial.ts`); guide code tabs link to it with the sketch's baud.
+- Search: `components/search/site-search.tsx` (header button, Ctrl/⌘+K, "/"), index in `lib/search.ts` (lazy-loaded).
+- Community: `components/community/*` — feed, share modal, `post-dialog.tsx` + `comments.tsx` (comments), `build-logs.tsx`
+  ("Built by the community" + "I built this" on guide pages; posts link to a guide through `community_posts.project_id`).
+- `/privacy`, `/terms` — text in `lib/i18n/messages/legal.ts`; keep them in step with what the site stores. Contact = `CONTACT_EMAIL`
+  (server env), else the GitHub issues link.
+- Saved builds: `components/saved/saved-provider.tsx` (`useSavedBuilds()`): `public.saved_builds` when signed in, local storage for guests.
+- Moderation: report buttons (`components/community/report-dialog.tsx`), `/admin` (`components/moderation/admin-panel.tsx`).
+  Moderators are rows in `public.app_admins`, added in the SQL editor only; every action is a DB function that re-checks `is_admin()`.
+  Hidden posts are visible only to their author and moderators; banned makers cannot post, comment, like, report or upload.
+- Notifications: `components/notifications/notification-bell.tsx` (comments on your posts, written by a trigger); `/community?post=<id>` opens a post.
+- Account deletion: `components/profile/delete-account.tsx` (photos via the Storage API, then `delete_my_account()`).
+- SEO: `app/sitemap.ts`, `app/robots.ts`, share images (`app/opengraph-image.tsx`, `app/projects/[slug]/opengraph-image.tsx`),
+  guide structured data (`components/seo/guide-jsonld.tsx`, carries the CSP nonce). Site origin: `SITE_URL`, else Vercel's production domain.
+- Raspberry Pi 5 guides use gpiozero (lgpio), never RPi.GPIO, which does not run on the Pi 5. After adding a guide, also run
+  `node --experimental-strip-types scripts/guides-seed.ts` and give the owner the new `projects` rows to run (see `supabase/dashboard/9a_pi5_guides.sql`).
 - `app/api/progress/route.ts` — saves progress via the `record_progress` RPC
 - `components/guide/*` — guide tabs, parts table, diagram slot, step checklist, code block, troubleshooting, banner, progress buttons
-- `components/assistant/*` — terminal-style assistant UI; `app/api/assistant/route.ts` streams replies via OpenRouter
-  (`OPENROUTER_API_KEY`, `lib/assistant/openrouter.ts`) or Anthropic (`ANTHROPIC_API_KEY`); no key = demo mode
 - `components/finder/*` — tags input, animated find button, results
 
 ## Still mocked / TODO
-1. Done: assistant server route with guide context, sign-in required, rate limited.
+1. Removed: the AI assistant and the AI project generator (with their API routes, keys and the three.js 3D viewer).
 2. Done on `/` (app/page.tsx): Supabase Auth sign-in/sign-up, session refresh in `proxy.ts`, XP via `/api/progress`,
-   community feed/uploads/likes. Other routes (`/projects`, `/community`, `/ai/finder`) still use placeholder data.
-3. Learning paths have no table yet: module progress is local-only and awards no XP.
-4. Replace placeholder data in `lib/projects.ts`, `lib/guides.ts`, `lib/finder/projects-data.ts` with Supabase queries.
+   community feed/uploads/likes (`/community` too). `/projects` and `/finder` are built from the guide files, not from the database.
+3. Learning paths have no table yet: module progress is local-only and awards no XP. Saved builds are device-local too.
+4. Guides live in `content/guides` (static, generated indexes); move them to Supabase only if editing without a deploy is needed.
 5. Done: daily cap of 3 rewarded posts per user (`reward_post()`).
 6. Rate limiter in `lib/rate-limit.ts` is in-memory (per-instance burst control only). Daily limits that matter live in
-   Postgres (0002): 10 posts, 5 photos waiting without a post, 3 completed / 5 simulated guides paying XP, assistant quota.
+   Postgres (0002): 10 posts, 5 photos waiting without a post, 3 completed / 5 simulated guides paying XP; (0003) 50 comments a day,
+   200 workbench parts; (0004) 300 saved builds, 20 reports a day. The `assistant_usage` table and `consume_assistant_quota()` from 0002 are no longer used by the app.
+7. Not built: flashing ESP32 firmware from the browser. It needs Espressif's `esptool-js` (install it through the Socket npm
+   firewall, not straight from npmjs) and firmware to flash: the guides ship source code, not binaries.
+8. Shopping list prices: none on purpose (no price source); the links open each shop's own search.
 
 ## Rules
 - Never trust ids from request bodies for ownership; use the verified session (`supabase.auth.getUser()`).
-- XP, levels, likes_count and progress are written only by DB functions/triggers. Never from the client.
+- XP, levels, likes_count, comments_count, progress, notifications, hidden posts and bans are written only by DB functions/triggers. Never from the client.
 - No dangerouslySetInnerHTML for user or model content. No secrets with NEXT_PUBLIC_. No service-role key in client code.
-- Cookie-authenticated POST routes call `isCrossSiteRequest` and `isJsonRequest` (`lib/request-guard.ts`). Assistant input goes
-  through `parseAssistantRequest` (size and count before zod) and `redactSecrets` before any provider call.
+- Cookie-authenticated POST routes call `isCrossSiteRequest` and `isJsonRequest` (`lib/request-guard.ts`).
 - The CSP in `proxy.ts` is nonce-based: no inline scripts or eval; a new image or API host must be added there.
 - No fake community activity in production: seed data belongs in dev fixtures only.
 - Before finishing a task: `npm run typecheck` and `npm test`.

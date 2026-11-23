@@ -15,11 +15,14 @@ Versions are pinned exactly. Check they're current before installing (`npm view 
 app/
   layout.tsx            fonts, header, footer, skip link
   globals.css           design tokens (@theme) + utilities
-  page.tsx              home: hero, stats, platforms, featured, AI tools, community CTA
+  page.tsx              home: hero, stats, platforms, featured, finder + component library, community CTA
   projects/page.tsx     Project Hub: search, filter sidebar, card grid
   components/page.tsx   Component Library
-  ai/page.tsx           AI Tools index (finder + assistant routes to build next)
-  community/page.tsx    Community feed slot
+  finder/page.tsx       Project Finder: your workbench (the parts you own) matched against every guide
+  shopping/page.tsx     Shopping list: missing parts for your saved builds
+  serial/page.tsx       Serial monitor (Web Serial, Chrome/Edge on a computer)
+  community/page.tsx    Community feed, comments
+  privacy, terms        Privacy policy and terms of use
 components/
   brand/logo.tsx        wordmark + robot "o" mark (SVG)
   nav/site-header.tsx   sticky header, accessible dropdowns, mobile menu
@@ -38,17 +41,19 @@ lib/
 | line | #1C2430 | hairline borders |
 | fg / fg-muted | #E9EEF3 / #8B98A9 | text |
 | accent | #FF7A1A | primary actions, active nav |
-| signal | #2EE6C9 | AI features and live states only |
+| signal | #2EE6C9 | live states and the Arduino pill only |
 | brand-from → brand-to | #EFB3A3 → #A5A57A | logo gradient only |
 
 Type: IBM Plex Sans (UI), JetBrains Mono (pins, code, labels), Gloock (logo and one display phrase per page).
 
 ## Next steps
 - Replace the logo SVG with your exported vector in `components/brand/logo.tsx`.
-- Wire search to a command palette, and filters to URL search params.
-- AI routes: call the model only from server code; never expose API keys to the client.
+- Set `CONTACT_EMAIL` (server-only) in Vercel so the privacy policy and terms show a contact address.
+- Add yourself as a moderator: in the SQL editor, `insert into public.app_admins (user_id) select id from public.users where name = '<your maker name>';`
+  then open `/admin` (also linked from your profile).
+- Set `SITE_URL` once a custom domain is live (the sitemap and share links use it; Vercel's production domain otherwise).
 
-## AI Project Finder API
+## Project Finder API
 `POST /api/finder` with `{ "parts": ["Arduino Uno", "HC-SR04", "DC Motor"] }` returns:
 - `ready`: projects where you own 100% of the required parts (microcontroller included)
 - `close_matches`: missing 1–2 parts, none of them a board or chassis
@@ -61,7 +66,9 @@ Note: `npm test` uses Node's TypeScript stripping, which needs `.ts` extensions 
 
 ## Auth + database (Supabase)
 1. Create a Supabase project, copy `.env.example` to `.env.local` and fill in the URL and anon key.
-2. Run `supabase/migrations/0001_init.sql` (Supabase CLI: `supabase db push`, or paste into the SQL editor).
+2. Run `supabase/migrations/0001_init.sql`, `0002_security_hardening.sql`, `0003_workbench_comments.sql` and
+   `0004_moderation_notifications.sql` in order, then `supabase/seed-guides.sql`
+   (Supabase CLI: `supabase db push`, or paste the files from `supabase/dashboard/` into the SQL editor, in order).
 3. `POST /api/progress` with `{ projectId, action: "simulate" | "complete" }` saves progress for the signed-in user.
    `components/guide/progress-actions.tsx` has the "Run Simulator" / "Mark as Completed" buttons that call it.
 4. Refresh the auth session in proxy/middleware as described in the Supabase SSR guide for Next.js.

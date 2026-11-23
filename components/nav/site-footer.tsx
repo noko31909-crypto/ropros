@@ -17,16 +17,20 @@ export async function SiteFooter() {
         {buildFooter(t).map((col) => (
           <div key={col.title}>
             <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-fg-subtle">{col.title}</h2>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="mt-3 space-y-0.5">
               {col.links.map((l) => (
-                <li key={l.href + l.label}><Link href={l.href} className="text-sm text-fg-muted transition-colors hover:text-accent">{l.label}</Link></li>
+                <li key={l.href + l.label}><Link href={l.href} className="inline-block py-1.5 text-sm text-fg-muted transition-colors hover:text-accent">{l.label}</Link></li>
               ))}
             </ul>
           </div>
         ))}
       </Container>
       <Container className="flex flex-col gap-2 border-t border-line py-6 text-xs text-fg-subtle sm:flex-row sm:justify-between">
-        <span>© {new Date().getFullYear()} {t.footer.rights}</span>
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span>© {new Date().getFullYear()} {t.footer.rights}</span>
+          <Link href="/privacy" className="-my-2 inline-flex min-h-8 items-center hover:text-fg">{t.footer.privacy}</Link>
+          <Link href="/terms" className="-my-2 inline-flex min-h-8 items-center hover:text-fg">{t.footer.terms}</Link>
+        </span>
         <span>{t.footer.safety}</span>
       </Container>
     </footer>

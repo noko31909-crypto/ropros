@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight, Clock, Cpu, Gauge, Sparkles, Wallet } from "lucide-react";
+import { ChevronRight, Clock, Cpu, Gauge, Trophy, Wallet } from "lucide-react";
 import { Container } from "@/components/ui/container";
-import { AssistantDrawer } from "@/components/assistant/assistant-drawer";
 import { GuideBanner } from "@/components/guide/guide-banner";
 import { GuideTabs } from "@/components/guide/guide-tabs";
 import { GuideActions } from "@/components/guide/guide-actions";
 import { ProgressActions } from "@/components/guide/progress-actions";
+import { BuildLogs } from "@/components/community/build-logs";
+import { WorkingBadge } from "@/components/community/working-badge";
 import { GuideDiagram } from "@/components/guide/diagrams";
 import { allGuideSlugs, getGuide, localizeGuide } from "@/lib/guides";
+import { BOARD_LABEL, getProject } from "@/lib/projects";
 import { getLocale } from "@/lib/i18n/server";
 import { common } from "@/lib/i18n/messages/common";
 import { guideMessages } from "@/lib/i18n/messages/guide";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { GuideJsonLd } from "@/components/seo/guide-jsonld";
+import { siteUrl } from "@/lib/site";
+import { coverImage } from "@/lib/covers";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -24,17 +29,40 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [guide, locale] = [getGuide((await params).slug), await getLocale()];
   if (!guide) return { title: guideMessages[locale].notFound.title };
-  return { title: guide.title[locale], description: guide.summary[locale] };
+  const url = `/projects/${guide.slug}`;
+  const [title, description] = [guide.title[locale], guide.summary[locale]];
+  // The share picture comes from ./opengraph-image.tsx.
+  return {
+    title, description,
+    alternates: { canonical: url },
+    openGraph: { type: "article", siteName: "ropros", url, title, description },
+    twitter: { card: "summary_large_image", title, description },
+  };
 }
 
-/** DB id of the published project for this slug; null if Supabase is unreachable or the row is missing. */
+/** How long the guide waits for the database before rendering without the progress buttons' project id. */
+const PROJECT_ID_TIMEOUT_MS = 2000;
+
+/**
+ * DB id of the published project for this slug; null if Supabase is unreachable, slow or the row is missing.
+ * The guide itself is static content, so a sleeping or slow database must never hold the page back.
+ */
 async function projectIdFor(slug: string): Promise<string | null> {
+  const lookup = (async () => {
+    try {
+      const supabase = await createSupabaseServerClient();
+      const { data } = await supabase.from("projects").select("id").eq("slug", slug).eq("is_published", true).maybeSingle<{ id: string }>();
+      return data?.id ?? null;
+    } catch {
+      return null;
+    }
+  })();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), PROJECT_ID_TIMEOUT_MS); });
   try {
-    const supabase = await createSupabaseServerClient();
-    const { data } = await supabase.from("projects").select("id").eq("slug", slug).eq("is_published", true).maybeSingle<{ id: string }>();
-    return data?.id ?? null;
-  } catch {
-    return null;
+    return await Promise.race([lookup, timeout]);
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -55,32 +83,41 @@ export default async function GuidePage({ params }: Props) {
     { icon: Clock, label: t.buildHours(guide.hours) },
     { icon: Wallet, label: `≈ $${guide.costUsd}` },
   ];
-  const category = guide.platform === "esp32"
-    ? { href: "/projects?board=esp32", label: t.iot }
-    : { href: "/projects?category=robotics", label: t.robotics };
+  // The crumb is what the guide is: robotics builds file under Robotics, everything else under its board.
+  const card = getProject(guide.slug);
+  const board = card?.board ?? (guide.platform === "raspberry_pi" ? "pi" : guide.platform);
+  const category = card?.robotics
+    ? { href: "/projects?category=robotics", label: t.robotics }
+    : { href: `/projects?board=${board}`, label: BOARD_LABEL[board] };
+
+  const base = siteUrl();
+  const abs = (path: string) => new URL(path, base).toString();
 
   return (
     <>
+      <GuideJsonLd guide={guide} url={abs(`/projects/${guide.slug}`)} image={coverImage(guide.slug)}
+        crumbs={[{ name: "ropros", url: abs("/") }, { name: t.hub, url: abs("/projects") }, { name: category.label, url: abs(category.href) }, { name: guide.title, url: abs(`/projects/${guide.slug}`) }]} />
       <header className="relative overflow-hidden border-b border-line">
         <div className="pointer-events-none absolute inset-0 bg-grid [mask-image:linear-gradient(to_bottom,black,transparent)]" />
         <Container className="relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
           <div className="animate-fade-up motion-reduce:animate-none">
-            <nav aria-label={t.breadcrumb} className="flex items-center gap-1.5 text-sm text-fg-subtle">
-              <Link href="/projects" className="hover:text-fg">{t.hub}</Link>
+            <nav aria-label={t.breadcrumb} className="-my-2 flex items-center gap-1 text-sm text-fg-subtle">
+              <Link href="/projects" className="inline-flex min-h-10 items-center hover:text-fg">{t.hub}</Link>
               <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-              <Link href={category.href} className="hover:text-fg">{category.label}</Link>
+              <Link href={category.href} className="inline-flex min-h-10 items-center hover:text-fg">{category.label}</Link>
             </nav>
-            <h1 className="mt-5 max-w-3xl text-[2.1rem] font-semibold leading-tight tracking-[-0.03em] text-fg sm:text-5xl">{guide.title}</h1>
+            <h1 className="mt-5 max-w-3xl text-balance text-[2.1rem] font-semibold leading-tight tracking-[-0.03em] text-fg sm:text-5xl">{guide.title}</h1>
             <p className="mt-4 max-w-2xl text-lg text-fg-muted">{guide.summary}</p>
             <ul className="mt-7 flex flex-wrap gap-2">
               {meta.map(({ icon: Icon, label }) => (
                 <li key={label} className="inline-flex items-center gap-2 rounded-full border border-line bg-ink-900 px-3 py-1.5 text-sm text-fg-muted">
-                  <Icon className="h-4 w-4 text-accent" aria-hidden />{label}
+                  <Icon className="h-4 w-4 text-fg-subtle" aria-hidden />{label}
                 </li>
               ))}
-              <li className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent-soft px-3 py-1.5 font-mono text-sm font-semibold text-accent">
-                <Sparkles className="h-4 w-4" aria-hidden />{t.xpReward(guide.xpReward)}
+              <li className="inline-flex items-center gap-2 rounded-full border border-line bg-ink-900 px-3 py-1.5 text-sm text-fg-muted">
+                <Trophy className="h-4 w-4 text-accent" aria-hidden />{t.xpReward(guide.xpReward)}
               </li>
+              {projectId && <WorkingBadge projectId={projectId} />}
             </ul>
             <GuideActions slug={guide.slug} />
           </div>
@@ -92,9 +129,11 @@ export default async function GuidePage({ params }: Props) {
           guide={guide}
           diagram={<GuideDiagram guide={source} label={t.diagram.aria(guide.title)} captions={t.diagram.captions} />}
           progress={<ProgressActions projectId={projectId} simulation={guide.simulation} />}
+          serialBaud={source.platform === "raspberry_pi" && source.boardComponent !== "raspberry-pi-pico" ? null : guide.simulation.baud}
         />
+        {/* Build logs need the guide's database row: hidden when the database is unreachable. */}
+        {projectId && <BuildLogs projectId={projectId} slug={guide.slug} title={guide.title} />}
       </Container>
-      <AssistantDrawer context={{ guideSlug: guide.slug, guideTitle: guide.title }} />
     </>
   );
 }
