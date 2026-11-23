@@ -19,12 +19,14 @@ $P -f "$R/migrations/0001_init.sql"
 [ "$MODE" = after ] && $P -f "$R/migrations/0002_security_hardening.sql"
 [ "$MODE" = after ] && $P -f "$R/migrations/0003_workbench_comments.sql"
 [ "$MODE" = after ] && $P -f "$R/migrations/0004_moderation_notifications.sql"
+[ "$MODE" = after ] && $P -f "$R/migrations/0005_tracks_and_makers.sql"
 $P -f "$R/seed.sql"
 $P -f "$D/01_qa.sql"
 $P -f "$D/02_attacks.sql" >/dev/null
 [ "$MODE" = after ] && $P -f "$D/03_after_fix.sql" >/dev/null
 [ "$MODE" = after ] && $P -f "$D/04_features.sql" >/dev/null
 [ "$MODE" = after ] && $P -f "$D/05_moderation.sql" >/dev/null
+[ "$MODE" = after ] && $P -f "$D/06_tracks_makers.sql" >/dev/null
 $P -c "select case when pass then 'PASS' else 'FAIL' end as result, name, left(detail, 70) as detail from qa.results order by n"
 FAILED=$($P -tA -c "select count(*) from qa.results where not pass")
 $P -tA -c "select count(*) filter (where pass) || ' passed, ' || count(*) filter (where not pass) || ' failed' from qa.results"
@@ -89,6 +91,17 @@ if [ "$MODE" = after ]; then
   $P -c "insert into public.content_reports (reporter_id, comment_id, reason) select '$RP', id, 'spam' from public.post_comments where post_id = '$PP' and body in ($(seq -s, 1 15 | sed "s/\([0-9]*\)/'c\1'/g"))"
   for i in $(seq 16 40); do $P -c "$(as $RP) insert into public.content_reports (reporter_id, comment_id, reason) select '$RP', id, 'spam' from public.post_comments where post_id = '$PP' and body = 'c$i';" >/dev/null 2>&1 & done; wait
   expect "25 simultaneous reports after 15 today (limit 20), stored" "$($P -tA -c "select count(*) from public.content_reports where reporter_id='$RP'")" 20
+  # Track bonus: one payment per track however many claims arrive at once, and one track bonus a day.
+  TP=99999999-0000-4000-8000-000000000007
+  TQ=99999999-0000-4000-8000-000000000008
+  $P -c "insert into auth.users (id, email) values ('$TP', 'tia@example.com'), ('$TQ', 'tom@example.com')"
+  $P -c "insert into public.learning_tracks (slug, xp_bonus) values ('qa-race-a', 150), ('qa-race-b', 150), ('qa-race-c', 150)"
+  $P -c "insert into public.learning_track_steps (track_id, position, project_id) select t.id, 1, p.id from public.learning_tracks t, public.projects p where t.slug like 'qa-race-%' and p.slug = 'line-follower'"
+  $P -c "insert into public.user_progress (user_id, project_id, status, completed_at) select u, p.id, 'completed', now() from public.projects p, (values ('$TP'::uuid), ('$TQ'::uuid)) v(u) where p.slug = 'line-follower'"
+  for i in $(seq 1 20); do $P -c "$(as $TP) select * from public.claim_track_bonus('qa-race-a');" >/dev/null 2>&1 & done; wait
+  expect "20 simultaneous claims of one finished track, paid" "$($P -tA -c "select count(*) || '/' || (select xp from public.users where id = '$TP') from public.xp_events where user_id = '$TP' and reason = 'track'")" "1/150"
+  for i in $(seq 1 8); do for t in a b c; do $P -c "$(as $TQ) select * from public.claim_track_bonus('qa-race-$t');" >/dev/null 2>&1 & done; done; wait
+  expect "24 simultaneous claims of three finished tracks on one day, paid" "$($P -tA -c "select count(*) from public.xp_events where user_id = '$TQ' and reason = 'track'")" 1
   [ "$FAILED" = 0 ] || problems+=("$FAILED attack check(s) failed")
   if [ ${#problems[@]} -gt 0 ]; then printf 'FAILED: %s\n' "${problems[@]}" >&2; exit 1; fi
   echo "All database checks hold."
