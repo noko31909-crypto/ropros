@@ -17,4 +17,4 @@ export function siteUrl(): URL {
 }
 
 /** Public pages worth indexing (guides are added from the guide list). */
-export const INDEXED_PAGES = ["/", "/projects", "/components", "/finder", "/community", "/serial", "/privacy", "/terms"] as const;
+export const INDEXED_PAGES = ["/", "/projects", "/tracks", "/components", "/finder", "/community", "/serial", "/privacy", "/terms"] as const;

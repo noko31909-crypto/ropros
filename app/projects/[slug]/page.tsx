@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight, Clock, Cpu, Gauge, Trophy, Wallet } from "lucide-react";
+import { ChevronRight, Clock, Cpu, Gauge, Route, Trophy, Wallet } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { GuideBanner } from "@/components/guide/guide-banner";
 import { GuideTabs } from "@/components/guide/guide-tabs";
@@ -15,6 +15,8 @@ import { BOARD_LABEL, getProject } from "@/lib/projects";
 import { getLocale } from "@/lib/i18n/server";
 import { common } from "@/lib/i18n/messages/common";
 import { guideMessages } from "@/lib/i18n/messages/guide";
+import { trackMessages } from "@/lib/i18n/messages/tracks";
+import { tracksForGuide } from "@/lib/tracks";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { GuideJsonLd } from "@/components/seo/guide-jsonld";
 import { siteUrl } from "@/lib/site";
@@ -76,6 +78,8 @@ export default async function GuidePage({ params }: Props) {
   const c = common[locale];
   const guide = localizeGuide(source, locale);
   const projectId = await projectIdFor(guide.slug);
+  const tm = trackMessages[locale];
+  const inTracks = tracksForGuide(guide.slug);
 
   const meta = [
     { icon: Cpu, label: guide.board },
@@ -118,6 +122,14 @@ export default async function GuidePage({ params }: Props) {
                 <Trophy className="h-4 w-4 text-accent" aria-hidden />{t.xpReward(guide.xpReward)}
               </li>
               {projectId && <WorkingBadge projectId={projectId} />}
+              {inTracks.map(({ track, step }) => (
+                <li key={track.slug}>
+                  <Link href={`/tracks#${track.slug}`} aria-label={tm.chipAria(track.title[locale], step, track.guides.length)}
+                    className="inline-flex items-center gap-2 rounded-full border border-line bg-ink-900 px-3 py-1.5 text-sm text-fg-muted transition-colors hover:border-accent/40 hover:text-fg">
+                    <Route className="h-4 w-4 text-accent" aria-hidden />{tm.chip(track.title[locale], step, track.guides.length)}
+                  </Link>
+                </li>
+              ))}
             </ul>
             <GuideActions slug={guide.slug} />
           </div>

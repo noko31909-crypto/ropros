@@ -66,8 +66,9 @@ Note: `npm test` uses Node's TypeScript stripping, which needs `.ts` extensions 
 
 ## Auth + database (Supabase)
 1. Create a Supabase project, copy `.env.example` to `.env.local` and fill in the URL and anon key.
-2. Run `supabase/migrations/0001_init.sql`, `0002_security_hardening.sql`, `0003_workbench_comments.sql` and
-   `0004_moderation_notifications.sql` in order, then `supabase/seed-guides.sql`
+2. Run `supabase/migrations/0001_init.sql`, `0002_security_hardening.sql`, `0003_workbench_comments.sql`,
+   `0004_moderation_notifications.sql` and `0005_tracks_and_makers.sql` in order, then `supabase/seed-guides.sql`
+   and `supabase/dashboard/10e_tracks_seed.sql` (the learning tracks, generated from `lib/tracks.ts` by `scripts/tracks-seed.ts`)
    (Supabase CLI: `supabase db push`, or paste the files from `supabase/dashboard/` into the SQL editor, in order).
 3. `POST /api/progress` with `{ projectId, action: "simulate" | "complete" }` saves progress for the signed-in user.
    `components/guide/progress-actions.tsx` has the "Run Simulator" / "Mark as Completed" buttons that call it.

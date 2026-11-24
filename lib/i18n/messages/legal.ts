@@ -46,7 +46,7 @@ export const privacyMessages = defineMessages({
         [
           "Email: used to sign you in and to confirm the account. It is never shown on the site.",
           "Password: handled by Supabase Auth and stored only as a hash. We can’t read it.",
-          "Public profile: your maker name, level, XP and the date you joined.",
+          "Public profile: your maker name, level, XP and the date you joined, on your maker page (/makers/your-name) together with the builds you shared and how many of them work.",
         ],
       ] },
       { id: "posts", title: "What you post", body: [
@@ -56,6 +56,7 @@ export const privacyMessages = defineMessages({
       ] },
       { id: "progress", title: "Progress, XP and your workbench", body: [
         "When you’re signed in we store your progress in guides, your XP history and the parts on your workbench. Only you can see them. XP and levels are calculated by the database, never by your browser.",
+        "Learning tracks use the same progress: when every guide in a track is built, you can claim its bonus, which is added to your XP. Which tracks you finished is visible only to you.",
       ] },
       { id: "cookies", title: "Cookies and local storage", body: [
         "We use only what the site needs to work. There are no advertising or cross-site tracking cookies.",
@@ -108,7 +109,7 @@ export const privacyMessages = defineMessages({
         [
           "Почта: нужна для входа и подтверждения аккаунта. На сайте она никогда не показывается.",
           "Пароль: его обрабатывает Supabase Auth и хранит только в виде хеша. Мы не можем его прочитать.",
-          "Публичный профиль: ник, уровень, XP и дата регистрации.",
+          "Публичный профиль: ник, уровень, XP и дата регистрации на вашей странице мейкера (/makers/ваш-ник) вместе с опубликованными сборками и тем, сколько из них работает.",
         ],
       ] },
       { id: "posts", title: "Что вы публикуете", body: [
@@ -118,6 +119,7 @@ export const privacyMessages = defineMessages({
       ] },
       { id: "progress", title: "Прогресс, XP и верстак", body: [
         "Когда вы вошли, мы храним ваш прогресс в гайдах, историю XP и детали на вашем верстаке. Видите их только вы. XP и уровни считает база данных, а не ваш браузер.",
+        "Учебные треки используют тот же прогресс: когда все гайды трека собраны, можно забрать бонус, он добавляется к вашему XP. Какие треки вы прошли, видите только вы.",
       ] },
       { id: "cookies", title: "Cookie и локальное хранилище", body: [
         "Мы используем только то, без чего сайт не работает. Рекламных и следящих cookie нет.",
@@ -170,7 +172,7 @@ export const privacyMessages = defineMessages({
         [
           "Пошта: кіру және аккаунтты растау үшін қажет. Сайтта ешқашан көрсетілмейді.",
           "Құпиясөз: оны Supabase Auth өңдейді және тек хеш түрінде сақтайды. Біз оны оқи алмаймыз.",
-          "Ашық профиль: мейкер есіміңіз, деңгейіңіз, XP және тіркелген күніңіз.",
+          "Ашық профиль: мейкер есіміңіз, деңгейіңіз, XP және тіркелген күніңіз мейкер бетіңізде (/makers/есіміңіз) жарияланған құрастыруларыңызбен және олардың нешеуі жұмыс істейтінімен бірге көрсетіледі.",
         ],
       ] },
       { id: "posts", title: "Сіз жариялайтын нәрселер", body: [
@@ -180,6 +182,7 @@ export const privacyMessages = defineMessages({
       ] },
       { id: "progress", title: "Прогресс, XP және верстак", body: [
         "Кірген кезде біз нұсқаулықтардағы прогресіңізді, XP тарихын және верстагыңыздағы бөлшектерді сақтаймыз. Оларды тек сіз көресіз. XP мен деңгейлерді браузеріңіз емес, дерекқор есептейді.",
+        "Оқу тректері сол прогресті пайдаланады: тректің барлық нұсқаулығы құрастырылғанда, бонусты алуға болады, ол XP-ңызға қосылады. Қай тректерді өткеніңізді тек сіз көресіз.",
       ] },
       { id: "cookies", title: "Cookie және жергілікті жад", body: [
         "Біз тек сайттың жұмысына қажет нәрселерді қолданамыз. Жарнамалық немесе бақылаушы cookie жоқ.",
