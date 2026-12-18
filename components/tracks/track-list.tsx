@@ -112,7 +112,7 @@ export function TrackList({ tracks }: { tracks: TrackView[] }) {
             <p className="mt-1 max-w-2xl text-sm text-fg-muted">{t.signInBody}</p>
           </div>
           <button type="button" onClick={() => openAuth(t.signInReason)}
-            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-ink-950 hover:bg-accent-hover">
+            className="btn btn-primary shrink-0">
             <LogIn className="h-4 w-4" aria-hidden />{t.signIn}
           </button>
         </div>
@@ -149,7 +149,7 @@ function TrackCard({ track, signedIn, loading, standing, busy, onClaim }: {
   } else if (finished) {
     action = (
       <button type="button" onClick={onClaim} disabled={busy}
-        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-ink-950 hover:bg-accent-hover disabled:opacity-60">
+        className="btn btn-primary w-full">
         <Trophy className="h-4 w-4" aria-hidden />{busy ? t.claiming : t.claim(track.bonus)}
       </button>
     );

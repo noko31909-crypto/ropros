@@ -68,7 +68,7 @@ export default async function FtcAcademyPage() {
                 </li>
               ))}
             </ol>
-            <Link href={`/ftc/check/${level.n}`} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 font-semibold text-fg hover:border-accent/50">
+            <Link href={`/ftc/check/${level.n}`} className="btn btn-secondary mt-4">
               <ListChecks className="h-4 w-4 text-accent" aria-hidden />{x.check.cta}
             </Link>
           </section>

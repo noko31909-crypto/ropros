@@ -41,10 +41,10 @@ export function CodeBlock({ files }: { files: CodeFile[] }) {
           <span className="rounded-md border border-line px-1.5 py-0.5 font-mono text-[10px] uppercase text-fg-subtle">{file.language}</span>
         </div>
         <div className="flex gap-1.5">
-          <button type="button" onClick={() => doCopy("md")} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs text-fg-muted hover:border-fg-subtle hover:text-fg">
+          <button type="button" onClick={() => doCopy("md")} className="btn btn-secondary btn-sm">
             {copied === "md" ? <Check className="h-3.5 w-3.5 text-signal" aria-hidden /> : <FileText className="h-3.5 w-3.5" aria-hidden />}{copied === "md" ? t.copied : t.markdown}
           </button>
-          <button type="button" onClick={() => doCopy("code")} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-accent px-3 text-xs font-semibold text-ink-950 hover:bg-accent-hover">
+          <button type="button" onClick={() => doCopy("code")} className="btn btn-primary btn-sm">
             {copied === "code" ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}{copied === "code" ? t.copied : t.copy}
           </button>
         </div>

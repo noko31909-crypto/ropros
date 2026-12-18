@@ -25,7 +25,7 @@ function SerialCallout({ baud }: { baud: number }) {
         <p className="font-semibold text-fg">{t.title}</p>
         <p className="mt-0.5 text-sm text-fg-muted">{t.body(baud)}</p>
       </div>
-      <Link href={`/serial?baud=${baud}`} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-ink-700 bg-ink-850 px-4 text-sm font-semibold text-fg hover:border-fg-subtle">
+      <Link href={`/serial?baud=${baud}`} className="btn btn-secondary">
         {t.cta}<ArrowRight className="h-4 w-4" aria-hidden />
       </Link>
     </div>

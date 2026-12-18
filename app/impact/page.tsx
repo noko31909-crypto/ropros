@@ -24,7 +24,7 @@ export default async function ImpactPage() {
           <h2 id="impact-next" className="text-lg font-semibold text-fg">{t.next}</h2>
           <div className="mt-4 flex flex-wrap gap-2">
             {links.map(([href, label]) => (
-              <Link key={href} href={href} className="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-sm font-semibold text-fg hover:border-accent/50">{label} →</Link>
+              <Link key={href} href={href} className="btn btn-secondary">{label} →</Link>
             ))}
           </div>
         </section>

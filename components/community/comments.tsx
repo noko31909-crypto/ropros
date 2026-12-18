@@ -127,7 +127,7 @@ export function Comments({ postId, postAuthorId, onCountChange }: { postId: stri
           <div className="mt-2 flex items-center justify-between gap-3">
             <span className={left < 50 ? "font-mono text-[11px] text-accent" : "font-mono text-[11px] text-fg-subtle"}>{left}</span>
             <button type="submit" disabled={busy || !cleanComment(body)}
-              className="inline-flex h-10 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-ink-950 hover:bg-accent-hover disabled:opacity-50">
+              className="btn btn-primary">
               <Send className="h-4 w-4" aria-hidden />{busy ? t.sending : t.send}
             </button>
           </div>
@@ -135,7 +135,7 @@ export function Comments({ postId, postAuthorId, onCountChange }: { postId: stri
         </form>
       ) : (
         <button type="button" onClick={() => openAuth(t.signIn)}
-          className="mt-4 inline-flex h-10 items-center justify-center rounded-xl border border-line px-4 text-sm font-semibold text-fg hover:border-fg-subtle">{t.signIn}</button>
+          className="btn btn-secondary mt-4">{t.signIn}</button>
       )}
     </div>
   );

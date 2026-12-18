@@ -81,7 +81,7 @@ export function CommunityShowcase({ initialPost }: { initialPost?: string }) {
             <p className="mt-3 max-w-xl text-base text-fg-muted sm:mt-4 sm:text-lg">{t.lead}</p>
           </div>
           <button type="button" onClick={() => (userId ? setOpen(true) : openAuth(t.authShare))}
-            className="group relative isolate inline-flex h-12 w-full items-center justify-center gap-3 overflow-hidden rounded-xl bg-accent px-6 text-base font-semibold text-ink-950 shadow-glow transition-all hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 sm:w-auto sm:self-start lg:self-auto">
+            className="btn btn-primary btn-lg group w-full sm:w-auto sm:self-start lg:self-auto">
             <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-ink-950/15 transition-transform group-hover:rotate-90 motion-reduce:group-hover:rotate-0"><Plus className="h-4 w-4" /></span>
             {t.share}
           </button>
@@ -104,7 +104,7 @@ export function CommunityShowcase({ initialPost }: { initialPost?: string }) {
         <div className="mb-6 flex items-center gap-3 rounded-xl border border-line bg-ink-900 px-4 py-3 text-sm text-fg-muted">
           <Info className="h-4 w-4 shrink-0 text-fg-subtle" aria-hidden />
           <p className="flex-1">{userId ? t.signedInNote : t.signedOutNote}</p>
-          {!userId && <button type="button" onClick={() => openAuth()} className="inline-flex h-9 shrink-0 items-center rounded-lg border border-line px-3 text-sm font-semibold text-fg hover:border-fg-subtle">{t.signIn}</button>}
+          {!userId && <button type="button" onClick={() => openAuth()} className="btn btn-secondary btn-sm shrink-0">{t.signIn}</button>}
         </div>
         {error && <p className="mb-6 text-sm text-accent" role="alert">{t.loadError}</p>}
         {/* While the feed loads, hold the empty state's space so nothing below jumps when it arrives. */}
@@ -117,8 +117,8 @@ export function CommunityShowcase({ initialPost }: { initialPost?: string }) {
             <p className="mx-auto mt-2 max-w-md text-sm text-fg-muted">{t.emptyBody}</p>
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
               <button type="button" onClick={() => (userId ? setOpen(true) : openAuth(t.authShare))}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-ink-950 hover:bg-accent-hover"><Plus className="h-4 w-4" aria-hidden />{t.share}</button>
-              <Link href="/projects" className="inline-flex h-11 items-center justify-center rounded-xl border border-ink-700 bg-ink-850 px-5 text-sm font-semibold text-fg hover:border-fg-subtle">{t.emptyGuides}</Link>
+                className="btn btn-primary"><Plus className="h-4 w-4" aria-hidden />{t.share}</button>
+              <Link href="/projects" className="btn btn-secondary">{t.emptyGuides}</Link>
             </div>
           </div>
         ) : (

@@ -19,7 +19,7 @@ export default async function NotFound() {
       <h1 className="mt-2 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">{t.title}</h1>
       <p className="mx-auto mt-3 max-w-md text-fg-muted">{t.body}</p>
       <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-        <ButtonLink href="/projects" className="justify-center">{t.hub}<ArrowRight className="h-4 w-4" aria-hidden /></ButtonLink>
+        <ButtonLink href="/projects">{t.hub}<ArrowRight className="h-4 w-4" aria-hidden /></ButtonLink>
         <ButtonLink href="/" variant="secondary" className="justify-center">{t.home}</ButtonLink>
       </div>
     </Container>

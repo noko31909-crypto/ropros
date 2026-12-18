@@ -54,7 +54,7 @@ export function DeleteAccount({ userId, name }: { userId: string; name: string }
       <h2 id="delete-account" className="flex items-center gap-2 text-base font-semibold text-fg"><TriangleAlert className="h-4 w-4 text-accent" aria-hidden />{t.title}</h2>
       <p className="mt-2 max-w-2xl text-sm text-fg-muted">{t.body}</p>
       {!open ? (
-        <button type="button" onClick={() => setOpen(true)} className="mt-4 inline-flex h-10 items-center rounded-xl border border-accent/40 px-4 text-sm font-semibold text-accent hover:bg-accent-soft">{t.start}</button>
+        <button type="button" onClick={() => setOpen(true)} className="btn btn-danger mt-4">{t.start}</button>
       ) : (
         <div className="mt-4 max-w-md space-y-3">
           <label htmlFor="delete-confirm" className="block text-sm text-fg">{t.confirmLabel(name)}</label>
@@ -63,9 +63,9 @@ export function DeleteAccount({ userId, name }: { userId: string; name: string }
           {error && <p className="text-sm text-accent" role="alert">{t.error}</p>}
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => void run()} disabled={busy || typed.trim() !== name}
-              className="inline-flex h-10 items-center rounded-xl bg-accent px-4 text-sm font-semibold text-ink-950 hover:bg-accent-hover disabled:opacity-50">{busy ? t.deleting : t.confirm}</button>
+              className="btn btn-danger">{busy ? t.deleting : t.confirm}</button>
             <button type="button" onClick={() => { setOpen(false); setTyped(""); setError(false); }} disabled={busy}
-              className="inline-flex h-10 items-center rounded-xl border border-line px-4 text-sm text-fg-muted hover:text-fg">{t.cancel}</button>
+              className="btn btn-secondary">{t.cancel}</button>
           </div>
         </div>
       )}

@@ -54,7 +54,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
                 </div>
                 {shown < all.length && (
                   <div className="mt-4 flex flex-col items-center gap-3 sm:mt-6">
-                    <ButtonLink href={`/projects?${moreQuery}`} variant="secondary" className="w-full justify-center sm:w-auto">{t.more}</ButtonLink>
+                    <ButtonLink href={`/projects?${moreQuery}`} variant="secondary" className="w-full sm:w-auto">{t.more}</ButtonLink>
                     <p className="text-xs text-fg-subtle">{t.shown(shown, all.length)}</p>
                   </div>
                 )}

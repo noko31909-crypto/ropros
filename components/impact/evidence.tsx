@@ -58,7 +58,7 @@ export function EvidenceList() {
           </select>
         </div>
         <button type="button" onClick={download} disabled={shown.length === 0}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm font-semibold text-fg hover:border-accent/50 disabled:opacity-50">
+          className="btn btn-secondary">
           <Download className="h-4 w-4 text-accent" aria-hidden />{e.download}
         </button>
       </div>

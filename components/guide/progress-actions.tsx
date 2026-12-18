@@ -122,8 +122,9 @@ export function ProgressActions({ projectId, simulation }: { projectId: string |
             : <><Terminal className="h-4 w-4" aria-hidden />{simulated ? p.simDone : p.runSim}</>}
         </button>
         <button type="button" onClick={markBuilt} disabled={!projectId || busy !== null} aria-pressed={completed}
-          className={clsx("inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors disabled:opacity-60",
-            completed ? "border border-emerald-400/40 bg-emerald-400/10 text-emerald-300 disabled:opacity-100" : "bg-accent text-ink-950 shadow-glow hover:bg-accent-hover")}>
+          className={completed
+            ? "inline-flex h-11 items-center justify-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-400/10 px-5 text-sm font-semibold text-emerald-300"
+            : "btn btn-primary"}>
           {completed ? <CheckCircle2 className="h-4 w-4" aria-hidden /> : <Check className="h-4 w-4" aria-hidden />}
           {busy === "complete" ? p.saving : completed ? p.done : p.markDone}
         </button>

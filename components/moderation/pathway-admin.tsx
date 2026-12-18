@@ -66,7 +66,7 @@ export function PathwayAdmin() {
               <li key={`${m.user_id}:${m.milestone}`} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
                 <span className="min-w-0 flex-1"><span className="block text-fg">@{m.maker}: {t.milestones[m.milestone] ?? m.milestone}</span><span className="text-xs text-fg-subtle">{date(m.reported_at)}</span></span>
                 {m.verified_at && <BadgeCheck className="h-4 w-4 text-signal" aria-label={t.verified} />}
-                <button type="button" onClick={() => void verify(m, !m.verified_at)} className="h-9 rounded-full border border-line px-3 text-xs text-fg-muted hover:text-fg">
+                <button type="button" onClick={() => void verify(m, !m.verified_at)} className="btn btn-secondary btn-sm">
                   {m.verified_at ? t.admin.unverify : t.admin.verify}
                 </button>
               </li>

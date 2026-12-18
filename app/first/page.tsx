@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 function Ext({ href, children }: { href: string; children: string }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm font-semibold text-fg hover:border-accent/50">
+    <a href={href} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
       {children}<ExternalLink className="h-3.5 w-3.5 text-accent" aria-hidden />
     </a>
   );

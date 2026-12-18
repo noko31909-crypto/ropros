@@ -35,7 +35,7 @@ export function WorkbenchSummary({ chips = false, quiet = false, className }: { 
       <div className={clsx("flex flex-col gap-4 rounded-[28px] border border-dashed border-ink-700 p-6 sm:flex-row sm:items-center", className)}>
         <Wrench className="h-6 w-6 shrink-0 text-fg-subtle" aria-hidden />
         <p className="flex-1 text-sm text-fg-muted">{w.emptyStrip}</p>
-        <Link href="/finder" className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-ink-700 bg-ink-850 px-4 text-sm font-semibold text-fg hover:border-fg-subtle">
+        <Link href="/finder" className="btn btn-secondary">
           {w.openFinder}<ArrowRight className="h-4 w-4" aria-hidden />
         </Link>
       </div>
@@ -64,10 +64,10 @@ export function WorkbenchSummary({ chips = false, quiet = false, className }: { 
           </div>
         </dl>
         <div className="flex flex-wrap gap-2 lg:ml-auto">
-          <Link href="/finder" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-sm font-semibold text-ink-950 hover:bg-accent-hover">
+          <Link href="/finder" className="btn btn-primary">
             {w.openFinder}<ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
-          <Link href="/shopping" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-ink-700 bg-ink-900 px-4 text-sm font-semibold text-fg hover:border-fg-subtle">
+          <Link href="/shopping" className="btn btn-secondary">
             <ShoppingCart className="h-4 w-4 text-accent" aria-hidden />{w.shoppingList}
           </Link>
         </div>

@@ -37,7 +37,7 @@ export function MakerBuilds({ makerId }: { makerId: string }) {
         <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-line bg-ink-900 text-fg-muted"><Camera className="h-6 w-6" aria-hidden /></span>
         <p className="mx-auto mt-5 max-w-md text-fg-muted">{own ? t.emptyOwn : t.empty}</p>
         {own && (
-          <Link href="/community" className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-ink-950 hover:bg-accent-hover">
+          <Link href="/community" className="btn btn-primary mt-6">
             <Plus className="h-4 w-4" aria-hidden />{t.share}
           </Link>
         )}
@@ -67,7 +67,7 @@ export function OwnPageNote({ makerId }: { makerId: string }) {
     <div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-ink-900 px-4 py-3 text-sm text-fg-muted">
       <UserRound className="h-4 w-4 shrink-0 text-fg-subtle" aria-hidden />
       <p className="flex-1">{t.own}</p>
-      <Link href="/profile" className="inline-flex h-9 shrink-0 items-center rounded-lg border border-line px-3 text-sm font-semibold text-fg hover:border-fg-subtle">{t.openProfile}</Link>
+      <Link href="/profile" className="btn btn-secondary btn-sm shrink-0">{t.openProfile}</Link>
     </div>
   );
 }

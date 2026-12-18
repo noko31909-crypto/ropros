@@ -4,9 +4,10 @@ import type { ReactNode } from "react";
 import { useMessages } from "@/components/i18n/locale-provider";
 import { useAuth } from "@/components/auth/auth-provider";
 import { impactMessages } from "@/lib/i18n/messages/impact";
+import { buttonClass } from "@/components/ui/button";
 
 export const field = "mt-1 w-full rounded-xl border border-line bg-ink-900 px-3 text-fg focus:border-accent focus:outline-none";
-export const primaryBtn = "inline-flex min-h-11 items-center rounded-full bg-accent px-5 font-semibold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50";
+export const primaryBtn = buttonClass("primary");
 
 export type SendState = "idle" | "sending" | "sent" | "error" | "limit";
 export const stateOf = (code: string | undefined): SendState => (code === "54000" ? "limit" : "error");

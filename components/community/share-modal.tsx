@@ -134,8 +134,8 @@ export function ShareModal({ userId, onClose, onPublished, initialProjectId = ""
           {error && <p className="text-sm text-accent" role="alert">{error}</p>}
         </div>
         <div className="relative flex items-center justify-end gap-2 border-t border-line px-6 py-4">
-          <button type="button" onClick={onClose} className="h-11 rounded-xl px-4 text-sm font-semibold text-fg-muted hover:text-fg">{t.modal.cancel}</button>
-          <button type="submit" disabled={busy} className="inline-flex h-11 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-ink-950 shadow-glow transition-colors hover:bg-accent-hover disabled:opacity-60">
+          <button type="button" onClick={onClose} className="btn btn-ghost">{t.modal.cancel}</button>
+          <button type="submit" disabled={busy} className="btn btn-primary">
             <ArrowRight className="h-4 w-4" />{busy ? t.modal.publishing : t.modal.publish}
           </button>
         </div>

@@ -119,8 +119,8 @@ export default async function FtcLessonPage({ params }: Props) {
           <section aria-labelledby="related" className="mt-10">
             <H2 id="related">{t.related}</H2>
             <ul className="mt-3 flex flex-wrap gap-2">
-              {lab.map((r) => <li key={r.href}><Link href={r.href} className="inline-flex min-h-10 items-center rounded-full border border-line px-4 text-sm text-fg hover:border-accent/50">{labMessages[locale].title}: {r.title}</Link></li>)}
-              {guides.map((r) => <li key={r.href}><Link href={r.href} className="inline-flex min-h-10 items-center rounded-full border border-line px-4 text-sm text-fg hover:border-accent/50">{r.title}</Link></li>)}
+              {lab.map((r) => <li key={r.href}><Link href={r.href} className="btn btn-secondary">{labMessages[locale].title}: {r.title}</Link></li>)}
+              {guides.map((r) => <li key={r.href}><Link href={r.href} className="btn btn-secondary">{r.title}</Link></li>)}
             </ul>
             {guides.length > 0 && <p className="mt-3 text-sm text-fg-subtle">{t.relatedNote}</p>}
           </section>
