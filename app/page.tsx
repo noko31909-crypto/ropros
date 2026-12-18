@@ -12,6 +12,9 @@ import { finder } from "@/lib/i18n/messages/finder";
 import { trackMessages } from "@/lib/i18n/messages/tracks";
 import { CATALOG_COUNTS, FEATURED, getProject } from "@/lib/projects";
 import { TRACKS } from "@/lib/tracks";
+import { LAB_SKILLS } from "@/content/lab/skills";
+import { labMessages } from "@/lib/i18n/messages/lab";
+import { PlayCircle } from "lucide-react";
 
 function SectionHeading({ title, href, cta }: { title: string; href: string; cta: string }) {
   return (
@@ -43,6 +46,7 @@ export default async function HomePage() {
   const t = home[locale];
   const lib = components[locale];
   const tm = trackMessages[locale];
+  const lm = labMessages[locale];
   // The platforms a track uses, as the same neon pills the cards carry.
   const boardsOf = (guides: readonly string[]) => [...new Set(guides.flatMap((slug) => { const p = getProject(slug); return p ? [p.board] : []; }))];
   // Icons carry the platform colours of the card pills (Arduino teal, ESP32 orange, Raspberry Pi pink).
@@ -82,6 +86,23 @@ export default async function HomePage() {
                 className="pointer-events-none absolute -bottom-10 -left-6 w-28 animate-switch-bob drop-shadow-[0_18px_30px_rgba(255,22,157,.35)] motion-reduce:animate-none sm:-bottom-14 sm:-left-12 sm:w-44" />
               <p className="absolute -bottom-9 left-24 rounded-full border border-accent/40 bg-ink-900/90 px-3 py-1 font-mono text-xs text-accent backdrop-blur sm:-bottom-10 sm:left-36">{t.mascotLine}</p>
             </div>
+          </div>
+        </Container>
+      </section>
+
+      <section className="pt-14 sm:pt-20">
+        <Container>
+          <SectionHeading title={lm.videosTitle} href="/lab" cta={lm.videosCta} />
+          <div className="-mx-5 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+            {LAB_SKILLS.map((s) => (
+              <a key={s.id} href={`/lab/${s.id}#video`} aria-label={lm.watch(s.title[locale])}
+                className="group relative w-[78%] shrink-0 snap-start overflow-hidden rounded-[28px] border border-line bg-ink-850 transition-colors hover:border-accent/50 sm:w-auto">
+                {/* eslint-disable-next-line @next/next/no-img-element -- static poster */}
+                <img src={`/lab/videos/${s.id}.jpg`} alt="" loading="lazy" className="aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100" />
+                <PlayCircle className="absolute left-1/2 top-[28%] h-12 w-12 -translate-x-1/2 text-fg drop-shadow-[0_4px_16px_rgba(0,0,0,.6)] transition-colors group-hover:text-accent" aria-hidden />
+                <span className="block p-4 text-base font-semibold text-fg group-hover:text-accent">{s.title[locale]}</span>
+              </a>
+            ))}
           </div>
         </Container>
       </section>
