@@ -8,7 +8,7 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
 ## Stack
 - Next.js (App Router) + TypeScript (strict) + Tailwind CSS v4 + lucide-react
 - Supabase (Postgres + Auth + Storage). Schema: `supabase/migrations/0001_init.sql` + `0002_security_hardening.sql`
-  + `0003_workbench_comments.sql` + `0004_moderation_notifications.sql` + `0005_tracks_and_makers.sql` + `0006_lab_mastery.sql` (dashboard copies in `supabase/dashboard/` (6a–6e, 7a–7b, 8a–8g, 9a, 10a–10e, 11a, run in order; max 2 functions per file, unique dollar tags — the SQL editor mis-parses bigger scripts); keep their comments free of quotes and semicolons for the SQL editor).
+  + `0003_workbench_comments.sql` + `0004_moderation_notifications.sql` + `0005_tracks_and_makers.sql` + `0006_lab_mastery.sql` + `0007_first_pathway.sql` (dashboard copies in `supabase/dashboard/` (6a–6e, 7a–7b, 8a–8g, 9a, 10a–10e, 11a, 12a–12e, run in order; max 2 functions per file, unique dollar tags — the SQL editor mis-parses bigger scripts); keep their comments free of quotes and semicolons for the SQL editor).
   Attack tests: `supabase/tests/run.sh` against a throwaway local Postgres (CI runs it); every new rule or limit gets a check there, limits also a parallel one.
 - zod for every external input. Versions are pinned exactly in package.json; verify they are current before installing.
 
@@ -48,6 +48,15 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
 - Switch Lab (`/lab`, `/lab/<skill>`): lessons and questions in `content/lab/skills.ts` (every wrong option carries its
   misconception; en/ru/kk), widgets in `components/lab/widgets.tsx`, mastery in `components/lab/use-lab-progress.ts`: local storage,
   plus `public.lab_mastery` via `save_lab_mastery()` when signed in (0006, max 20 skills). No XP from the lab. Mascot art in `public/switch/`.
+- FTC Academy (`/ftc`, `/ftc/<lesson>`): lessons in `content/ftc/level-1.ts`…`level-5.ts` (types in `content/ftc/types.ts`,
+  en/ru/kk, one right answer per question, code marked `status: "reviewed"`, never "tested"), calculators `components/ftc/calculators.tsx`
+  (maths in `lib/ftc/calc.ts`), official URLs and season facts only in `lib/ftc/official.ts`. Progress: local storage `ropros:ftc`,
+  plus `public.ftc_progress` via `save_ftc_progress()` when signed in (0007, best score kept, max 150 lessons). No XP. Tested in `tests/ftc.test.ts`.
+  Never claim RoPros is official FIRST material, that the site qualifies a team for an award, or that Arduino/ESP32/Pi are legal on FTC robots.
+- FIRST pathway (`/first`, `/first/club-kit`): questionnaire (`lib/first/recommend.ts`, stores nothing), roles (`set_my_role()`),
+  journey milestones (`report_journey_milestone()`; only moderators verify, `verify_journey_milestone()`), help requests
+  (`submit_help_request()`, 3 a day, email shown to moderators only with consent). Public counts: `first_pathway_stats()`, zeros when empty,
+  self-reported and verified kept apart. A site visit is never a recruited FIRST participant. Moderation: `components/moderation/pathway-admin.tsx`.
 - Learning tracks: `lib/tracks.ts` (which guides, in which order, and the XP bonus; titles in en/ru/kk). `scripts/tracks-seed.ts` writes
   `supabase/dashboard/10e_tracks_seed.sql` from it (tests fail when it is stale; give the owner that file to run after a change).
   `/tracks` (`components/tracks/track-list.tsx`): progress is guide completion (`my_track_progress()`), the bonus is paid only by
@@ -78,7 +87,7 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
 5. Done: daily cap of 3 rewarded posts per user (`reward_post()`).
 6. Rate limiter in `lib/rate-limit.ts` is in-memory (per-instance burst control only). Daily limits that matter live in
    Postgres (0002): 10 posts, 5 photos waiting without a post, 3 completed / 5 simulated guides paying XP; (0003) 50 comments a day,
-   200 workbench parts; (0004) 300 saved builds, 20 reports a day; (0005) one track bonus a day. The `assistant_usage` table and `consume_assistant_quota()` from 0002 are no longer used by the app.
+   200 workbench parts; (0004) 300 saved builds, 20 reports a day; (0005) one track bonus a day; (0007) 150 FTC lessons, 3 help requests a day. The `assistant_usage` table and `consume_assistant_quota()` from 0002 are no longer used by the app.
 7. Not built: flashing ESP32 firmware from the browser. It needs Espressif's `esptool-js` (install it through the Socket npm
    firewall, not straight from npmjs) and firmware to flash: the guides ship source code, not binaries.
 8. Shopping list prices: none on purpose (no price source); the links open each shop's own search.
