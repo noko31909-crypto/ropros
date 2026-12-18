@@ -121,9 +121,9 @@ function EncoderDistance() {
         <Row k={t.result} v={mode === "d" ? `${fmt(v.distanceMm, 1)} mm` : `${fmt(v.ticks, 0)} ticks`} /></>}</Out>}>
       <Num label={t.tpr} value={tpr} onChange={setTpr} />
       <Num label={t.diameter} value={dia} onChange={setDia} />
-      <div role="radiogroup" aria-label={t.mode} className="flex gap-2 sm:col-span-2">
+      <div role="group" aria-label={t.mode} className="flex gap-2 sm:col-span-2">
         {([["d", t.toDistance], ["t", t.toTicks]] as const).map(([k, label]) => (
-          <button key={k} type="button" role="radio" aria-checked={mode === k} onClick={() => setMode(k)}
+          <button key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)}
             className={`h-10 rounded-full border px-4 text-sm ${mode === k ? "border-accent bg-accent-soft text-fg" : "border-line text-fg-muted"}`}>{label}</button>
         ))}
       </div>
