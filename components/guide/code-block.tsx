@@ -25,7 +25,7 @@ export function CodeBlock({ files }: { files: CodeFile[] }) {
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-[#06090d]">
+    <div className="overflow-hidden rounded-2xl border border-line bg-ink-900">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-ink-900 px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="hidden gap-1.5 sm:flex" aria-hidden><i className="h-2.5 w-2.5 rounded-full bg-ink-700" /><i className="h-2.5 w-2.5 rounded-full bg-ink-700" /><i className="h-2.5 w-2.5 rounded-full bg-ink-700" /></span>
@@ -54,7 +54,7 @@ export function CodeBlock({ files }: { files: CodeFile[] }) {
           {lines.map((line, i) => (
             <span key={i} className="grid grid-cols-[2.5rem_1fr] hover:bg-ink-900/70 sm:grid-cols-[3.5rem_1fr]">
               <span className="select-none pr-3 text-right tabular-nums text-ink-700 sm:pr-4">{i + 1}</span>
-              <span className={clsx("whitespace-pre pr-6", line.trimStart().startsWith("//") ? "text-fg-subtle" : "text-[#d5dee8]")}>{line || " "}</span>
+              <span className={clsx("whitespace-pre pr-6", line.trimStart().startsWith("//") ? "text-fg-subtle" : "text-fg")}>{line || " "}</span>
             </span>
           ))}
         </code>

@@ -69,7 +69,7 @@ function ReportDialog({ target, userId, onClose }: { target: ReportTarget; userI
     <div className="fixed inset-0 z-[95] flex items-end justify-center sm:items-center sm:p-6">
       <div className="absolute inset-0 bg-ink-950/80 backdrop-blur-sm" onClick={onClose} aria-hidden />
       <form role="dialog" aria-modal="true" aria-labelledby="report-title" onSubmit={(e) => void submit(e)}
-        className="relative w-full max-w-md rounded-t-[28px] border border-line bg-ink-900 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl sm:rounded-[28px] sm:pb-6">
+        className="relative w-full max-w-md rounded-t-[28px] border border-line bg-ink-900 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl sm:rounded-card sm:pb-6">
         <div className="flex items-center justify-between gap-3">
           <h2 id="report-title" className="flex items-center gap-2 text-lg font-semibold text-fg"><Flag className="h-5 w-5 text-accent" aria-hidden />{t.dialogTitle}</h2>
           <button type="button" onClick={onClose} aria-label={t.close} className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-fg-subtle hover:bg-ink-800 hover:text-fg"><X className="h-5 w-5" aria-hidden /></button>

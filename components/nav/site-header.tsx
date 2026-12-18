@@ -8,6 +8,7 @@ import { Bookmark, ChevronDown, Menu, X } from "lucide-react";
 import { buildNav, sectionOf, type NavItem } from "@/lib/nav";
 import { common } from "@/lib/i18n/messages/common";
 import { useMessages } from "@/components/i18n/locale-provider";
+import { ThemeSwitch } from "./theme-switch";
 import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
 import { Logo } from "@/components/brand/logo";
 import { Container } from "@/components/ui/container";
@@ -65,7 +66,7 @@ function NavDropdown({ item, active }: { item: Extract<NavItem, { children: unkn
 function AuthChip() {
   const t = useMessages(common);
   const { profile, ready, openAuth } = useAuth();
-  if (!ready) return <span className="h-9 w-20 animate-pulse rounded-lg bg-ink-850" aria-hidden />;
+  if (!ready) return <span className="hidden h-9 w-20 animate-pulse rounded-lg bg-ink-800 sm:block" aria-hidden />;
   if (!profile) {
     return (
       <button type="button" onClick={() => openAuth()} className="hidden h-9 items-center rounded-lg bg-accent px-4 text-sm font-semibold text-ink-950 transition-colors hover:bg-accent-hover sm:inline-flex">
@@ -103,7 +104,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-line bg-ink-950/80 backdrop-blur-xl">
       <Container className="flex h-16 items-center gap-6">
         <Logo />
-        <nav aria-label={t.nav.main} className="ml-4 hidden items-center gap-1 lg:flex">
+        <nav aria-label={t.nav.main} className="ml-4 hidden items-center gap-1 xl:flex">
           {nav.map((item) =>
             "href" in item ? (
               <Link key={item.key} href={item.href} aria-current={section === item.key ? "page" : undefined}
@@ -119,6 +120,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
+          <ThemeSwitch />
           <SiteSearch />
           <div className="hidden sm:block"><LocaleSwitcher /></div>
           <NotificationBell />
@@ -135,14 +137,14 @@ export function SiteHeader() {
           )}
           <AuthChip />
           <button type="button" onClick={() => setMobileOpen((v) => !v)} aria-expanded={mobileOpen} aria-controls="mobile-nav" aria-label={mobileOpen ? t.nav.close : t.nav.menu}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line text-fg lg:hidden">
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line text-fg xl:hidden">
             {mobileOpen ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
           </button>
         </div>
       </Container>
 
       {mobileOpen && (
-        <div id="mobile-nav" className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-ink-950 lg:hidden">
+        <div id="mobile-nav" className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-ink-950 xl:hidden">
           <Container className="space-y-6 py-6">
             <LocaleSwitcher />
             {nav.map((item) => (

@@ -84,18 +84,18 @@ export function BuildLogs({ projectId, slug, title }: { projectId: string; slug:
             : posts.length > 0 ? t.builds.count(new Set(posts.map((p) => p.user_id)).size) : t.builds.none}</p>
         </div>
         <button type="button" onClick={share}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-ink-950 shadow-glow hover:bg-accent-hover">
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-ink-950 hover:bg-accent-hover">
           <Plus className="h-4 w-4" aria-hidden />{t.builds.cta}
         </button>
       </div>
       {posts === null ? (
-        <div aria-hidden className="mt-8 h-40 animate-pulse rounded-[28px] border border-line bg-ink-900 motion-reduce:animate-none" />
+        <div aria-hidden className="mt-8 h-40 animate-pulse rounded-card border border-line bg-ink-900 motion-reduce:animate-none" />
       ) : posts.length > 0 && (
         <ul className="mt-8 columns-2 gap-3 sm:columns-3 sm:gap-4 lg:columns-4">
           {posts.map((p) => (
             <li key={p.id} className="mb-3 break-inside-avoid sm:mb-4">
               <button type="button" onClick={() => setOpenPost(p.id)} aria-label={t.open(p.title)}
-                className="group relative block w-full overflow-hidden rounded-[20px] border border-line bg-ink-850 text-left transition-colors hover:border-accent/40 sm:rounded-[28px]">
+                className="group relative block w-full overflow-hidden rounded-[20px] border border-line bg-ink-850 text-left transition-colors hover:border-accent/40 sm:rounded-card">
                 {p.signedUrl
                   // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL from a private bucket
                   ? <img src={p.signedUrl} alt="" loading="lazy" className="block h-auto min-h-32 w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100" />

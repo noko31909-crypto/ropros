@@ -6,7 +6,7 @@ import { ArrowRight, Search } from "lucide-react";
 import { useMessages } from "@/components/i18n/locale-provider";
 import { finder } from "@/lib/i18n/messages/finder";
 
-/** Animated call-to-action: glow + light sweep at rest, scanning bar and cycling status while loading. */
+/** Animated call-to-action: scanning bar and cycling status while loading. */
 export function FindButton({ loading, disabled, onClick }: { loading: boolean; disabled?: boolean; onClick: () => void }) {
   const t = useMessages(finder);
   const PHASES = t.phases;
@@ -28,16 +28,15 @@ export function FindButton({ loading, disabled, onClick }: { loading: boolean; d
         "group relative isolate inline-flex h-14 min-w-[17rem] items-center justify-center gap-3 overflow-hidden rounded-2xl px-7 text-base font-semibold transition-all duration-300",
         disabled && !loading
           ? "cursor-not-allowed bg-accent/35 text-ink-950/70"
-          : "bg-accent text-ink-950 shadow-[0_0_0_1px_rgba(255,122,26,.5),0_18px_50px_-12px_rgba(255,122,26,.7)] hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_rgba(255,148,70,.8),0_24px_60px_-10px_rgba(255,122,26,.85)] active:translate-y-0 motion-reduce:hover:translate-y-0",
+          : "bg-accent text-ink-950 hover:bg-accent-hover",
         loading && "cursor-wait",
       )}
     >
       {/* light sweep (idle only) */}
-      {!inert && <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 -z-10 w-1/3 animate-shimmer bg-gradient-to-r from-transparent via-white/45 to-transparent motion-reduce:hidden" />}
-      {/* animated border gradient while loading */}
+      {/* scanning border while loading */}
       {loading && (
         <>
-          <span aria-hidden className="absolute inset-0 -z-20 bg-[conic-gradient(from_0deg,#ff7a1a,#ffb37a,#2ee6c9,#ff7a1a)] opacity-90" />
+          <span aria-hidden className="absolute inset-0 -z-20 bg-accent opacity-90" />
           <span aria-hidden className="absolute inset-[2px] -z-10 rounded-[14px] bg-ink-900" />
           <span aria-hidden className="absolute inset-x-[2px] bottom-[2px] h-[3px] overflow-hidden rounded-b-[14px]">
             <span className="block h-full w-1/4 animate-scan bg-gradient-to-r from-transparent via-accent to-transparent" />

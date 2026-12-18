@@ -101,7 +101,7 @@ export function AdminPanel() {
   if (!ready || allowed === null) return <p className="text-fg-muted">{a.loading}</p>;
   if (!allowed) {
     return (
-      <div className="rounded-[28px] border border-line bg-ink-850 p-6 sm:p-8">
+      <div className="rounded-card border border-line bg-ink-850 p-6 sm:p-8">
         <ShieldAlert className="h-6 w-6 text-fg-subtle" aria-hidden />
         <p className="mt-4 text-fg">{a.notAllowed}</p>
         {!userId && <button type="button" onClick={() => openAuth()} className="mt-4 inline-flex h-10 items-center rounded-xl bg-accent px-4 text-sm font-semibold text-ink-950 hover:bg-accent-hover">{c.auth.signIn}</button>}

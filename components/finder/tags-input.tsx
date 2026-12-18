@@ -48,7 +48,7 @@ export function TagsInput({ value, onChange, disabled }: Props) {
         onClick={() => inputRef.current?.focus()}
         className={clsx(
           "flex min-h-[64px] flex-wrap items-center gap-2 rounded-2xl border bg-ink-900 p-3 transition-all",
-          open ? "border-accent/60 shadow-[0_0_0_4px_rgba(255,122,26,0.12)]" : "border-line hover:border-ink-700",
+          open ? "border-accent/60 ring-4 ring-accent-soft" : "border-line hover:border-ink-700",
           disabled && "pointer-events-none opacity-60",
         )}
       >

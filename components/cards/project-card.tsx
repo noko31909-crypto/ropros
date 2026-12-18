@@ -22,44 +22,35 @@ export function DifficultyMeter({ level, label }: { level: Difficulty; label: st
     </span>
   );
 }
-/** Neon platform pills: Arduino teal, ESP32 orange, Raspberry Pi pink. */
-export const platformTone: Record<Board, string> = {
-  arduino: "border-signal/40 bg-signal/10 text-signal shadow-[0_0_14px_rgba(46,230,201,.35)]",
-  esp32: "border-accent/45 bg-accent/10 text-accent-hover shadow-[0_0_14px_rgba(255,122,26,.35)]",
-  pi: "border-[#ff4fa3]/45 bg-[#ff4fa3]/10 text-[#ff7dbb] shadow-[0_0_14px_rgba(255,79,163,.35)]",
-};
-
-/** `label` names the exact chip when it differs from the family (an ESP8266 build in the ESP32 colours). */
 export function PlatformPill({ board, label, className }: { board: Board; label?: string; className?: string }) {
   return (
-    <span className={clsx("inline-flex w-fit items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[11px] font-medium sm:px-2.5 sm:py-1", platformTone[board], className)}>
-      <span className="h-1.5 w-1.5 rounded-full bg-current" />{label ?? BOARD_LABEL[board]}
+    <span className={clsx("inline-flex w-fit items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[11px] font-medium sm:px-2.5 sm:py-1", "border-line bg-ink-900 text-fg-muted", className)}>
+      {label ?? BOARD_LABEL[board]}
     </span>
   );
 }
 
-/** Pinterest-style card. `masonry` uses the project's own aspect; otherwise a uniform 4:3 crop. Works in server and client trees. */
-export function ProjectCard({ project, locale, masonry = false }: { project: Project; locale: Locale; masonry?: boolean }) {
+export function ProjectCard({ project, locale }: { project: Project; locale: Locale }) {
   const c = common[locale];
   const t = projectsMsg[locale].card;
   return (
-    <Link href={projectHref(project)}
-      className={clsx("group flex break-inside-avoid flex-col overflow-hidden rounded-[28px] border border-line bg-ink-850 transition-all duration-300 hover:-translate-y-1 hover:border-accent/40 hover:shadow-[0_30px_60px_-30px_rgba(255,122,26,.45)] motion-reduce:hover:translate-y-0", masonry && "mb-3 sm:mb-6")}>
-      <div className={clsx("relative overflow-hidden", masonry ? project.aspect : "aspect-[4/3]")}>
+    <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-ink-850 transition-colors hover:border-accent/60">
+      <div className="relative aspect-[16/10] overflow-hidden">
         <Cover id={project.cover} image={coverImage(project.slug)} title={t.coverAlt(project.title[locale])}
           className="absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-[1.05] motion-reduce:group-hover:scale-100" />
-        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink-850 to-transparent" />
-        <BookmarkButton slug={project.slug} title={project.title[locale]} />
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-3 sm:gap-3 sm:p-5">
+      <div className="flex flex-1 flex-col gap-2 p-4 sm:gap-3 sm:p-5">
         <PlatformPill board={project.board} label={project.boardLabel} />
-        <h3 className="text-[15px] font-semibold leading-snug text-fg transition-colors group-hover:text-accent sm:text-lg">{project.title[locale]}</h3>
+        <h3 className="text-lg font-semibold leading-snug text-fg transition-colors group-hover:text-accent">
+          <Link href={projectHref(project)} className="after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-accent">{project.title[locale]}</Link>
+        </h3>
         <p className="hidden text-sm text-fg-muted sm:line-clamp-3">{project.summary[locale]}</p>
         <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-fg-muted sm:gap-4">
           <DifficultyMeter level={project.difficulty} label={c.difficulty[project.difficulty]} />
           <span className="inline-flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" aria-hidden />{c.hours(project.hours)}</span>
         </div>
       </div>
-    </Link>
+      <BookmarkButton slug={project.slug} title={project.title[locale]} />
+    </article>
   );
 }

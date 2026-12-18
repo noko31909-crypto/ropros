@@ -50,7 +50,7 @@ export function DeleteAccount({ userId, name }: { userId: string; name: string }
   };
 
   return (
-    <section aria-labelledby="delete-account" className="rounded-[28px] border border-line p-5 sm:p-6">
+    <section aria-labelledby="delete-account" className="rounded-card border border-line p-5 sm:p-6">
       <h2 id="delete-account" className="flex items-center gap-2 text-base font-semibold text-fg"><TriangleAlert className="h-4 w-4 text-accent" aria-hidden />{t.title}</h2>
       <p className="mt-2 max-w-2xl text-sm text-fg-muted">{t.body}</p>
       {!open ? (

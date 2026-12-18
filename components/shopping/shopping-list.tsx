@@ -26,12 +26,12 @@ export function ShoppingList({ guides }: { guides: ShoppingGuide[] }) {
   };
 
   if (!bench.ready) {
-    return <div aria-busy="true" aria-label={t.loading} className="h-64 animate-pulse rounded-[28px] border border-line bg-ink-900 motion-reduce:animate-none" />;
+    return <div aria-busy="true" aria-label={t.loading} className="h-64 animate-pulse rounded-card border border-line bg-ink-900 motion-reduce:animate-none" />;
   }
 
   if (!planned.length) {
     return (
-      <div className="mx-auto max-w-2xl rounded-[28px] border border-line bg-gradient-to-b from-ink-850 to-ink-900 px-6 py-12 text-center sm:py-16">
+      <div className="mx-auto max-w-2xl rounded-card border border-line bg-gradient-to-b from-ink-850 to-ink-900 px-6 py-12 text-center sm:py-16">
         <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-line bg-ink-900 text-fg-muted"><ShoppingCart className="h-6 w-6" aria-hidden /></span>
         <h2 className="mt-5 text-xl font-semibold text-fg">{t.emptyTitle}</h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-fg-muted">{t.emptyBody}</p>
@@ -47,7 +47,7 @@ export function ShoppingList({ guides }: { guides: ShoppingGuide[] }) {
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
       <section aria-labelledby="to-buy">
         {items.length === 0 ? (
-          <div className="rounded-[28px] border border-signal/30 bg-signal-soft px-6 py-10 text-center">
+          <div className="rounded-card border border-signal/30 bg-signal-soft px-6 py-10 text-center">
             <PackageCheck className="mx-auto h-8 w-8 text-signal" aria-hidden />
             <h2 id="to-buy" className="mt-4 text-xl font-semibold text-fg">{t.doneTitle}</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-fg-muted">{t.doneBody}</p>

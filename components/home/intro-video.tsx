@@ -1,63 +1,34 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { useRef } from "react";
+import { Play, X } from "lucide-react";
+import { Cover } from "@/components/cards/covers";
 
-type Labels = { title: string; unmute: string; mute: string; play: string; pause: string };
+type Props = { labels: { title: string; play: string; close: string }; image?: string; title: string };
 
-/**
- * 30 s vertical intro in the home hero. Starts muted (browsers only autoplay silent video),
- * loops, and stays paused on the poster for people who prefer reduced motion.
- */
-export function IntroVideo({ labels }: { labels: Labels }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [muted, setMuted] = useState(true);
-  const [playing, setPlaying] = useState(false);
-
-  useEffect(() => {
-    const v = ref.current;
-    if (!v) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    v.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
-  }, []);
-
-  const togglePlay = () => {
-    const v = ref.current;
-    if (!v) return;
-    if (v.paused) void v.play().then(() => setPlaying(true)).catch(() => {});
-    else { v.pause(); setPlaying(false); }
-  };
-
-  const toggleMute = () => {
-    const v = ref.current;
-    if (!v) return;
-    v.muted = !v.muted;
-    setMuted(v.muted);
-    if (!v.muted && v.paused) void v.play().then(() => setPlaying(true)).catch(() => {});
-  };
-
-  const btn = "inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-ink-950/70 text-fg backdrop-blur-md transition-colors hover:border-accent/60 hover:text-accent";
+export function IntroVideo({ labels, image, title }: Props) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
   return (
-    <div className="relative mx-auto aspect-[9/16] w-full max-w-[300px] overflow-hidden rounded-[28px] border border-line bg-ink-900 shadow-2xl shadow-black/60">
-      <video
-        ref={ref}
-        className="h-full w-full object-cover"
-        src="/intro/ropros-intro.mp4"
-        poster="/intro/ropros-intro-poster.jpg"
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        aria-label={labels.title}
-      />
-      <div className="absolute bottom-3 right-3 flex gap-2">
-        <button type="button" onClick={togglePlay} className={btn} aria-label={playing ? labels.pause : labels.play}>
-          {playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
-        </button>
-        <button type="button" onClick={toggleMute} className={btn} aria-label={muted ? labels.unmute : labels.mute}>
-          {muted ? <VolumeX className="h-4 w-4" aria-hidden /> : <Volume2 className="h-4 w-4" aria-hidden />}
-        </button>
-      </div>
-    </div>
+    <>
+      <button type="button" className="group relative aspect-[16/10] w-full overflow-hidden rounded-card bg-ink-800"
+        aria-label={labels.play} onClick={() => {
+          dialog.current?.showModal();
+          video.current?.play().catch(() => {});
+        }}>
+        <Cover id="obstacle" image={image} title={title} priority className="absolute inset-0 h-full w-full" />
+        <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-black/75 px-4 py-3 text-sm font-semibold text-white group-hover:bg-black">
+          <Play className="size-4 fill-current" aria-hidden />{labels.play}
+        </span>
+      </button>
+      <dialog ref={dialog} aria-label={labels.title} onClose={() => video.current?.pause()}
+        className="fixed inset-0 m-auto rounded-card bg-black backdrop:bg-black/75">
+        <video ref={video} className="max-h-[88dvh] max-w-[92vw]" controls playsInline preload="none"
+          src="/intro/ropros-intro.mp4" aria-label={labels.title} />
+        <form method="dialog" className="absolute right-2 top-2">
+          <button className="grid size-11 place-items-center rounded-full bg-black/80 text-white" aria-label={labels.close}><X aria-hidden /></button>
+        </form>
+      </dialog>
+    </>
   );
 }

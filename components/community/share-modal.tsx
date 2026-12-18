@@ -76,7 +76,7 @@ export function ShareModal({ userId, onClose, onPublished, initialProjectId = ""
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6">
       <div className="absolute inset-0 bg-ink-950/70 backdrop-blur-md" onClick={onClose} aria-hidden />
       <form role="dialog" aria-modal="true" aria-labelledby="share-title" onSubmit={(e) => void submit(e)}
-        className="relative max-h-[100dvh] w-full max-w-lg animate-fade-up overflow-y-auto rounded-t-[28px] border border-line bg-ink-900 pb-[env(safe-area-inset-bottom,0px)] shadow-2xl sm:rounded-[28px]">
+        className="relative max-h-[100dvh] w-full max-w-lg animate-fade-up overflow-y-auto rounded-t-[28px] border border-line bg-ink-900 pb-[env(safe-area-inset-bottom,0px)] shadow-2xl sm:rounded-card">
         <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-accent/15 blur-3xl" />
         <div className="relative flex items-center justify-between border-b border-line px-6 py-4">
           <h2 id="share-title" className="text-lg font-semibold text-fg">{t.modal.title}</h2>
@@ -135,7 +135,7 @@ export function ShareModal({ userId, onClose, onPublished, initialProjectId = ""
         </div>
         <div className="relative flex items-center justify-end gap-2 border-t border-line px-6 py-4">
           <button type="button" onClick={onClose} className="h-11 rounded-xl px-4 text-sm font-semibold text-fg-muted hover:text-fg">{t.modal.cancel}</button>
-          <button type="submit" disabled={busy} className="inline-flex h-11 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-ink-950 shadow-glow transition-colors hover:bg-accent-hover disabled:opacity-60">
+          <button type="submit" disabled={busy} className="inline-flex h-11 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-ink-950 transition-colors hover:bg-accent-hover disabled:opacity-60">
             <ArrowRight className="h-4 w-4" />{busy ? t.modal.publishing : t.modal.publish}
           </button>
         </div>

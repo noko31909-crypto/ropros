@@ -24,7 +24,7 @@ export default function DiagramsPreviewPage() {
         return (
           <section key={f.slug} id={f.slug} className="space-y-4">
             <h2 className="text-lg font-semibold">{f.title}</h2>
-            <div className="overflow-hidden rounded-[28px] border border-line">
+            <div className="overflow-hidden rounded-card border border-line">
               <AutoDiagram layout={layout} title={f.title} />
             </div>
             <DiagramLegend layout={layout} title="Wire legend" />

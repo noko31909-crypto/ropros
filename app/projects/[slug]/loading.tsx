@@ -14,7 +14,7 @@ export default function GuideLoading() {
               {[0, 1, 2, 3].map((i) => <div key={i} className="h-8 w-24 animate-pulse rounded-full bg-ink-800 motion-reduce:animate-none" />)}
             </div>
           </div>
-          <div className="aspect-[4/3] w-full animate-pulse rounded-[28px] bg-ink-850 motion-reduce:animate-none" />
+          <div className="aspect-[4/3] w-full animate-pulse rounded-card bg-ink-850 motion-reduce:animate-none" />
         </Container>
       </header>
       <Container className="py-10">

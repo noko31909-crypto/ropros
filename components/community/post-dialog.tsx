@@ -40,7 +40,7 @@ export function PostDialog({ post, guideTitle, onClose, onCountChange }: { post:
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6">
       <div className="absolute inset-0 bg-ink-950/80 backdrop-blur-md" onClick={onClose} aria-hidden />
       <div role="dialog" aria-modal="true" aria-labelledby={`post-title-${post.id}`}
-        className="relative flex max-h-[100dvh] w-full max-w-5xl animate-fade-up flex-col overflow-hidden rounded-t-[28px] border border-line bg-ink-900 pb-[env(safe-area-inset-bottom,0px)] shadow-2xl motion-reduce:animate-none sm:max-h-[90vh] sm:rounded-[28px] md:flex-row">
+        className="relative flex max-h-[100dvh] w-full max-w-5xl animate-fade-up flex-col overflow-hidden rounded-t-[28px] border border-line bg-ink-900 pb-[env(safe-area-inset-bottom,0px)] shadow-2xl motion-reduce:animate-none sm:max-h-[90vh] sm:rounded-card md:flex-row">
         <div className="relative flex shrink-0 items-center justify-center bg-ink-950 md:w-[55%]">
           {post.signedUrl
             // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL from a private bucket

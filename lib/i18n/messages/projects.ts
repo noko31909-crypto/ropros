@@ -14,8 +14,8 @@ export const projects = defineMessages({
     card: { fullGuide: "Full guide", save: "Save", saveLabel: (t: string) => `Save ${t}`, unsave: (t: string) => `Remove ${t} from saved`, coverAlt: (t: string) => `Illustration: ${t}` },
   },
   ru: {
-    metaTitle: "Project Hub",
-    title: "Project Hub",
+    metaTitle: "Проекты",
+    title: "Проекты",
     description: "Пошаговые сборки на Arduino, ESP32 и Raspberry Pi. Фильтруйте по плате, категории и сложности.",
     searchLabel: "Поиск проектов", searchPlaceholder: "Поиск сборок, плат, датчиков…",
     filters: "Фильтры", category: "Категория", roboticsOnly: "Только робототехника", board: "Плата", difficulty: "Сложность", any: "Любая",
@@ -27,8 +27,8 @@ export const projects = defineMessages({
     card: { fullGuide: "Полный гайд", save: "Сохранить", saveLabel: (t: string) => `Сохранить «${t}»`, unsave: (t: string) => `Убрать «${t}» из сохранённых`, coverAlt: (t: string) => `Иллюстрация: ${t}` },
   },
   kk: {
-    metaTitle: "Project Hub",
-    title: "Project Hub",
+    metaTitle: "Жобалар",
+    title: "Жобалар",
     description: "Arduino, ESP32 және Raspberry Pi-дағы қадамдық құрастырулар. Плата, санат және күрделілік бойынша сүзіңіз.",
     searchLabel: "Жобаларды іздеу", searchPlaceholder: "Құрастыру, тақта, датчик іздеу…",
     filters: "Сүзгілер", category: "Санат", roboticsOnly: "Тек робототехника", board: "Тақта", difficulty: "Күрделілік", any: "Кез келген",

@@ -1,34 +1,23 @@
 @import "tailwindcss";
 
-/* ropros design tokens — dark by default, deep slate surfaces, neon orange accent */
 @theme {
-  --color-ink-950: #07090c;   /* page background */
-  --color-ink-900: #0b0f14;   /* raised background */
-  --color-ink-850: #10151c;   /* cards */
-  --color-ink-800: #161c25;   /* hover / inputs */
-  --color-ink-700: #202834;   /* strong borders */
-  --color-line: #1c2430;      /* hairlines */
-  --color-fg: #e9eef3;        /* primary text */
-  --color-fg-muted: #8b98a9;  /* secondary text */
-  --color-fg-subtle: #7a8798; /* tertiary text (≥4.5:1 on cards) */
-
-  --color-accent: #ff7a1a;        /* neon orange: primary actions */
-  --color-accent-hover: #ff9446;
-  --color-accent-soft: #ff7a1a1f;
-  --color-signal: #2ee6c9;        /* electric teal: live states + the Arduino pill only */
-  --color-signal-soft: #2ee6c91a;
-
-  --color-brand-from: #efb3a3;    /* logo gradient (peach) */
-  --color-brand-to: #a5a57a;      /* logo gradient (olive) */
-
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
-  --font-display: var(--font-gloock), Georgia, serif;
-  /* Headlines: Gloock in English; a Cyrillic display serif in Russian and Kazakh (see the :lang rule below). */
-  --font-headline: var(--font-gloock), Georgia, serif;
-
-  --radius-card: 1.75rem;
-
+  --color-ink-950: #f5f5ef;
+  --color-ink-900: #edefe9;
+  --color-ink-850: #ffffff;
+  --color-ink-800: #e5eae4;
+  --color-ink-700: #b6c3bb;
+  --color-line: #d4dbd4;
+  --color-fg: #17241f;
+  --color-fg-muted: #506159;
+  --color-fg-subtle: #596960;
+  --color-accent: #006954;
+  --color-accent-hover: #005341;
+  --color-signal: #19673d;
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  --color-signal-soft: color-mix(in srgb, var(--color-signal) 10%, transparent);
+  --radius-card: 12px;
+  --color-caution: #855100;
+  --color-danger: #a52440;
   --animate-shimmer: shimmer 2.6s ease-in-out infinite;
   --animate-scan: scan 1.4s ease-in-out infinite;
   --animate-tag-in: tag-in 180ms cubic-bezier(.2,.8,.2,1);
@@ -39,37 +28,47 @@
   @keyframes scan { 0% { transform: translateX(-100%); } 100% { transform: translateX(400%); } }
   @keyframes tag-in { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
   @keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-  --shadow-glow: 0 0 0 1px #ff7a1a33, 0 12px 40px -12px #ff7a1a55;
+}
+
+@theme inline {
+  --font-sans: var(--font-plex-sans), Arial, sans-serif;
+  --font-mono: var(--font-jetbrains), monospace;
+  --font-headline: var(--font-sans);
+  --font-display: var(--font-sans);
+}
+
+:root[data-theme="graphite"] {
+  color-scheme: dark;
+  --color-caution: #ffcf77;
+  --color-danger: #ffa6b6;
+  --color-ink-950: #15191b;
+  --color-ink-900: #1a2023;
+  --color-ink-850: #22292c;
+  --color-ink-800: #2c3639;
+  --color-ink-700: #465357;
+  --color-line: #364245;
+  --color-fg: #f2f6f5;
+  --color-fg-muted: #b2c0c2;
+  --color-fg-subtle: #a3b4b6;
+  --color-accent: #83e2c0;
+  --color-accent-hover: #a3f2d7;
+  --color-signal: #91dfaa;
 }
 
 @layer base {
-  :root { color-scheme: dark; }
+  :root { color-scheme: light; }
   html { background: var(--color-ink-950); }
   body {
     @apply bg-ink-950 font-sans text-fg antialiased;
     font-feature-settings: "ss01", "cv11";
   }
-  :root:lang(ru), :root:lang(kk) { --font-headline: var(--font-serif-cyr), Georgia, serif; }
   h1, h2, h3 { text-wrap: balance; }
   p, li { text-wrap: pretty; }
-  ::selection { background: var(--color-accent); color: #0b0f14; }
+  ::selection { background: var(--color-accent); color: var(--color-ink-950); }
   :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 6px; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
 }
 
-/* Faint engineering grid used behind hero areas */
-@utility bg-grid {
-  background-image:
-    linear-gradient(to right, #ffffff08 1px, transparent 1px),
-    linear-gradient(to bottom, #ffffff08 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-@utility text-brand-gradient {
-  background-image: linear-gradient(90deg, var(--color-brand-from), var(--color-brand-to));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+@utility text-brand-gradient { color: var(--color-accent); }
