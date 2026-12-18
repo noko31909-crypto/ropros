@@ -17,7 +17,7 @@ test("every lab skill is complete in three languages, with one right answer per 
     assert.equal(new Set(s.questions.map((q) => q.id)).size, s.questions.length, s.id);
     for (const g of s.unlocks) assert.ok(guides.has(g), `${s.id}: unknown guide ${g}`);
   }
-  for (const s of LAB_SKILLS) for (const ext of ["mp4", "jpg"]) assert.ok(fs.existsSync(new URL(`../public/lab/videos/${s.id}.${ext}`, import.meta.url)), `${s.id}: missing video ${ext}`);
+  for (const s of LAB_SKILLS) for (const f of [`${s.id}.jpg`, `${s.id}.en.mp4`, `${s.id}.ru.mp4`, `${s.id}.kk.mp4`]) assert.ok(fs.existsSync(new URL(`../public/lab/videos/${f}`, import.meta.url)), `missing video file ${f}`);
   assert.ok(LAB_SKILLS.length <= 20, "save_lab_mastery stores at most 20 skills per maker");
 });
 
