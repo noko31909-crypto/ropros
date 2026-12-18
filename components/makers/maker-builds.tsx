@@ -29,11 +29,11 @@ export function MakerBuilds({ makerId }: { makerId: string }) {
 
   if (error) return <p role="alert" className="mt-6 text-sm text-accent">{t.loadError}</p>;
   if (posts === null) {
-    return <div aria-busy="true" aria-label={t.loading} className="mt-6 h-64 animate-pulse rounded-card border border-line bg-ink-900 motion-reduce:animate-none" />;
+    return <div aria-busy="true" aria-label={t.loading} className="mt-6 h-64 animate-pulse rounded-[28px] border border-line bg-ink-900 motion-reduce:animate-none" />;
   }
   if (!posts.length) {
     return (
-      <div className="mt-6 rounded-card border border-line bg-gradient-to-b from-ink-850 to-ink-900 px-6 py-12 text-center sm:py-16">
+      <div className="mt-6 rounded-[28px] border border-line bg-gradient-to-b from-ink-850 to-ink-900 px-6 py-12 text-center sm:py-16">
         <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-line bg-ink-900 text-fg-muted"><Camera className="h-6 w-6" aria-hidden /></span>
         <p className="mx-auto mt-5 max-w-md text-fg-muted">{own ? t.emptyOwn : t.empty}</p>
         {own && (

@@ -28,7 +28,7 @@ export function ComponentLibrary() {
   return (
     <div className="space-y-10">
       <div className="space-y-4">
-        <label className="flex h-14 items-center gap-3 rounded-2xl border border-line bg-ink-900 px-4 focus-within:border-accent/60 focus-within:ring-4 ring-accent-soft">
+        <label className="flex h-14 items-center gap-3 rounded-2xl border border-line bg-ink-900 px-4 focus-within:border-accent/60 focus-within:shadow-[0_0_0_4px_rgba(255,122,26,0.12)]">
           <Search className="h-5 w-5 shrink-0 text-fg-subtle" aria-hidden />
           <span className="sr-only">{t.searchLabel}</span>
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value.slice(0, 80))} placeholder={t.searchPlaceholder}
@@ -51,7 +51,7 @@ export function ComponentLibrary() {
       </div>
 
       {groups.length === 0 ? (
-        <div className="rounded-card border border-dashed border-ink-700 p-10 text-center">
+        <div className="rounded-[28px] border border-dashed border-ink-700 p-10 text-center">
           <p className="text-fg-muted">{t.empty(query.trim())}</p>
           <button type="button" onClick={() => { setQuery(""); setCat("all"); }} className="mt-4 text-sm font-semibold text-accent hover:text-accent-hover">{t.resetFilters}</button>
         </div>
@@ -68,7 +68,7 @@ export function ComponentLibrary() {
             <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
               {parts.map((p) => (
                 <Link key={p.id} href={`/finder?parts=${encodeURIComponent(p.id)}`} aria-label={`${p.name}: ${t.findBuilds}`}
-                  className="group flex animate-fade-up flex-col rounded-card border border-line bg-ink-850 p-4 transition-colors hover:border-accent/40 sm:p-5">
+                  className="group flex animate-fade-up flex-col rounded-[28px] border border-line bg-ink-850 p-4 transition-colors hover:border-accent/40 sm:p-5">
                   <div className="flex items-center gap-3">
                     <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-ink-900 text-fg-muted"><Icon className="h-5 w-5" aria-hidden /></span>
                     <h3 className="min-w-0 flex-1 font-semibold text-fg group-hover:text-accent">{p.name}</h3>

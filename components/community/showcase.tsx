@@ -81,7 +81,7 @@ export function CommunityShowcase({ initialPost }: { initialPost?: string }) {
             <p className="mt-3 max-w-xl text-base text-fg-muted sm:mt-4 sm:text-lg">{t.lead}</p>
           </div>
           <button type="button" onClick={() => (userId ? setOpen(true) : openAuth(t.authShare))}
-            className="group relative isolate inline-flex h-12 w-full items-center justify-center gap-3 overflow-hidden rounded-xl bg-accent px-6 text-base font-semibold text-ink-950 transition-all hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 sm:w-auto sm:self-start lg:self-auto">
+            className="group relative isolate inline-flex h-12 w-full items-center justify-center gap-3 overflow-hidden rounded-xl bg-accent px-6 text-base font-semibold text-ink-950 shadow-glow transition-all hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 sm:w-auto sm:self-start lg:self-auto">
             <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-ink-950/15 transition-transform group-hover:rotate-90 motion-reduce:group-hover:rotate-0"><Plus className="h-4 w-4" /></span>
             {t.share}
           </button>
@@ -109,9 +109,9 @@ export function CommunityShowcase({ initialPost }: { initialPost?: string }) {
         {error && <p className="mb-6 text-sm text-accent" role="alert">{t.loadError}</p>}
         {/* While the feed loads, hold the empty state's space so nothing below jumps when it arrives. */}
         {posts === null && !error ? (
-          <div aria-busy="true" aria-label={t.loading} className="h-[340px] animate-pulse rounded-card border border-line bg-ink-900 motion-reduce:animate-none" />
+          <div aria-busy="true" aria-label={t.loading} className="h-[340px] animate-pulse rounded-[28px] border border-line bg-ink-900 motion-reduce:animate-none" />
         ) : posts && list.length === 0 && !error ? (
-          <div className="rounded-card border border-line bg-gradient-to-b from-ink-850 to-ink-900 px-6 py-12 text-center sm:py-16">
+          <div className="rounded-[28px] border border-line bg-gradient-to-b from-ink-850 to-ink-900 px-6 py-12 text-center sm:py-16">
             <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-line bg-ink-900 text-fg-muted"><Camera className="h-6 w-6" aria-hidden /></span>
             <h2 className="mt-5 text-xl font-semibold text-fg">{t.empty} {t.emptyCta}</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-fg-muted">{t.emptyBody}</p>

@@ -205,7 +205,7 @@ export function SerialMonitor({ initialBaud }: { initialBaud: BaudRate }) {
 
   const clear = () => { setLines([]); queued.current = []; };
 
-  if (supported === null) return <div aria-hidden className="h-[420px] animate-pulse rounded-card border border-line bg-ink-900 motion-reduce:animate-none" />;
+  if (supported === null) return <div aria-hidden className="h-[420px] animate-pulse rounded-[28px] border border-line bg-ink-900 motion-reduce:animate-none" />;
 
   const connected = status === "connected";
   const select = "h-10 rounded-xl border border-line bg-ink-900 px-3 text-base text-fg focus:border-accent focus:outline-none sm:text-sm";
@@ -214,13 +214,13 @@ export function SerialMonitor({ initialBaud }: { initialBaud: BaudRate }) {
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="min-w-0">
         {!supported ? (
-          <div className="rounded-card border border-line bg-ink-850 p-6 sm:p-8">
+          <div className="rounded-[28px] border border-line bg-ink-850 p-6 sm:p-8">
             <Unplug className="h-6 w-6 text-fg-subtle" aria-hidden />
             <h2 className="mt-4 text-xl font-semibold text-fg">{t.unsupportedTitle}</h2>
             <p className="mt-2 max-w-xl text-fg-muted">{t.unsupportedBody}</p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-card border border-line bg-ink-900">
+          <div className="overflow-hidden rounded-[28px] border border-line bg-ink-900">
             <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
               {connected ? (
                 <button type="button" onClick={() => void disconnect()}
@@ -229,7 +229,7 @@ export function SerialMonitor({ initialBaud }: { initialBaud: BaudRate }) {
                 </button>
               ) : (
                 <button type="button" onClick={() => void connect()} disabled={status === "connecting"}
-                  className="inline-flex h-10 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-ink-950 hover:bg-accent-hover disabled:opacity-60">
+                  className="inline-flex h-10 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-ink-950 shadow-glow hover:bg-accent-hover disabled:opacity-60">
                   <Plug className="h-4 w-4" aria-hidden />{status === "connecting" ? t.connecting : t.connect}
                 </button>
               )}

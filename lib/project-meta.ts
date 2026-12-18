@@ -21,7 +21,6 @@ export type Project = {
   board: Board;
   /** The exact chip when the family name would be wrong (ESP8266 builds sit in the ESP32 family). */
   boardLabel?: string;
-  boardName?: string;
   difficulty: Difficulty;
   hours: number;
   robotics: boolean;

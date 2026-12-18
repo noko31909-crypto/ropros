@@ -32,7 +32,7 @@ export function WorkbenchSummary({ chips = false, quiet = false, className }: { 
   if (!parts.length) {
     if (quiet) return null;
     return (
-      <div className={clsx("flex flex-col gap-4 rounded-card border border-dashed border-ink-700 p-6 sm:flex-row sm:items-center", className)}>
+      <div className={clsx("flex flex-col gap-4 rounded-[28px] border border-dashed border-ink-700 p-6 sm:flex-row sm:items-center", className)}>
         <Wrench className="h-6 w-6 shrink-0 text-fg-subtle" aria-hidden />
         <p className="flex-1 text-sm text-fg-muted">{w.emptyStrip}</p>
         <Link href="/finder" className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-ink-700 bg-ink-850 px-4 text-sm font-semibold text-fg hover:border-fg-subtle">
@@ -44,7 +44,7 @@ export function WorkbenchSummary({ chips = false, quiet = false, className }: { 
   const readyCount = matches?.ready.length ?? 0;
   const oneAway = matches?.close_matches.filter((m) => m.missing.length === 1).length ?? 0;
   return (
-    <div className={clsx("rounded-card border border-line bg-ink-850 p-5 sm:p-6", className)}>
+    <div className={clsx("rounded-[28px] border border-line bg-ink-850 p-5 sm:p-6", className)}>
       <div className="flex flex-col gap-5 lg:flex-row lg:items-center">
         <div className="flex items-center gap-3">
           <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent/30 bg-accent-soft text-accent"><Wrench className="h-5 w-5" aria-hidden /></span>

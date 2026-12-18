@@ -106,7 +106,7 @@ export function TrackList({ tracks }: { tracks: TrackView[] }) {
   return (
     <div className="space-y-6 sm:space-y-8">
       {signedOut && (
-        <div className="flex flex-col items-start gap-4 rounded-card border border-line bg-gradient-to-br from-ink-850 to-ink-900 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div className="flex flex-col items-start gap-4 rounded-[28px] border border-line bg-gradient-to-br from-ink-850 to-ink-900 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div>
             <h2 className="text-lg font-semibold text-fg">{t.signInTitle}</h2>
             <p className="mt-1 max-w-2xl text-sm text-fg-muted">{t.signInBody}</p>
@@ -164,7 +164,7 @@ function TrackCard({ track, signedIn, loading, standing, busy, onClaim }: {
   }
 
   return (
-    <section id={track.slug} aria-labelledby={`${track.slug}-title`} className="scroll-mt-24 rounded-card border border-line bg-ink-850 p-4 sm:p-8">
+    <section id={track.slug} aria-labelledby={`${track.slug}-title`} className="scroll-mt-24 rounded-[28px] border border-line bg-ink-850 p-4 sm:p-8">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between lg:gap-10">
         <div className="min-w-0 px-1 sm:px-0">
           <h2 id={`${track.slug}-title`} className="text-2xl font-semibold tracking-tight text-fg sm:text-3xl">{track.title}</h2>

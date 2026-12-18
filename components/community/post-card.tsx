@@ -21,7 +21,7 @@ export type FeedPost = {
 export function PostCard({ post, liked, mine, onLike, onDeleted, onOpen }: { post: FeedPost; liked: boolean; mine: boolean; onLike: () => void; onDeleted?: (id: string) => void; onOpen?: () => void }) {
   const t = useMessages(community);
   return (
-    <article className="group mb-3 break-inside-avoid overflow-hidden rounded-[20px] border border-line bg-ink-850 transition-all duration-300 hover:border-ink-700 sm:mb-6 sm:rounded-card">
+    <article className="group mb-3 break-inside-avoid overflow-hidden rounded-[20px] border border-line bg-ink-850 transition-all duration-300 hover:border-ink-700 sm:mb-6 sm:rounded-[28px]">
       <div className="relative overflow-hidden">
         {post.signedUrl
           // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL from a private bucket

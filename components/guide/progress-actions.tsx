@@ -113,7 +113,7 @@ export function ProgressActions({ projectId, simulation }: { projectId: string |
       <div className="grid grid-cols-2 gap-3 rounded-2xl border border-line bg-ink-900 p-4 sm:flex sm:flex-row sm:items-center sm:gap-4 sm:p-5">
         <div className="col-span-2 flex-1">
           <p className="font-semibold text-fg">{p.status}</p>
-          <p className="mt-0.5 text-sm text-fg-muted" aria-live="polite">{statusText}{error && <span className="ml-1 text-danger">{error}</span>}</p>
+          <p className="mt-0.5 text-sm text-fg-muted" aria-live="polite">{statusText}{error && <span className="ml-1 text-rose-300">{error}</span>}</p>
         </div>
         <button type="button" onClick={runSimulation} disabled={!projectId || busy !== null}
           className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-signal/40 bg-signal-soft px-4 text-sm font-semibold text-signal transition-colors hover:border-signal/70 disabled:opacity-60">
@@ -123,7 +123,7 @@ export function ProgressActions({ projectId, simulation }: { projectId: string |
         </button>
         <button type="button" onClick={markBuilt} disabled={!projectId || busy !== null} aria-pressed={completed}
           className={clsx("inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors disabled:opacity-60",
-            completed ? "border border-emerald-400/40 bg-emerald-400/10 text-signal disabled:opacity-100" : "bg-accent text-ink-950 hover:bg-accent-hover")}>
+            completed ? "border border-emerald-400/40 bg-emerald-400/10 text-emerald-300 disabled:opacity-100" : "bg-accent text-ink-950 shadow-glow hover:bg-accent-hover")}>
           {completed ? <CheckCircle2 className="h-4 w-4" aria-hidden /> : <Check className="h-4 w-4" aria-hidden />}
           {busy === "complete" ? p.saving : completed ? p.done : p.markDone}
         </button>
@@ -142,7 +142,7 @@ function SimulatorPanel({ simulation, lines, running, onClose }: { simulation: S
   useEffect(() => { const el = logRef.current; if (el) el.scrollTop = el.scrollHeight; }, [lines]);
 
   return (
-    <section aria-label={t.title} className="animate-fade-up overflow-hidden rounded-2xl border border-signal/25 bg-ink-900 motion-reduce:animate-none">
+    <section aria-label={t.title} className="animate-fade-up overflow-hidden rounded-2xl border border-signal/25 bg-[#06090d] motion-reduce:animate-none">
       <div className="flex items-center justify-between gap-3 border-b border-line bg-ink-900 px-4 py-2.5">
         <div className="flex items-center gap-2.5">
           <span className={clsx("h-2 w-2 rounded-full", running ? "animate-pulse bg-signal motion-reduce:animate-none" : "bg-signal/60")} aria-hidden />
@@ -155,7 +155,7 @@ function SimulatorPanel({ simulation, lines, running, onClose }: { simulation: S
         </button>
       </div>
       <div className="grid gap-0 sm:grid-cols-[1fr_180px]">
-        <div ref={logRef} role="log" aria-live="polite" className="h-56 overflow-auto px-4 py-3 font-mono text-[12px] leading-6 text-fg">
+        <div ref={logRef} role="log" aria-live="polite" className="h-56 overflow-auto px-4 py-3 font-mono text-[12px] leading-6 text-[#d5dee8]">
           {simulation.lines.slice(0, lines).map((l, i) => (
             <p key={i} className="whitespace-pre-wrap"><span className="select-none text-ink-700">{String(i * 260).padStart(5, "0")}ms </span>{l.startsWith("OK") ? <span className="text-signal">{l}</span> : l}</p>
           ))}

@@ -43,7 +43,7 @@ const BOARD_OF = { arduino: "arduino", esp32: "esp32", raspberry_pi: "pi" } as c
 const CHIP_LABEL: Partial<Record<string, string>> = { "esp8266-nodemcu": "ESP8266", "esp32-cam": "ESP32-CAM", "raspberry-pi-pico": "Pi Pico" };
 
 const CONTENT_PROJECTS: Project[] = GUIDE_CATALOG.map((g, i) => ({
-  slug: g.slug, title: g.title, summary: g.summary, board: BOARD_OF[g.platform], boardName: g.boardName, ...(CHIP_LABEL[g.board] ? { boardLabel: CHIP_LABEL[g.board] } : {}), difficulty: g.difficulty, hours: g.hours,
+  slug: g.slug, title: g.title, summary: g.summary, board: BOARD_OF[g.platform], ...(CHIP_LABEL[g.board] ? { boardLabel: CHIP_LABEL[g.board] } : {}), difficulty: g.difficulty, hours: g.hours,
   robotics: g.robotics, fullGuide: true, cover: coverFor(g), aspect: ASPECTS[i % ASPECTS.length] ?? "aspect-[4/5]",
 }));
 
@@ -51,7 +51,7 @@ const CONTENT_PROJECTS: Project[] = GUIDE_CATALOG.map((g, i) => ({
 export const PROJECTS: Project[] = [...ALL_PROJECTS.filter((p) => p.fullGuide), ...CONTENT_PROJECTS];
 
 /** Home-page showcase: robotics guides only (the section is titled "Featured robotics guides"). */
-export const FEATURED: Project[] = PROJECTS.filter((p) => p.robotics).sort((a, b) => Number(b.difficulty === "beginner") - Number(a.difficulty === "beginner")).slice(0, 8);
+export const FEATURED: Project[] = PROJECTS.filter((p) => p.robotics).slice(0, 8);
 
 /** Real counts for the home page and menus (no hardcoded marketing numbers). */
 export const CATALOG_COUNTS = {
@@ -70,5 +70,5 @@ export function filterProjects(list: Project[], f: ProjectFilters, locale: Local
     (!f.board || p.board === f.board) &&
     (!f.difficulty || p.difficulty === f.difficulty) &&
     (!f.robotics || p.robotics) &&
-    (!q || `${p.title[locale]} ${p.title.en} ${p.summary[locale]} ${p.summary.en} ${p.boardName ?? p.boardLabel ?? BOARD_LABEL[p.board]}`.toLowerCase().includes(q)));
+    (!q || `${p.title[locale]} ${p.title.en} ${p.summary[locale]} ${p.summary.en} ${BOARD_LABEL[p.board]}`.toLowerCase().includes(q)));
 }

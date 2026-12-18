@@ -30,7 +30,7 @@ export const common = defineMessages({
   },
   ru: {
     nav: {
-      hub: "Проекты", allBuilds: "Все сборки", allBuildsDesc: "Сборки на Arduino, ESP32 и Raspberry Pi",
+      hub: "Project Hub", allBuilds: "Все сборки", allBuildsDesc: "Сборки на Arduino, ESP32 и Raspberry Pi",
       robotics: "Гайды по робототехнике", roboticsDesc: "Полные гайды: роверы, роботы по линии и другие",
       arduinoDesc: "Uno, Nano и Mega", esp32Desc: "Wi-Fi, Bluetooth и камера",
       components: "Компоненты", finder: "Project Finder", finderDesc: "Укажите свои детали — получите проекты",
@@ -56,7 +56,7 @@ export const common = defineMessages({
   },
   kk: {
     nav: {
-      hub: "Жобалар", allBuilds: "Барлық құрастырулар", allBuildsDesc: "Arduino, ESP32 және Raspberry Pi-дағы құрастырулар",
+      hub: "Project Hub", allBuilds: "Барлық құрастырулар", allBuildsDesc: "Arduino, ESP32 және Raspberry Pi-дағы құрастырулар",
       robotics: "Робототехника нұсқаулықтары", roboticsDesc: "Толық нұсқаулықтар: роверлер, сызық бойымен жүретін роботтар және т.б.",
       arduinoDesc: "Uno, Nano және Mega", esp32Desc: "Wi-Fi, Bluetooth және камера",
       components: "Компоненттер", finder: "Project Finder", finderDesc: "Бөлшектеріңізді жазыңыз — жобалар алыңыз",

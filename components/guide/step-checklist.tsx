@@ -65,7 +65,7 @@ export function StepChecklist({ slug, steps }: { slug: string; steps: LocalizedG
                 <p className="mt-2 text-sm leading-relaxed text-fg-muted">{s.body}</p>
                 <dl className="mt-4 grid gap-2 rounded-xl bg-ink-950/60 p-3 text-[13px] sm:grid-cols-[130px_1fr]">
                   <dt className="font-mono text-[11px] uppercase tracking-wider text-signal">{t.expect}</dt><dd className="text-fg-muted">{s.expect}</dd>
-                  <dt className="font-mono text-[11px] uppercase tracking-wider text-caution">{t.careful}</dt><dd className="text-fg-muted">{s.mistake}</dd>
+                  <dt className="font-mono text-[11px] uppercase tracking-wider text-amber-300">{t.careful}</dt><dd className="text-fg-muted">{s.mistake}</dd>
                 </dl>
               </div>
             </li>

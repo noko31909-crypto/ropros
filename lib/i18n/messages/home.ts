@@ -2,7 +2,7 @@ import { defineMessages } from "../config";
 
 export const home = defineMessages({
   en: {
-    video: { close: "Close", title: "ropros intro video", unmute: "Turn sound on", mute: "Turn sound off", play: "Play video", pause: "Pause video" },
+    video: { title: "ropros intro video", unmute: "Turn sound on", mute: "Turn sound off", play: "Play video", pause: "Pause video" },
     eyebrow: (b: number, r: number) => `${b} ${b === 1 ? "build" : "builds"} · ${r} robotics ${r === 1 ? "guide" : "guides"}`,
     titleA: "Build real hardware.", titleB: "Ship real robots.",
     subtitle: "Wiring diagrams, datasheet-checked guides and flash-ready code for Arduino, ESP32 and Raspberry Pi.",
@@ -16,9 +16,9 @@ export const home = defineMessages({
     communityTitle: "Share your build log", communityBody: "Photos, mods and lessons learned. Real builds only: no fake likes, no bots.", communityCta: "Join",
   },
   ru: {
-    video: { close: "Закрыть", title: "Видео о ropros", unmute: "Включить звук", mute: "Выключить звук", play: "Воспроизвести видео", pause: "Пауза" },
-    eyebrow: (b: number, r: number) => `${b} сборок · ${r} по робототехнике`,
-    titleA: "Собирайте схемы.", titleB: "Запускайте роботов.",
+    video: { title: "Видео о ropros", unmute: "Включить звук", mute: "Выключить звук", play: "Воспроизвести видео", pause: "Пауза" },
+    eyebrow: (b: number, r: number) => `Сборок: ${b} · гайдов по робототехнике: ${r}`,
+    titleA: "Собирайте настоящее железо.", titleB: "Запускайте настоящих роботов.",
     subtitle: "Схемы подключения, гайды, сверенные с даташитами, и готовый к прошивке код для Arduino, ESP32 и Raspberry Pi.",
     ctaRobotics: "Гайды по робототехнике", ctaFinder: "Подобрать по моим деталям",
     stats: { builds: "полных гайдов по сборке", robotics: "гайдов по робототехнике", platforms: "платформы" },
@@ -30,9 +30,9 @@ export const home = defineMessages({
     communityTitle: "Поделитесь журналом сборки", communityBody: "Фото, доработки и выводы. Только реальные сборки: без накруток и ботов.", communityCta: "Присоединиться",
   },
   kk: {
-    video: { close: "Жабу", title: "ropros туралы бейне", unmute: "Дыбысты қосу", mute: "Дыбысты өшіру", play: "Бейнені ойнату", pause: "Кідірту" },
+    video: { title: "ropros туралы бейне", unmute: "Дыбысты қосу", mute: "Дыбысты өшіру", play: "Бейнені ойнату", pause: "Кідірту" },
     eyebrow: (b: number, r: number) => `Құрастыру: ${b} · робототехника нұсқаулығы: ${r}`,
-    titleA: "Схема жинаңыз.", titleB: "Робот жасаңыз.",
+    titleA: "Нағыз құрылғылар жинаңыз.", titleB: "Нағыз роботтар іске қосыңыз.",
     subtitle: "Arduino, ESP32 және Raspberry Pi үшін қосылу схемалары, даташиттермен тексерілген нұсқаулықтар және жүктеуге дайын код.",
     ctaRobotics: "Робототехника нұсқаулықтары", ctaFinder: "Бөлшектерім бойынша табу",
     stats: { builds: "толық құрастыру нұсқаулығы", robotics: "робототехника нұсқаулығы", platforms: "платформа" },

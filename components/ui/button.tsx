@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 type Variant = "primary" | "secondary" | "ghost";
 const styles: Record<Variant, string> = {
-  primary: "bg-accent text-ink-950 hover:bg-accent-hover",
+  primary: "bg-accent text-ink-950 hover:bg-accent-hover shadow-glow",
   secondary: "border border-ink-700 bg-ink-850 text-fg hover:border-fg-subtle hover:bg-ink-800",
   ghost: "text-fg-muted hover:text-fg hover:bg-ink-800",
 };

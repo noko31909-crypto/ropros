@@ -72,7 +72,7 @@ export function GuideTabs({ guide, diagram, progress, serialBaud = null }: { gui
                     tabIndex={on ? 0 : -1} onClick={() => setActive(tab.id)} onKeyDown={(e) => onKey(e, i)}
                     className={clsx("inline-flex h-14 shrink-0 items-center gap-2 border-b-2 px-2.5 text-sm font-semibold transition-colors sm:px-3",
                       on ? "border-accent text-fg" : "border-transparent text-fg-muted hover:text-fg")}>
-                    <tab.icon className={clsx("h-4 w-4", tab.id === "troubleshooting" && !on && "text-caution/80")} aria-hidden />{tab.label}
+                    <tab.icon className={clsx("h-4 w-4", tab.id === "troubleshooting" && !on && "text-amber-300/80")} aria-hidden />{tab.label}
                     {tab.badge !== undefined && <span className={clsx("rounded-md px-1.5 py-0.5 font-mono text-[10px]", on ? "bg-accent text-ink-950" : "bg-ink-800 text-fg-muted")}>{tab.badge}</span>}
                   </button>
                 );

@@ -125,7 +125,7 @@ export function SiteSearch() {
         <div className="fixed inset-0 z-[90] flex items-start justify-center sm:p-6 sm:pt-[12vh]">
           <div className="absolute inset-0 bg-ink-950/80 backdrop-blur-sm" onClick={() => hide()} aria-hidden />
           <div role="dialog" aria-modal="true" aria-label={t.label}
-            className="relative flex h-[100dvh] w-full max-w-2xl animate-fade-up flex-col overflow-hidden border-line bg-ink-900 shadow-2xl motion-reduce:animate-none sm:h-auto sm:max-h-[70vh] sm:rounded-card sm:border">
+            className="relative flex h-[100dvh] w-full max-w-2xl animate-fade-up flex-col overflow-hidden border-line bg-ink-900 shadow-2xl motion-reduce:animate-none sm:h-auto sm:max-h-[70vh] sm:rounded-[28px] sm:border">
             <div className="flex items-center gap-3 border-b border-line px-4">
               <Search className="h-5 w-5 shrink-0 text-fg-subtle" aria-hidden />
               <input ref={inputRef} role="combobox" aria-expanded={hits.length > 0} aria-controls={listId} aria-autocomplete="list"

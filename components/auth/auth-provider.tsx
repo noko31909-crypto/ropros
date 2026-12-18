@@ -130,7 +130,7 @@ function AuthModal({ reason, onClose }: { reason?: string; onClose: () => void }
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center bg-ink-950/80 p-0 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-labelledby="auth-title" onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm animate-fade-up rounded-t-[28px] border border-line bg-ink-900 p-7 shadow-2xl sm:rounded-card">
+        className="w-full max-w-sm animate-fade-up rounded-t-[28px] border border-line bg-ink-900 p-7 shadow-2xl sm:rounded-[28px]">
         <div className="flex items-center justify-between">
           <h2 id="auth-title" className="text-xl font-semibold text-fg">{mode === "signin" ? t.welcome : t.join}</h2>
           <button type="button" onClick={onClose} aria-label={t.close} className="rounded-lg p-1 text-fg-subtle hover:text-fg"><X className="h-5 w-5" /></button>
@@ -153,7 +153,7 @@ function AuthModal({ reason, onClose }: { reason?: string; onClose: () => void }
             autoComplete={mode === "signin" ? "current-password" : "new-password"} className={field} />
           <Turnstile resetKey={captchaReset} onToken={setCaptcha} onError={(reason) => setMessage({ tone: "error", text: t.captchaError(reason) })} />
           {message && <p className={clsx("text-sm", message.tone === "error" ? "text-accent" : "text-signal")}>{message.text}</p>}
-          <button type="submit" disabled={busy || !captcha} className="h-11 w-full rounded-xl bg-accent text-sm font-semibold text-ink-950 hover:bg-accent-hover disabled:opacity-60">
+          <button type="submit" disabled={busy || !captcha} className="h-11 w-full rounded-xl bg-accent text-sm font-semibold text-ink-950 shadow-glow hover:bg-accent-hover disabled:opacity-60">
             {busy ? t.wait : mode === "signin" ? t.submitSignIn : t.submitRegister}
           </button>
           {mode === "register" && (

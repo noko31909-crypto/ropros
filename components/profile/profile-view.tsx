@@ -42,8 +42,8 @@ const ACHIEVEMENTS: { id: string; icon: LucideIcon; tone: Tone; test: (s: Stats,
   { id: "level4", icon: Crown, tone: "accent", test: (_s, level) => level >= 4 },
 ];
 const TONE: Record<Tone, string> = {
-  accent: "border-accent/40 bg-accent-soft text-accent",
-  signal: "border-signal/40 bg-signal-soft text-signal",
+  accent: "border-accent/40 bg-accent-soft text-accent shadow-[0_0_24px_-4px_rgba(255,122,26,.45)]",
+  signal: "border-signal/40 bg-signal-soft text-signal shadow-[0_0_24px_-4px_rgba(46,230,201,.45)]",
 };
 
 export function ProfileView() {
@@ -106,10 +106,10 @@ export function ProfileView() {
 
   if (!userId || !profile) {
     return header(
-      <div className="mx-auto max-w-lg rounded-card border border-line bg-ink-850 p-6 text-center sm:p-8">
+      <div className="mx-auto max-w-lg rounded-[28px] border border-line bg-ink-850 p-6 text-center sm:p-8">
         <h1 className="text-3xl font-semibold tracking-tight text-fg sm:text-4xl">{t.signedOutTitle}</h1>
         <p className="mt-3 text-fg-muted">{t.signedOutLead}</p>
-        <button type="button" onClick={() => openAuth()} className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent px-5 text-sm font-semibold text-ink-950 hover:bg-accent-hover sm:w-auto">{t.signIn}</button>
+        <button type="button" onClick={() => openAuth()} className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent px-5 text-sm font-semibold text-ink-950 shadow-glow hover:bg-accent-hover sm:w-auto">{t.signIn}</button>
         <p className="mt-6 border-t border-line pt-5 text-sm text-fg-subtle">{t.howTo}</p>
       </div>,
     );
@@ -208,7 +208,7 @@ export function ProfileView() {
             <div className="columns-2 gap-4 sm:columns-3 lg:columns-4">
               {savedProjects.map((p) => (
                 <Link key={p.slug} href={projectHref(p)}
-                  className="group mb-4 block break-inside-avoid overflow-hidden rounded-card border border-line bg-ink-850 transition-colors hover:border-accent/40">
+                  className="group mb-4 block break-inside-avoid overflow-hidden rounded-[28px] border border-line bg-ink-850 transition-colors hover:border-accent/40">
                   <div className="relative aspect-[4/3] overflow-hidden">
                     <Cover id={p.cover} image={coverImage(p.slug)} title={p.title[locale]} className="absolute inset-0 h-full w-full" />
                   </div>
@@ -247,7 +247,7 @@ export function ProfileView() {
             {posts.length === 0 ? <p className="text-sm text-fg-subtle">{t.postsEmpty}</p> : (
               <div className="columns-2 gap-4 sm:columns-3">
                 {posts.map((p) => (
-                  <article key={p.id} className="mb-4 break-inside-avoid overflow-hidden rounded-card border border-line bg-ink-850">
+                  <article key={p.id} className="mb-4 break-inside-avoid overflow-hidden rounded-[28px] border border-line bg-ink-850">
                     <div className="relative">
                       {p.signedUrl
                         // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL from a private bucket

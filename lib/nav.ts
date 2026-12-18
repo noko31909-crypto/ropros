@@ -24,7 +24,7 @@ export function buildNav(t: T): NavItem[] {
       { label: t.nav.shopping, href: "/shopping", description: t.nav.shoppingDesc, icon: ShoppingCart },
       { label: t.nav.serial, href: "/serial", description: t.nav.serialDesc, icon: Usb },
     ]},
-    { key: "community", label: t.nav.community, href: "/community", icon: Users },
+    { key: "community", label: t.nav.community, href: "/community", icon: Users, badge: t.nav.new },
   ];
 }
 
