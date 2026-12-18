@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Bot, Boxes, CircuitBoard, Cpu, Layers, PackageSearch, Radio, Route, ShoppingCart, Usb, Users, Wrench } from "lucide-react";
+import { Bot, Boxes, CircuitBoard, GraduationCap, Cpu, Layers, PackageSearch, Radio, Route, ShoppingCart, Usb, Users, Wrench } from "lucide-react";
 import type { common } from "@/lib/i18n/messages/common";
 
 type T = (typeof common)["en"];
@@ -18,19 +18,21 @@ export function buildNav(t: T): NavItem[] {
       { label: "Arduino", href: "/projects?board=arduino", description: t.nav.arduinoDesc, icon: Cpu },
       { label: "ESP32", href: "/projects?board=esp32", description: t.nav.esp32Desc, icon: Radio },
     ]},
+    { key: "lab", label: t.nav.lab, href: "/lab", icon: GraduationCap, badge: t.nav.new },
     { key: "components", label: t.nav.components, href: "/components", icon: Boxes },
     { key: "tools", label: t.nav.tools, icon: Wrench, sections: ["finder", "serial"], children: [
       { label: t.nav.finder, href: "/finder", description: t.nav.finderDesc, icon: PackageSearch },
       { label: t.nav.shopping, href: "/shopping", description: t.nav.shoppingDesc, icon: ShoppingCart },
       { label: t.nav.serial, href: "/serial", description: t.nav.serialDesc, icon: Usb },
     ]},
-    { key: "community", label: t.nav.community, href: "/community", icon: Users, badge: t.nav.new },
+    { key: "community", label: t.nav.community, href: "/community", icon: Users },
   ];
 }
 
 export function buildFooter(t: T): { title: string; links: NavLink[] }[] {
   return [
     { title: t.footer.build, links: [
+      { label: t.nav.lab, href: "/lab" },
       { label: t.nav.hub, href: "/projects" },
       { label: t.nav.tracks, href: "/tracks" },
       { label: t.nav.robotics, href: "/projects?category=robotics" },
@@ -53,6 +55,7 @@ export function sectionOf(pathname: string): string {
   if (pathname === "/") return "home";
   if (pathname.startsWith("/profile")) return "profile";
   if (pathname.startsWith("/projects") || pathname.startsWith("/tracks")) return "projects";
+  if (pathname.startsWith("/lab")) return "lab";
   if (pathname.startsWith("/components")) return "components";
   if (pathname.startsWith("/finder") || pathname.startsWith("/shopping")) return "finder";
   if (pathname.startsWith("/serial")) return "serial";
