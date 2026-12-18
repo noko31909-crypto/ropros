@@ -43,8 +43,6 @@ export function buildNav(t: T): NavItem[] {
 export function buildFooter(t: T): { title: string; links: NavLink[] }[] {
   return [
     { title: t.footer.build, links: [
-      { label: t.nav.academy, href: "/ftc" },
-      { label: t.nav.first, href: "/first" },
       { label: t.nav.lab, href: "/lab" },
       { label: t.nav.hub, href: "/projects" },
       { label: t.nav.tracks, href: "/tracks" },
@@ -52,6 +50,8 @@ export function buildFooter(t: T): { title: string; links: NavLink[] }[] {
       { label: t.nav.components, href: "/components" },
     ]},
     { title: t.nav.ftc, links: [
+      { label: t.nav.academy, href: "/ftc" },
+      { label: t.nav.first, href: "/first" },
       { label: t.nav.teamHub, href: "/team-hub" },
       { label: t.nav.ftcTools, href: "/ftc/tools" },
       { label: t.nav.impact, href: "/impact" },
