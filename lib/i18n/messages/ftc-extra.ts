@@ -35,8 +35,8 @@ export const ftcExtraMessages = defineMessages({
     },
     cert: {
       title: "Completion record",
-      lead: "The FTC Academy level checks you passed on RoPros.",
-      disclaimer: "RoPros completion record — not an official FIRST certification or award. RoPros is independent of FIRST.",
+      lead: "The FTC Academy level checks you passed on ropros.",
+      disclaimer: "ropros completion record — not an official FIRST certification or award. ropros is independent of FIRST.",
       none: "No level check passed yet. Take a level check in FTC Academy and come back.",
       levelPassed: (n: number, score: number) => `Level ${n} check passed · ${score}%`,
       learner: "Learner",
@@ -78,8 +78,8 @@ export const ftcExtraMessages = defineMessages({
     },
     cert: {
       title: "Запись о прохождении",
-      lead: "Проверки уровней FTC Academy, которые вы прошли на RoPros.",
-      disclaimer: "Запись о прохождении RoPros — не официальный сертификат или награда FIRST. RoPros не связан с FIRST.",
+      lead: "Проверки уровней FTC Academy, которые вы прошли на ropros.",
+      disclaimer: "Запись о прохождении ropros — не официальный сертификат или награда FIRST. ropros не связан с FIRST.",
       none: "Пока ни одна проверка уровня не пройдена. Пройдите проверку в FTC Academy и вернитесь сюда.",
       levelPassed: (n: number, score: number) => `Проверка уровня ${n} пройдена · ${score}%`,
       learner: "Ученик",
@@ -121,8 +121,8 @@ export const ftcExtraMessages = defineMessages({
     },
     cert: {
       title: "Өткені туралы жазба",
-      lead: "RoPros-та өткен FTC Academy деңгей тексерулері.",
-      disclaimer: "RoPros өткені туралы жазба — FIRST-тің ресми сертификаты немесе марапаты емес. RoPros FIRST-пен байланысты емес.",
+      lead: "ropros-та өткен FTC Academy деңгей тексерулері.",
+      disclaimer: "ropros өткені туралы жазба — FIRST-тің ресми сертификаты немесе марапаты емес. ropros FIRST-пен байланысты емес.",
       none: "Әзірге бірде-бір деңгей тексеруі өтілмеген. FTC Academy-да тексеруден өтіп, осында оралыңыз.",
       levelPassed: (n: number, score: number) => `${n}-деңгей тексеруі өтілді · ${score}%`,
       learner: "Оқушы",

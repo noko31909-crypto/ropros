@@ -10,7 +10,7 @@ export const impactMessages = defineMessages({
     limit: "Daily limit reached. Try again tomorrow.",
     sent: "Sent. A moderator will review it.",
     empty: "Nothing here yet.",
-    independent: "RoPros is independent of FIRST. Nothing on this site is official FIRST material, and using it does not qualify a team for any award.",
+    independent: "ropros is independent of FIRST. Nothing on this site is official FIRST material, and using it does not qualify a team for any award.",
     kinds: { workshop: "Workshop", demo: "Robot demo", school_visit: "School visit", competition: "Competition or scrimmage", online: "Online session", other: "Other" } as Record<string, string>,
     evStatus: { pending: "Waiting for review", verified: "Verified", rejected: "Not verified" } as Record<string, string>,
     expertise: { programming: "Programming", mechanical: "Mechanical", cad: "CAD", electronics: "Electronics", outreach: "Outreach", business: "Business and fundraising", portfolio: "Portfolio", strategy: "Game strategy" } as Record<string, string>,
@@ -21,9 +21,9 @@ export const impactMessages = defineMessages({
 
     impact: {
       title: "Impact, counted honestly",
-      lead: "What RoPros learners, teams and volunteers have done, from real records. Zero means zero.",
+      lead: "What ropros learners, teams and volunteers have done, from real records. Zero means zero.",
       groups: {
-        learn: { title: "Learning", body: "Accounts that learn on RoPros." },
+        learn: { title: "Learning", body: "Accounts that learn on ropros." },
         reach: { title: "Reaching new people", body: "Outreach events a moderator has checked." },
         connect: { title: "Connecting people", body: "Schools, mentors and requests handled by people." },
       },
@@ -109,10 +109,10 @@ export const impactMessages = defineMessages({
       lead: "Volunteer mentors help teams with code, mechanisms, CAD, outreach and portfolios. Moderators match every request.",
       safetyTitle: "Safety first",
       safety: [
-        "All contact goes through moderators. There are no direct messages on RoPros.",
+        "All contact goes through moderators. There are no direct messages on ropros.",
         "Never share a phone number, address or private social account here.",
         "Adults never meet a student alone. Sessions with minors happen with the team's coach or a parent present.",
-        "Mentors are volunteers reviewed by RoPros moderators. They are not certified or endorsed by FIRST.",
+        "Mentors are volunteers reviewed by ropros moderators. They are not certified or endorsed by FIRST.",
       ],
       mentorsTitle: "Volunteer mentors",
       mentorsEmpty: "No approved mentors yet.",
@@ -171,7 +171,7 @@ export const impactMessages = defineMessages({
     limit: "Дневной лимит исчерпан. Попробуйте завтра.",
     sent: "Отправлено. Модератор проверит.",
     empty: "Пока пусто.",
-    independent: "RoPros не связан с FIRST. Материалы сайта не являются официальными материалами FIRST, и работа на сайте не даёт команде права на награду.",
+    independent: "ropros не связан с FIRST. Материалы сайта не являются официальными материалами FIRST, и работа на сайте не даёт команде права на награду.",
     kinds: { workshop: "Мастер-класс", demo: "Показ робота", school_visit: "Визит в школу", competition: "Соревнование или скримидж", online: "Онлайн-занятие", other: "Другое" } as Record<string, string>,
     evStatus: { pending: "Ждёт проверки", verified: "Подтверждено", rejected: "Не подтверждено" } as Record<string, string>,
     expertise: { programming: "Программирование", mechanical: "Механика", cad: "CAD", electronics: "Электроника", outreach: "Аутрич", business: "Бизнес и фандрайзинг", portfolio: "Портфолио", strategy: "Игровая стратегия" } as Record<string, string>,
@@ -182,9 +182,9 @@ export const impactMessages = defineMessages({
 
     impact: {
       title: "Влияние в честных цифрах",
-      lead: "Что сделали ученики, команды и волонтёры RoPros — по реальным записям. Ноль значит ноль.",
+      lead: "Что сделали ученики, команды и волонтёры ropros — по реальным записям. Ноль значит ноль.",
       groups: {
-        learn: { title: "Обучение", body: "Аккаунты, которые учатся на RoPros." },
+        learn: { title: "Обучение", body: "Аккаунты, которые учатся на ropros." },
         reach: { title: "Новые люди", body: "Мероприятия, проверенные модератором." },
         connect: { title: "Связи", body: "Школы, наставники и заявки, которыми занимаются люди." },
       },
@@ -270,10 +270,10 @@ export const impactMessages = defineMessages({
       lead: "Наставники-волонтёры помогают командам с кодом, механизмами, CAD, аутричем и портфолио. Каждую заявку распределяют модераторы.",
       safetyTitle: "Безопасность прежде всего",
       safety: [
-        "Всё общение идёт через модераторов. Личных сообщений на RoPros нет.",
+        "Всё общение идёт через модераторов. Личных сообщений на ropros нет.",
         "Не публикуйте здесь телефон, адрес или личные соцсети.",
         "Взрослые не встречаются с учеником наедине. Занятия с несовершеннолетними — только при тренере команды или родителе.",
-        "Наставники — волонтёры, проверенные модераторами RoPros. FIRST их не сертифицирует и не рекомендует.",
+        "Наставники — волонтёры, проверенные модераторами ropros. FIRST их не сертифицирует и не рекомендует.",
       ],
       mentorsTitle: "Наставники-волонтёры",
       mentorsEmpty: "Одобренных наставников пока нет.",
@@ -332,7 +332,7 @@ export const impactMessages = defineMessages({
     limit: "Күндік шектеу таусылды. Ертең қайталаңыз.",
     sent: "Жіберілді. Модератор тексереді.",
     empty: "Әзірге бос.",
-    independent: "RoPros FIRST ұйымымен байланысты емес. Сайттағы материалдар FIRST-тің ресми материалы емес, сайтты пайдалану командаға марапат құқығын бермейді.",
+    independent: "ropros FIRST ұйымымен байланысты емес. Сайттағы материалдар FIRST-тің ресми материалы емес, сайтты пайдалану командаға марапат құқығын бермейді.",
     kinds: { workshop: "Шеберлік сабағы", demo: "Роботты көрсету", school_visit: "Мектепке бару", competition: "Жарыс немесе скримидж", online: "Онлайн сабақ", other: "Басқа" } as Record<string, string>,
     evStatus: { pending: "Тексеруді күтуде", verified: "Расталды", rejected: "Расталмады" } as Record<string, string>,
     expertise: { programming: "Бағдарламалау", mechanical: "Механика", cad: "CAD", electronics: "Электроника", outreach: "Аутрич", business: "Бизнес және қаржы тарту", portfolio: "Портфолио", strategy: "Ойын стратегиясы" } as Record<string, string>,
@@ -343,9 +343,9 @@ export const impactMessages = defineMessages({
 
     impact: {
       title: "Ықпал — адал сандармен",
-      lead: "RoPros оқушылары, командалары мен еріктілері не істегені — нақты жазбалар бойынша. Нөл дегеніміз нөл.",
+      lead: "ropros оқушылары, командалары мен еріктілері не істегені — нақты жазбалар бойынша. Нөл дегеніміз нөл.",
       groups: {
-        learn: { title: "Оқу", body: "RoPros-та оқитын аккаунттар." },
+        learn: { title: "Оқу", body: "ropros-та оқитын аккаунттар." },
         reach: { title: "Жаңа адамдар", body: "Модератор тексерген іс-шаралар." },
         connect: { title: "Байланыстар", body: "Адамдар айналысатын мектептер, тәлімгерлер мен өтінімдер." },
       },
@@ -431,10 +431,10 @@ export const impactMessages = defineMessages({
       lead: "Ерікті тәлімгерлер командаларға код, механизм, CAD, аутрич және портфолио бойынша көмектеседі. Әр өтінімді модераторлар бөледі.",
       safetyTitle: "Ең алдымен қауіпсіздік",
       safety: [
-        "Барлық байланыс модераторлар арқылы жүреді. RoPros-та жеке хабарлама жоқ.",
+        "Барлық байланыс модераторлар арқылы жүреді. ropros-та жеке хабарлама жоқ.",
         "Мұнда телефон, мекенжай немесе жеке әлеуметтік желіні жарияламаңыз.",
         "Ересектер оқушымен оңаша кездеспейді. Кәмелетке толмағандармен сабақ тек команда жаттықтырушысы не ата-ана қатысқанда өтеді.",
-        "Тәлімгерлер — RoPros модераторлары тексерген еріктілер. FIRST оларды сертификаттамайды және ұсынбайды.",
+        "Тәлімгерлер — ropros модераторлары тексерген еріктілер. FIRST оларды сертификаттамайды және ұсынбайды.",
       ],
       mentorsTitle: "Ерікті тәлімгерлер",
       mentorsEmpty: "Мақұлданған тәлімгерлер әзірге жоқ.",

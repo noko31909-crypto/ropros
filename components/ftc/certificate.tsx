@@ -9,7 +9,7 @@ import { FTC_PASS } from "@/content/ftc";
 import { PrintButton } from "@/components/first/print-button";
 import { useFtcProgress } from "./use-ftc-progress";
 
-/** The learner's passed level checks (l<N>-check). A record of learning on RoPros, never an official FIRST certificate. */
+/** The learner's passed level checks (l<N>-check). A record of learning on ropros, never an official FIRST certificate. */
 export function CompletionRecord({ levels }: { levels: { n: number; title: string }[] }) {
   const t = useMessages(ftcExtraMessages).cert;
   const { locale } = useLocale();
@@ -29,7 +29,7 @@ export function CompletionRecord({ levels }: { levels: { n: number; title: strin
   return (
     <div className="space-y-6">
       <article className="rounded-[28px] border border-line bg-ink-850 p-6 sm:p-10 print:border-black print:bg-white print:text-black">
-        <p className="flex items-center gap-2 font-mono text-sm text-accent print:text-black"><Award className="h-5 w-5" aria-hidden />RoPros · FTC Academy</p>
+        <p className="flex items-center gap-2 font-mono text-sm text-accent print:text-black"><Award className="h-5 w-5" aria-hidden />ropros · FTC Academy</p>
         <h2 className="mt-4 text-2xl font-semibold text-fg print:text-black sm:text-3xl">{t.title}</h2>
         <dl className="mt-6 grid gap-4 sm:grid-cols-2">
           <div><dt className="text-xs text-fg-muted print:text-black">{t.learner}</dt><dd className="mt-1 text-lg text-fg print:text-black">{profile ? `@${profile.name}` : t.guest}</dd></div>

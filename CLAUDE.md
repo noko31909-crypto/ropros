@@ -52,7 +52,7 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
   en/ru/kk, one right answer per question, code marked `status: "reviewed"`, never "tested"), calculators `components/ftc/calculators.tsx`
   (maths in `lib/ftc/calc.ts`), official URLs and season facts only in `lib/ftc/official.ts`. Progress: local storage `ropros:ftc`,
   plus `public.ftc_progress` via `save_ftc_progress()` when signed in (0007, best score kept, max 150 lessons). No XP. Tested in `tests/ftc.test.ts`.
-  Never claim RoPros is official FIRST material, that the site qualifies a team for an award, or that Arduino/ESP32/Pi are legal on FTC robots.
+  Never claim ropros is official FIRST material, that the site qualifies a team for an award, or that Arduino/ESP32/Pi are legal on FTC robots.
 - FIRST pathway (`/first`, `/first/club-kit`): questionnaire (`lib/first/recommend.ts`, stores nothing), roles (`set_my_role()`),
   journey milestones (`report_journey_milestone()`; only moderators verify, `verify_journey_milestone()`), help requests
   (`submit_help_request()`, 3 a day, email shown to moderators only with consent). Public counts: `first_pathway_stats()`, zeros when empty,

@@ -7,7 +7,7 @@ export const teamMessages = defineMessages({
   en: {
     title: "Team Hub",
     lead: "One place for your FTC team to plan how it keeps going: members, a sustainability plan, goals, meeting notes and a skills matrix.",
-    independent: "RoPros is independent of FIRST. The Team Hub helps your team prepare and keep records; it does not register a team with FIRST and does not guarantee any award.",
+    independent: "ropros is independent of FIRST. The Team Hub helps your team prepare and keep records; it does not register a team with FIRST and does not guarantee any award.",
     privacy: "Use maker names only. Do not write minors' full names, schools, phone numbers or addresses anywhere in the hub.",
     signedOutTitle: "Sign in to use the Team Hub",
     signedOutBody: "Coaches create a team and share its invite code. Members join with the code. Everything stays visible only to the team's members.",
@@ -107,7 +107,7 @@ export const teamMessages = defineMessages({
   ru: {
     title: "Team Hub",
     lead: "Всё для того, чтобы ваша команда FTC продолжала работать: участники, план устойчивости, цели, записи встреч и матрица навыков.",
-    independent: "RoPros не связан с FIRST. Team Hub помогает команде готовиться и вести записи; он не регистрирует команду в FIRST и не гарантирует никаких наград.",
+    independent: "ropros не связан с FIRST. Team Hub помогает команде готовиться и вести записи; он не регистрирует команду в FIRST и не гарантирует никаких наград.",
     privacy: "Используйте только ники. Не пишите в хабе полные имена несовершеннолетних, школы, телефоны и адреса.",
     signedOutTitle: "Войдите, чтобы пользоваться Team Hub",
     signedOutBody: "Тренер создаёт команду и делится кодом приглашения. Участники вступают по коду. Всё видно только участникам команды.",
@@ -207,7 +207,7 @@ export const teamMessages = defineMessages({
   kk: {
     title: "Team Hub",
     lead: "FTC командаңыздың жұмысын жалғастыруға арналған бір орын: мүшелер, тұрақтылық жоспары, мақсаттар, кездесу жазбалары және дағдылар матрицасы.",
-    independent: "RoPros FIRST-пен байланысты емес. Team Hub командаға дайындалуға және жазба жүргізуге көмектеседі; ол команданы FIRST-те тіркемейді және ешқандай марапатқа кепілдік бермейді.",
+    independent: "ropros FIRST-пен байланысты емес. Team Hub командаға дайындалуға және жазба жүргізуге көмектеседі; ол команданы FIRST-те тіркемейді және ешқандай марапатқа кепілдік бермейді.",
     privacy: "Тек лақап аттарды қолданыңыз. Хабта кәмелетке толмағандардың толық аты-жөнін, мектебін, телефонын және мекенжайын жазбаңыз.",
     signedOutTitle: "Team Hub-ты пайдалану үшін кіріңіз",
     signedOutBody: "Жаттықтырушы команда құрып, шақыру кодымен бөліседі. Мүшелер кодпен қосылады. Барлығы тек команда мүшелеріне көрінеді.",

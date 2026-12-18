@@ -6,7 +6,7 @@ export const portfolioMessages = defineMessages({
   en: {
     title: "Portfolio draft",
     lead: "Turn your Team Hub records into a first draft of your engineering portfolio, then edit it, print it or download it as Markdown.",
-    draftNote: "Starting draft from RoPros Team Hub records. It is not a finished portfolio and does not meet any award requirement by itself; check the current Competition Manual.",
+    draftNote: "Starting draft from ropros Team Hub records. It is not a finished portfolio and does not meet any award requirement by itself; check the current Competition Manual.",
     back: "Back to the Team Hub",
     open: "Portfolio draft",
     signIn: "Sign in to build a portfolio draft from your team's records.",
@@ -65,7 +65,7 @@ export const portfolioMessages = defineMessages({
   ru: {
     title: "Черновик портфолио",
     lead: "Превратите записи Team Hub в первый черновик инженерного портфолио, затем отредактируйте, распечатайте или скачайте его в Markdown.",
-    draftNote: "Черновик из записей RoPros Team Hub. Это не готовое портфолио, и само по себе оно не выполняет требований ни одной награды; сверяйтесь с действующим Competition Manual.",
+    draftNote: "Черновик из записей ropros Team Hub. Это не готовое портфолио, и само по себе оно не выполняет требований ни одной награды; сверяйтесь с действующим Competition Manual.",
     back: "Назад в Team Hub",
     open: "Черновик портфолио",
     signIn: "Войдите, чтобы собрать черновик портфолио из записей команды.",
@@ -124,7 +124,7 @@ export const portfolioMessages = defineMessages({
   kk: {
     title: "Портфолио жобасы",
     lead: "Team Hub жазбаларын инженерлік портфолионың алғашқы жобасына айналдырыңыз, содан кейін өңдеп, басып шығарыңыз немесе Markdown түрінде жүктеп алыңыз.",
-    draftNote: "RoPros Team Hub жазбаларынан жасалған жоба. Бұл дайын портфолио емес және өз бетінше ешбір марапат талабын орындамайды; қолданыстағы Competition Manual-ды тексеріңіз.",
+    draftNote: "ropros Team Hub жазбаларынан жасалған жоба. Бұл дайын портфолио емес және өз бетінше ешбір марапат талабын орындамайды; қолданыстағы Competition Manual-ды тексеріңіз.",
     back: "Team Hub-қа оралу",
     open: "Портфолио жобасы",
     signIn: "Команда жазбаларынан портфолио жобасын жасау үшін кіріңіз.",

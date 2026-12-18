@@ -3,7 +3,7 @@ import type { FtcLesson } from "./types";
 /**
  * FTC Academy, Level 2: Introduction to FIRST.
  * Rules and award facts come from official FIRST documents (linked, marked official) and are season-specific where marked.
- * Everything phrased as a suggestion is RoPros advice, not a FIRST rule.
+ * Everything phrased as a suggestion is ropros advice, not a FIRST rule.
  */
 
 const MANUAL = "https://ftc-resources.firstinspires.org/ftc/game/manual";
@@ -41,9 +41,9 @@ export const LEVEL_2: FtcLesson[] = [
         kk: "Control Hub пен Driver Station не үшін керек екенін түсіндіру.",
       },
       {
-        en: "Tell official FIRST information apart from RoPros advice in this academy.",
-        ru: "Отличать официальную информацию FIRST от советов RoPros в этой академии.",
-        kk: "Осы академияда FIRST-тің ресми ақпаратын RoPros кеңестерінен ажырату.",
+        en: "Tell official FIRST information apart from ropros advice in this academy.",
+        ru: "Отличать официальную информацию FIRST от советов ropros в этой академии.",
+        kk: "Осы академияда FIRST-тің ресми ақпаратын ropros кеңестерінен ажырату.",
       },
     ],
     body: [
@@ -63,14 +63,14 @@ export const LEVEL_2: FtcLesson[] = [
         kk: "Барлық FTC роботында басқару жүйесі бірдей. Control Hub роботтың үстінде тұрады: бұл команданың кодын орындайтын Android негізіндегі контроллер, оған моторлар, сервожетектер және датчиктер қосылады. Driver Station (Driver Station қосымшасы бар Android телефон немесе REV Driver Hub) жүргізушілердің қолында болады: ол геймпадтарды оқиды, OpMode таңдап іске қосуға мүмкіндік береді және телеметрияны көрсетеді. Кодты Java тілінде (Android Studio немесе OnBot Java) немесе Blocks арқылы жазады.",
       },
       {
-        en: "Arduino, ESP32 and Raspberry Pi boards are not legal as the robot controller on an FTC competition robot; the manual defines the allowed control system. RoPros projects with those boards are educational prototypes. They are still useful: motors, encoders, PWM, sensors and feedback loops work the same way, so skills from a RoPros rover carry over to a Control Hub.",
-        ru: "Платы Arduino, ESP32 и Raspberry Pi нельзя использовать как контроллер робота на соревновательном роботе FTC: допустимую систему управления определяет регламент. Проекты RoPros на этих платах — учебные прототипы. Но они полезны: моторы, энкодеры, ШИМ, датчики и обратная связь работают так же, поэтому навыки, полученные на ровере RoPros, пригодятся и с Control Hub.",
-        kk: "Arduino, ESP32 және Raspberry Pi платаларын FTC жарыс роботында робот контроллері ретінде қолдануға болмайды: рұқсат етілген басқару жүйесін ереже анықтайды. Осы платалардағы RoPros жобалары — оқу прототиптері. Бірақ олар пайдалы: моторлар, энкодерлер, ШИМ, датчиктер мен кері байланыс дәл солай жұмыс істейді, сондықтан RoPros роверінде алған дағдылар Control Hub-пен жұмыс істегенде де керек болады.",
+        en: "Arduino, ESP32 and Raspberry Pi boards are not legal as the robot controller on an FTC competition robot; the manual defines the allowed control system. ropros projects with those boards are educational prototypes. They are still useful: motors, encoders, PWM, sensors and feedback loops work the same way, so skills from a ropros rover carry over to a Control Hub.",
+        ru: "Платы Arduino, ESP32 и Raspberry Pi нельзя использовать как контроллер робота на соревновательном роботе FTC: допустимую систему управления определяет регламент. Проекты ropros на этих платах — учебные прототипы. Но они полезны: моторы, энкодеры, ШИМ, датчики и обратная связь работают так же, поэтому навыки, полученные на ровере ropros, пригодятся и с Control Hub.",
+        kk: "Arduino, ESP32 және Raspberry Pi платаларын FTC жарыс роботында робот контроллері ретінде қолдануға болмайды: рұқсат етілген басқару жүйесін ереже анықтайды. Осы платалардағы ropros жобалары — оқу прототиптері. Бірақ олар пайдалы: моторлар, энкодерлер, ШИМ, датчиктер мен кері байланыс дәл солай жұмыс істейді, сондықтан ropros роверінде алған дағдылар Control Hub-пен жұмыс істегенде де керек болады.",
       },
       {
-        en: "FTC is more than the robot. Teams keep an engineering portfolio, talk to judges, do outreach in their community and are expected to follow the FIRST Core Values; later lessons cover each of these. In this academy, statements about rules and awards come from official FIRST documents, which we link and mark as official. Anything phrased as a suggestion is RoPros advice, and when the two disagree, the official document wins.",
-        ru: "FTC — это не только робот. Команды ведут инженерное портфолио, проходят собеседование с судьями, занимаются популяризацией в своём сообществе и следуют ценностям FIRST; всё это разбирается в следующих уроках. В этой академии утверждения о правилах и наградах взяты из официальных документов FIRST, на которые мы ссылаемся и помечаем как официальные. Всё, что сформулировано как совет, — это рекомендации RoPros, и если они расходятся с официальным документом, прав документ.",
-        kk: "FTC тек робот емес. Командалар инженерлік портфолио жүргізеді, қазылармен сұхбаттасады, өз қауымдастығында танымалдандыру жұмысын жүргізеді және FIRST құндылықтарын ұстанады; мұның бәрі келесі сабақтарда қаралады. Бұл академияда ережелер мен марапаттар туралы тұжырымдар FIRST-тің ресми құжаттарынан алынған, біз оларға сілтеме беріп, ресми деп белгілейміз. Кеңес ретінде айтылғанның бәрі — RoPros ұсынысы, ал ол ресми құжатпен сәйкес келмесе, құжат дұрыс болып саналады.",
+        en: "FTC is more than the robot. Teams keep an engineering portfolio, talk to judges, do outreach in their community and are expected to follow the FIRST Core Values; later lessons cover each of these. In this academy, statements about rules and awards come from official FIRST documents, which we link and mark as official. Anything phrased as a suggestion is ropros advice, and when the two disagree, the official document wins.",
+        ru: "FTC — это не только робот. Команды ведут инженерное портфолио, проходят собеседование с судьями, занимаются популяризацией в своём сообществе и следуют ценностям FIRST; всё это разбирается в следующих уроках. В этой академии утверждения о правилах и наградах взяты из официальных документов FIRST, на которые мы ссылаемся и помечаем как официальные. Всё, что сформулировано как совет, — это рекомендации ropros, и если они расходятся с официальным документом, прав документ.",
+        kk: "FTC тек робот емес. Командалар инженерлік портфолио жүргізеді, қазылармен сұхбаттасады, өз қауымдастығында танымалдандыру жұмысын жүргізеді және FIRST құндылықтарын ұстанады; мұның бәрі келесі сабақтарда қаралады. Бұл академияда ережелер мен марапаттар туралы тұжырымдар FIRST-тің ресми құжаттарынан алынған, біз оларға сілтеме беріп, ресми деп белгілейміз. Кеңес ретінде айтылғанның бәрі — ropros ұсынысы, ал ол ресми құжатпен сәйкес келмесе, құжат дұрыс болып саналады.",
       },
     ],
     mistakes: [
@@ -139,9 +139,9 @@ export const LEVEL_2: FtcLesson[] = [
       {
         id: "l2-what-is-first-q2",
         prompt: {
-          en: "You built a great ESP32 rover on RoPros. Can the ESP32 be the main controller of your FTC competition robot?",
-          ru: "Вы собрали отличный ровер на ESP32 по проекту RoPros. Может ли ESP32 быть главным контроллером вашего соревновательного робота FTC?",
-          kk: "Сіз RoPros жобасы бойынша ESP32-де жақсы ровер құрастырдыңыз. ESP32 FTC жарыс роботыңыздың негізгі контроллері бола ала ма?",
+          en: "You built a great ESP32 rover on ropros. Can the ESP32 be the main controller of your FTC competition robot?",
+          ru: "Вы собрали отличный ровер на ESP32 по проекту ropros. Может ли ESP32 быть главным контроллером вашего соревновательного робота FTC?",
+          kk: "Сіз ropros жобасы бойынша ESP32-де жақсы ровер құрастырдыңыз. ESP32 FTC жарыс роботыңыздың негізгі контроллері бола ала ма?",
         },
         options: [
           {
@@ -470,9 +470,9 @@ export const LEVEL_2: FtcLesson[] = [
           },
           {
             text: {
-              en: "This RoPros lesson",
-              ru: "Из этого урока RoPros",
-              kk: "Осы RoPros сабағынан",
+              en: "This ropros lesson",
+              ru: "Из этого урока ropros",
+              kk: "Осы ropros сабағынан",
             },
             why: {
               en: "This lesson intentionally does not quote season numbers; it points you to the manual.",
@@ -530,9 +530,9 @@ export const LEVEL_2: FtcLesson[] = [
         kk: "Бар командаға қосылу үшін firstinspires.org сайтындағы ресми Team & Event Search іздеуінен бастаңыз: онда FTC командалары мен жарыстарын орналасқан жері бойынша табуға болады. Сондай-ақ жақын маңдағы мектептерден, робототехника үйірмелерінен және STEM орталықтарынан сұраңыз; кейбір командалар мектеп жанында, кейбірі қоғамдық негізде жұмыс істейді. Жарысқа бару — бірден бірнеше командамен танысудың жақсы жолы; көрермендерді кіргізетінін ұйымдастырушылардан алдын ала біліңіз.",
       },
       {
-        en: "When you contact a team, be specific. Say who you are, what you can offer (programming, CAD, building, writing, design, video, finding sponsors) and when you are free, and show something you have built, such as a RoPros build log. Many teams recruit before the season starts, so we suggest reaching out in late spring or summer rather than in the middle of the competition season.",
-        ru: "Обращаясь к команде, будьте конкретны. Расскажите, кто вы, что можете предложить (программирование, CAD, сборка, тексты, дизайн, видео, поиск спонсоров) и когда свободны, и покажите что-то, что вы уже собрали, например журнал сборки на RoPros. Многие команды набирают участников до начала сезона, поэтому мы советуем писать поздней весной или летом, а не в разгар соревнований.",
-        kk: "Командаға жазғанда нақты болыңыз. Кім екеніңізді, не ұсына алатыныңызды (бағдарламалау, CAD, құрастыру, мәтін жазу, дизайн, бейне, демеушілер іздеу) және қашан бос екеніңізді айтып, өзіңіз жасаған нәрсені көрсетіңіз, мысалы RoPros-тағы құрастыру журналын. Көп командалар маусым басталғанға дейін мүше қабылдайды, сондықтан жарыс қызған кезде емес, көктемнің соңында немесе жазда жазуды ұсынамыз.",
+        en: "When you contact a team, be specific. Say who you are, what you can offer (programming, CAD, building, writing, design, video, finding sponsors) and when you are free, and show something you have built, such as a ropros build log. Many teams recruit before the season starts, so we suggest reaching out in late spring or summer rather than in the middle of the competition season.",
+        ru: "Обращаясь к команде, будьте конкретны. Расскажите, кто вы, что можете предложить (программирование, CAD, сборка, тексты, дизайн, видео, поиск спонсоров) и когда свободны, и покажите что-то, что вы уже собрали, например журнал сборки на ropros. Многие команды набирают участников до начала сезона, поэтому мы советуем писать поздней весной или летом, а не в разгар соревнований.",
+        kk: "Командаға жазғанда нақты болыңыз. Кім екеніңізді, не ұсына алатыныңызды (бағдарламалау, CAD, құрастыру, мәтін жазу, дизайн, бейне, демеушілер іздеу) және қашан бос екеніңізді айтып, өзіңіз жасаған нәрсені көрсетіңіз, мысалы ropros-тағы құрастыру журналын. Көп командалар маусым басталғанға дейін мүше қабылдайды, сондықтан жарыс қызған кезде емес, көктемнің соңында немесе жазда жазуды ұсынамыз.",
       },
       {
         en: "Starting a new team begins with adults: FIRST requires registered adult coaches who complete its youth protection screening, and the exact requirements are on firstinspires.org. The team is then registered with FIRST for the season. Registration fees and kit prices are published on firstinspires.org and by vendors, and they change by season, so do not plan a budget from an old price list.",
@@ -545,9 +545,9 @@ export const LEVEL_2: FtcLesson[] = [
         kk: "Жаңа командаға сондай-ақ робот бөлшектері мен басқару жүйесі (Control Hub, Driver Station құрылғысы, геймпадтар, аккумуляторлар) және FTC-мен жұмыс істейтін жеткізушілердің, мысалы REV Robotics немесе goBILDA-ның құрылымдық бөлшектері керек. Тапсырыс бермес бұрын регламенттегі робот ережелерін тексеріңіз. Қаржы әдетте бірнеше көзден жиналады: мектеп, жергілікті бизнес, отбасылар, гранттар; FIRST пен серіктестер кейбір грант мүмкіндіктерін firstinspires.org сайтында жариялайды.",
       },
       {
-        en: "Finally, you need a place to build: a safe workbench, power, storage that locks, and ideally floor space for practice field tiles. As RoPros advice, start with a small committed group and a fixed weekly schedule, and use simple RoPros projects to train new members while you wait for parts. Remember that those Arduino or ESP32 builds are for learning, not for the competition robot.",
-        ru: "И наконец, нужно место для работы: безопасный верстак, электропитание, запирающееся хранилище и, по возможности, место на полу для тренировочных плиток поля. Совет RoPros: начните с небольшой надёжной группы и постоянного расписания встреч раз в неделю, а пока ждёте детали, обучайте новичков на простых проектах RoPros. Помните, что сборки на Arduino или ESP32 — для учёбы, а не для соревновательного робота.",
-        kk: "Соңында жұмыс орны керек: қауіпсіз верстак, электр қуаты, құлыпталатын қойма және мүмкіндігінше жаттығу алаңының плиталарына арналған еден. RoPros кеңесі: шағын әрі сенімді топтан және аптасына бір рет тұрақты кестеден бастаңыз, ал бөлшектерді күтіп жүргенде жаңа мүшелерді RoPros-тың қарапайым жобаларында үйретіңіз. Arduino немесе ESP32 құрастырулары жарыс роботы үшін емес, оқу үшін екенін ұмытпаңыз.",
+        en: "Finally, you need a place to build: a safe workbench, power, storage that locks, and ideally floor space for practice field tiles. As ropros advice, start with a small committed group and a fixed weekly schedule, and use simple ropros projects to train new members while you wait for parts. Remember that those Arduino or ESP32 builds are for learning, not for the competition robot.",
+        ru: "И наконец, нужно место для работы: безопасный верстак, электропитание, запирающееся хранилище и, по возможности, место на полу для тренировочных плиток поля. Совет ropros: начните с небольшой надёжной группы и постоянного расписания встреч раз в неделю, а пока ждёте детали, обучайте новичков на простых проектах ropros. Помните, что сборки на Arduino или ESP32 — для учёбы, а не для соревновательного робота.",
+        kk: "Соңында жұмыс орны керек: қауіпсіз верстак, электр қуаты, құлыпталатын қойма және мүмкіндігінше жаттығу алаңының плиталарына арналған еден. ropros кеңесі: шағын әрі сенімді топтан және аптасына бір рет тұрақты кестеден бастаңыз, ал бөлшектерді күтіп жүргенде жаңа мүшелерді ropros-тың қарапайым жобаларында үйретіңіз. Arduino немесе ESP32 құрастырулары жарыс роботы үшін емес, оқу үшін екенін ұмытпаңыз.",
       },
     ],
     mistakes: [
@@ -1019,9 +1019,9 @@ export const LEVEL_2: FtcLesson[] = [
         kk: "Жарыста бұл құндылықтар нақты әрекеттер болып көрінеді: роботы сынған командаға қосалқы сервожетек немесе зарядталған аккумулятор беру; Driver Station-ы қосылмай жатқан командаға көмектесу; альянстағы серіктеспен стратегия талқылап, сәтсіз матчтан кейін оны кінәламау; басқа командаларға жанкүйер болу. Өз командаңыздың ішінде бұл қазылармен сұхбатта үнсізірек мүшелердің де сөйлеуін және жаңа мүшелердің нақты тапсырма алуын білдіреді.",
       },
       {
-        en: "These values are not just slogans: the Competition Manual ties them to judging, and the Inspire Award, for example, looks for a team that is positive and inclusive with every member contributing. As RoPros advice, show the values through what you actually do and can describe, rather than repeating the words.",
-        ru: "Эти ценности — не просто лозунги: Competition Manual связывает их с судейством, и, например, для награды Inspire ищут команду, которая позитивна, открыта и в которой вклад вносит каждый участник. Совет RoPros: показывайте ценности через то, что вы реально делаете и можете рассказать, а не повторяйте слова.",
-        kk: "Бұл құндылықтар жай ұран емес: Competition Manual оларды бағалаумен байланыстырады, мысалы, Inspire марапаты үшін жағымды, инклюзивті және әр мүшесі үлес қосатын команда ізделеді. RoPros кеңесі: құндылықтарды сөзбен қайталамай, шын істейтін және айтып бере алатын істеріңіз арқылы көрсетіңіз.",
+        en: "These values are not just slogans: the Competition Manual ties them to judging, and the Inspire Award, for example, looks for a team that is positive and inclusive with every member contributing. As ropros advice, show the values through what you actually do and can describe, rather than repeating the words.",
+        ru: "Эти ценности — не просто лозунги: Competition Manual связывает их с судейством, и, например, для награды Inspire ищут команду, которая позитивна, открыта и в которой вклад вносит каждый участник. Совет ropros: показывайте ценности через то, что вы реально делаете и можете рассказать, а не повторяйте слова.",
+        kk: "Бұл құндылықтар жай ұран емес: Competition Manual оларды бағалаумен байланыстырады, мысалы, Inspire марапаты үшін жағымды, инклюзивті және әр мүшесі үлес қосатын команда ізделеді. ropros кеңесі: құндылықтарды сөзбен қайталамай, шын істейтін және айтып бере алатын істеріңіз арқылы көрсетіңіз.",
       },
     ],
     mistakes: [
@@ -1233,9 +1233,9 @@ export const LEVEL_2: FtcLesson[] = [
         kk: "2026-2027 Competition Manual-дың 6-бөліміне (TU06 нұсқасы) сәйкес, қазылар беретін марапаттар санаттарға бөлінеді: Machine, Creativity & Innovation (Innovate, Control және Design марапаттары), Team Attributes (Connect, Reach және Sustain) және Documentation (Think). Inspire — жан-жақты өнер үшін берілетін басты марапат, ал Judges' Choice міндетті емес. Бұл мәліметтер нақты маусымға қатысты, сондықтан регламенттің соңғы нұсқасын тексеріңіз.",
       },
       {
-        en: "Judges decide using the team's interview(s) and its portfolio. They may not consider external sources such as websites and social media, past performance, or match ranking, and for this season judging covers work since January 1, 2026. That means a website, including RoPros, is not something judges look at: what counts is what the team documents in its portfolio and explains in the interview. No tool or website qualifies a team for an award.",
-        ru: "Судьи принимают решение по собеседованию (собеседованиям) с командой и её портфолио. Им нельзя учитывать внешние источники, такие как сайты и соцсети, прошлые результаты или место в рейтинге матчей; в этом сезоне судейство охватывает работу с 1 января 2026 года. Значит, сайт, включая RoPros, судьи не рассматривают: значение имеет то, что команда описала в портфолио и объяснила на собеседовании. Никакой инструмент или сайт не делает команду претендентом на награду.",
-        kk: "Қазылар команданың сұхбаты (сұхбаттары) мен портфолиосы бойынша шешім қабылдайды. Оларға сайттар мен әлеуметтік желілер сияқты сыртқы дереккөздерді, бұрынғы нәтижелерді немесе матч рейтингін ескеруге болмайды; осы маусымда бағалау 2026 жылғы 1 қаңтардан бергі жұмысты қамтиды. Демек, қазылар сайтты, оның ішінде RoPros-ты қарамайды: команданың портфолиода жазғаны мен сұхбатта түсіндіргені ғана маңызды. Ешбір құрал немесе сайт команданы марапатқа үміткер етпейді.",
+        en: "Judges decide using the team's interview(s) and its portfolio. They may not consider external sources such as websites and social media, past performance, or match ranking, and for this season judging covers work since January 1, 2026. That means a website, including ropros, is not something judges look at: what counts is what the team documents in its portfolio and explains in the interview. No tool or website qualifies a team for an award.",
+        ru: "Судьи принимают решение по собеседованию (собеседованиям) с командой и её портфолио. Им нельзя учитывать внешние источники, такие как сайты и соцсети, прошлые результаты или место в рейтинге матчей; в этом сезоне судейство охватывает работу с 1 января 2026 года. Значит, сайт, включая ropros, судьи не рассматривают: значение имеет то, что команда описала в портфолио и объяснила на собеседовании. Никакой инструмент или сайт не делает команду претендентом на награду.",
+        kk: "Қазылар команданың сұхбаты (сұхбаттары) мен портфолиосы бойынша шешім қабылдайды. Оларға сайттар мен әлеуметтік желілер сияқты сыртқы дереккөздерді, бұрынғы нәтижелерді немесе матч рейтингін ескеруге болмайды; осы маусымда бағалау 2026 жылғы 1 қаңтардан бергі жұмысты қамтиды. Демек, қазылар сайтты, оның ішінде ropros-ты қарамайды: команданың портфолиода жазғаны мен сұхбатта түсіндіргені ғана маңызды. Ешбір құрал немесе сайт команданы марапатқа үміткер етпейді.",
       },
       {
         en: "Rule A201 sets the portfolio format: one cover page with the team number plus no more than 15 pages of content, on US Letter or A4, under 15 MB if digital. It may only show progress since January 1, 2026, and should keep personal information to a minimum (first names and last initials only). Judges will not click links or watch videos, so everything important must be on the page. AI and research aids are allowed if you include a credit note.",
