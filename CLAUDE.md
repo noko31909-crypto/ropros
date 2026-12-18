@@ -8,7 +8,7 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
 ## Stack
 - Next.js (App Router) + TypeScript (strict) + Tailwind CSS v4 + lucide-react
 - Supabase (Postgres + Auth + Storage). Schema: `supabase/migrations/0001_init.sql` + `0002_security_hardening.sql`
-  + `0003_workbench_comments.sql` + `0004_moderation_notifications.sql` + `0005_tracks_and_makers.sql` + `0006_lab_mastery.sql` + `0007_first_pathway.sql` (dashboard copies in `supabase/dashboard/` (6a–6e, 7a–7b, 8a–8g, 9a, 10a–10e, 11a, 12a–12e, run in order; max 2 functions per file, unique dollar tags — the SQL editor mis-parses bigger scripts); keep their comments free of quotes and semicolons for the SQL editor).
+  + `0003_workbench_comments.sql` + `0004_moderation_notifications.sql` + `0005_tracks_and_makers.sql` + `0006_lab_mastery.sql` + `0007_first_pathway.sql` + `0008_impact_hub.sql` (dashboard copies in `supabase/dashboard/` (6a–6e, 7a–7b, 8a–8g, 9a, 10a–10e, 11a, 12a–12e, 13a–13i, run in order; max 2 functions per file, unique dollar tags — the SQL editor mis-parses bigger scripts); keep their comments free of quotes and semicolons for the SQL editor).
   Attack tests: `supabase/tests/run.sh` against a throwaway local Postgres (CI runs it); every new rule or limit gets a check there, limits also a parallel one.
 - zod for every external input. Versions are pinned exactly in package.json; verify they are current before installing.
 
@@ -57,6 +57,11 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
   journey milestones (`report_journey_milestone()`; only moderators verify, `verify_journey_milestone()`), help requests
   (`submit_help_request()`, 3 a day, email shown to moderators only with consent). Public counts: `first_pathway_stats()`, zeros when empty,
   self-reported and verified kept apart. A site visit is never a recruited FIRST participant. Moderation: `components/moderation/pathway-admin.tsx`.
+- Impact hub (0008, `components/impact/*`, strings `lib/i18n/messages/impact.ts`, zod in `lib/impact/schemas.ts`): `/impact` public numbers
+  from `impact_stats()` (verified only, zeros when empty), `/evidence` outreach events (moderator verifies; CSV export via `lib/impact/csv.ts`,
+  formula-injection safe), `/schools` partner applications (listed publicly only if approved and the school agreed), `/connect` mentors
+  (18+ confirmed, moderator-approved, no direct contact: moderators match requests). Moderation: `components/moderation/impact-admin.tsx`.
+  Never invent mentors, schools or partnerships; never count a page visit as a recruit.
 - Learning tracks: `lib/tracks.ts` (which guides, in which order, and the XP bonus; titles in en/ru/kk). `scripts/tracks-seed.ts` writes
   `supabase/dashboard/10e_tracks_seed.sql` from it (tests fail when it is stale; give the owner that file to run after a change).
   `/tracks` (`components/tracks/track-list.tsx`): progress is guide completion (`my_track_progress()`), the bonus is paid only by
@@ -87,7 +92,7 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
 5. Done: daily cap of 3 rewarded posts per user (`reward_post()`).
 6. Rate limiter in `lib/rate-limit.ts` is in-memory (per-instance burst control only). Daily limits that matter live in
    Postgres (0002): 10 posts, 5 photos waiting without a post, 3 completed / 5 simulated guides paying XP; (0003) 50 comments a day,
-   200 workbench parts; (0004) 300 saved builds, 20 reports a day; (0005) one track bonus a day; (0007) 150 FTC lessons, 3 help requests a day. The `assistant_usage` table and `consume_assistant_quota()` from 0002 are no longer used by the app.
+   200 workbench parts; (0004) 300 saved builds, 20 reports a day; (0005) one track bonus a day; (0007) 150 FTC lessons, 3 help requests a day; (0008) 10 outreach events, 2 school applications, 3 mentorship requests a day. The `assistant_usage` table and `consume_assistant_quota()` from 0002 are no longer used by the app.
 7. Not built: flashing ESP32 firmware from the browser. It needs Espressif's `esptool-js` (install it through the Socket npm
    firewall, not straight from npmjs) and firmware to flash: the guides ship source code, not binaries.
 8. Shopping list prices: none on purpose (no price source); the links open each shop's own search.

@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Bot, Boxes, CircuitBoard, Compass, GraduationCap, School, Trophy, Cpu, Layers, PackageSearch, Radio, Route, ShoppingCart, Usb, Users, Wrench } from "lucide-react";
+import { ChartColumn, Bot, Boxes, CircuitBoard, ClipboardList, Compass, GraduationCap, HeartHandshake, School, Trophy, Cpu, Layers, PackageSearch, Radio, Route, ShoppingCart, Usb, Users, Wrench } from "lucide-react";
 import type { common } from "@/lib/i18n/messages/common";
 
 type T = (typeof common)["en"];
@@ -18,10 +18,14 @@ export function buildNav(t: T): NavItem[] {
       { label: "Arduino", href: "/projects?board=arduino", description: t.nav.arduinoDesc, icon: Cpu },
       { label: "ESP32", href: "/projects?board=esp32", description: t.nav.esp32Desc, icon: Radio },
     ]},
-    { key: "ftc", label: t.nav.ftc, icon: Trophy, sections: ["ftc", "first"], children: [
+    { key: "ftc", label: t.nav.ftc, icon: Trophy, sections: ["ftc", "first", "impact"], children: [
       { label: t.nav.academy, href: "/ftc", description: t.nav.academyDesc, icon: GraduationCap },
       { label: t.nav.first, href: "/first", description: t.nav.firstDesc, icon: Compass },
       { label: t.nav.clubKit, href: "/first/club-kit", description: t.nav.clubKitDesc, icon: School },
+      { label: t.nav.connect, href: "/connect", description: t.nav.connectDesc, icon: HeartHandshake },
+      { label: t.nav.schools, href: "/schools", description: t.nav.schoolsDesc, icon: School },
+      { label: t.nav.evidence, href: "/evidence", description: t.nav.evidenceDesc, icon: ClipboardList },
+      { label: t.nav.impact, href: "/impact", description: t.nav.impactDesc, icon: ChartColumn },
     ]},
     { key: "lab", label: t.nav.lab, href: "/lab", icon: GraduationCap },
     { key: "components", label: t.nav.components, href: "/components", icon: Boxes },
@@ -45,6 +49,13 @@ export function buildFooter(t: T): { title: string; links: NavLink[] }[] {
       { label: t.nav.robotics, href: "/projects?category=robotics" },
       { label: t.nav.components, href: "/components" },
     ]},
+    { title: t.nav.ftc, links: [
+      { label: t.nav.impact, href: "/impact" },
+      { label: t.nav.evidence, href: "/evidence" },
+      { label: t.nav.schools, href: "/schools" },
+      { label: t.nav.connect, href: "/connect" },
+      { label: t.nav.clubKit, href: "/first/club-kit" },
+    ]},
     { title: t.nav.tools, links: [
       { label: t.nav.finder, href: "/finder" },
       { label: t.nav.shopping, href: "/shopping" },
@@ -65,6 +76,7 @@ export function sectionOf(pathname: string): string {
   if (pathname.startsWith("/lab")) return "lab";
   if (pathname.startsWith("/ftc")) return "ftc";
   if (pathname.startsWith("/first")) return "first";
+  if (["/impact", "/evidence", "/schools", "/connect"].some((p) => pathname === p || pathname.startsWith(`${p}/`))) return "impact";
   if (pathname.startsWith("/components")) return "components";
   if (pathname.startsWith("/finder") || pathname.startsWith("/shopping")) return "finder";
   if (pathname.startsWith("/serial")) return "serial";

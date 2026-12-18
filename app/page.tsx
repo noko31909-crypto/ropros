@@ -17,6 +17,7 @@ import { labMessages } from "@/lib/i18n/messages/lab";
 import { Compass, GraduationCap, PlayCircle, School } from "lucide-react";
 import { PathwayStats } from "@/components/first/pathway-stats";
 import { firstMessages } from "@/lib/i18n/messages/first";
+import { common } from "@/lib/i18n/messages/common";
 
 function SectionHeading({ title, href, cta }: { title: string; href: string; cta: string }) {
   return (
@@ -102,7 +103,10 @@ export default async function HomePage() {
             <ToolCard href="/first" icon={Compass} title={fm.journey.title} body={fm.journey.body} cta={fm.journey.title} />
             <ToolCard href="/first/club-kit" icon={School} title={fm.schools.title} body={fm.schools.body} cta={fm.schools.title} />
           </div>
-          <h3 className="mt-12 text-xl font-semibold text-fg">{fm.statsTitle}</h3>
+          <div className="mt-12 flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-xl font-semibold text-fg">{fm.statsTitle}</h3>
+            <Link href="/impact" className="text-sm font-semibold text-accent hover:text-accent-hover">{common[locale].nav.impact} →</Link>
+          </div>
           <div className="mt-4"><PathwayStats /></div>
         </Container>
       </section>
