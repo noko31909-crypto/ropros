@@ -13,4 +13,4 @@ export const OFFICIAL = {
 } as const;
 
 /** The season the season-specific lessons describe, and the manual section they quote. Update every autumn. */
-export const SEASON = { name: "2026-2027", manualVersion: "TU06", judgingFrom: "2026-01-01", sdk: "FTC SDK 12.0" } as const;
+export const SEASON = { name: "2026-2027", manualVersion: "TU06", judgingFrom: "2026-01-01", sdk: "FTC SDK 12.0", portfolioPages: 15, portfolioMaxMb: 15 } as const;

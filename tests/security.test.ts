@@ -23,3 +23,16 @@ test("evidence CSV export quotes cells and neutralises spreadsheet formulas", as
   const { toCsv } = await import("../lib/impact/csv.ts");
   assert.equal(toCsv([["=HYPERLINK(\"x\")", "+1", "-2", "@a", "ok \"q\"", 5, null]]), `"'=HYPERLINK(""x"")","'+1","'-2","'@a","ok ""q""","5",""`);
 });
+
+test("every page sends the baseline security headers", async () => {
+  const { default: config } = await import("../next.config.ts");
+  const rules = await config.headers!();
+  const all = rules.find((r) => r.source === "/:path*");
+  const h = new Map(all!.headers.map((x) => [x.key.toLowerCase(), x.value]));
+  assert.equal(h.get("x-content-type-options"), "nosniff");
+  assert.equal(h.get("x-frame-options"), "DENY");
+  assert.equal(h.get("cross-origin-opener-policy"), "same-origin-allow-popups");
+  assert.match(h.get("strict-transport-security") ?? "", /max-age=\d{8,}/);
+  assert.match(h.get("permissions-policy") ?? "", /camera=\(\)/);
+  assert.equal(config.poweredByHeader, false);
+});

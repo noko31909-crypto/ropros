@@ -79,6 +79,11 @@ Type: IBM Plex Sans (UI), JetBrains Mono (pins, code, labels), Gloock (logo and 
 - `/ftc/tools`: five calculators. `/ftc/check/<level>`: level checks. `/ftc/certificate`: a printable RoPros completion record,
   not an official FIRST certification.
 
+## Portfolio draft and About
+- `/team-hub/portfolio?team=<id>`: an editable portfolio draft from team records, printable (Save as PDF) or as Markdown. Check it against
+  the current Competition Manual; it is a starting point, not award evidence.
+- `/about`: mission, independence from FIRST, how numbers are counted, and how the site is developed (including AI-assisted development).
+
 ## Environment variables
 | Name | Where | Required |
 |---|---|---|

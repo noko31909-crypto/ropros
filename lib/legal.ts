@@ -5,7 +5,8 @@ import { z } from "zod";
 export const LEGAL_UPDATED = "2026-11-23";
 
 /** Public issue tracker: the contact on the legal pages until CONTACT_EMAIL is set. */
-export const ISSUES_URL = "https://github.com/noko31909-crypto/ropros/issues";
+export const REPO_URL = "https://github.com/noko31909-crypto/ropros";
+export const ISSUES_URL = `${REPO_URL}/issues`;
 
 /**
  * Contact address for privacy requests and reports: the CONTACT_EMAIL environment variable (server only, set it in

@@ -66,6 +66,10 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
   invite code (coach/captain see it). Sustain plan, goals, meeting log, self-assessed skills matrix. Members only, maker names only.
   FTC tools page `/ftc/tools` (`lib/ftc/tools.ts`), level checks `/ftc/check/<n>` saved as `l<n>-check` (not counted as lessons in public
   numbers), completion record `/ftc/certificate` (never call it an official FIRST certification).
+- Portfolio draft (`/team-hub/portfolio?team=`, `lib/team/portfolio.ts`, `components/team/portfolio.tsx`): built from team data, editable,
+  print/PDF and Markdown, nothing stored; page budget from `SEASON` in `lib/ftc/official.ts`. Always "a starting draft", never "meets award rules".
+- `/about` (`lib/i18n/messages/about.ts`): mission, independence from FIRST, data summary, development and the AI-assisted development
+  disclosure (owner-requested). Repo URL: `REPO_URL` in `lib/legal.ts`.
 - Learning tracks: `lib/tracks.ts` (which guides, in which order, and the XP bonus; titles in en/ru/kk). `scripts/tracks-seed.ts` writes
   `supabase/dashboard/10e_tracks_seed.sql` from it (tests fail when it is stale; give the owner that file to run after a change).
   `/tracks` (`components/tracks/track-list.tsx`): progress is guide completion (`my_track_progress()`), the bonus is paid only by

@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { clsx } from "clsx";
-import { ArrowLeft, Copy, LogOut, RefreshCw, ShieldCheck, Users } from "lucide-react";
+import { ArrowLeft, Copy, FileText, LogOut, RefreshCw, ShieldCheck, Users } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabaseClient";
 import { useAuth } from "@/components/auth/auth-provider";
 import { useLocale, useMessages } from "@/components/i18n/locale-provider";
 import { useToast } from "@/components/ui/toast";
 import { LOCALE_TAG } from "@/lib/i18n/config";
 import { teamMessages } from "@/lib/i18n/messages/team";
+import { portfolioMessages } from "@/lib/i18n/messages/portfolio";
 import {
   CreateTeamSchema, GOAL_AREAS, GOAL_STATUS, GoalSchema, JoinSchema, MeetingSchema, MyTeamRow, OverviewSchema, PLAN_KEYS,
   PlanText, SKILL_LINKS, TEAM_ROLES, TEAM_SKILLS, type MyTeam, type Overview, type PlanKey, type TeamRole,
@@ -179,6 +180,7 @@ const TABS: Tab[] = ["overview", "plan", "goals", "meetings", "skills"];
 
 function TeamView({ team, userId, onBack, onChanged, onLeft }: { team: MyTeam; userId: string; onBack: () => void; onChanged: () => Promise<void>; onLeft: () => void }) {
   const t = useMessages(teamMessages);
+  const tp = useMessages(portfolioMessages);
   const toast = useToast();
   const [tab, setTab] = useState<Tab>("overview");
   const [data, setData] = useState<Overview | null>(null);
@@ -208,6 +210,7 @@ function TeamView({ team, userId, onBack, onChanged, onLeft }: { team: MyTeam; u
       <button type="button" onClick={onBack} className="inline-flex items-center gap-2 text-sm text-fg-muted hover:text-accent"><ArrowLeft className="h-4 w-4" aria-hidden />{t.back}</button>
       <h2 className="mt-4 text-3xl font-semibold text-fg">{team.name}</h2>
       <p className="mt-1 font-mono text-sm text-fg-subtle">{team.ftc_number ? `FTC #${team.ftc_number} · ` : ""}{team.region ? `${team.region} · ` : ""}{t.roles[team.role]}</p>
+      <Link href={`/team-hub/portfolio?team=${team.id}`} className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-full border border-line px-3 text-sm text-fg-muted hover:border-accent/50 hover:text-fg"><FileText className="h-4 w-4 text-accent" aria-hidden />{tp.open}</Link>
       <div role="tablist" aria-label={team.name} className="mt-6 flex flex-wrap gap-2">
         {TABS.map((k) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}

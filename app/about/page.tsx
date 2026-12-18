@@ -1,0 +1,60 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { ArrowRight, ExternalLink } from "lucide-react";
+import { Container, PageHeader } from "@/components/ui/container";
+import { getLocale } from "@/lib/i18n/server";
+import { aboutMessages } from "@/lib/i18n/messages/about";
+import { ISSUES_URL, REPO_URL, contactEmail } from "@/lib/legal";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = aboutMessages[await getLocale()];
+  return { title: t.title, description: t.lead };
+}
+
+function Block({ id, title, body, children }: { id: string; title: string; body: readonly string[]; children?: ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-24 border-t border-line py-8 first:border-t-0 first:pt-0">
+      <h2 id={`${id}-h`} className="text-xl font-semibold text-fg sm:text-2xl">{title}</h2>
+      {body.map((p) => <p key={p} className="mt-3 max-w-3xl leading-relaxed text-fg-muted">{p}</p>)}
+      {children}
+    </section>
+  );
+}
+
+const more = "mt-4 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-accent hover:text-accent-hover";
+
+export default async function AboutPage() {
+  const t = aboutMessages[await getLocale()];
+  const email = contactEmail();
+  return (
+    <>
+      <PageHeader title={t.title}>
+        <p className="max-w-2xl font-headline text-2xl text-brand-gradient sm:text-3xl">{t.lead}</p>
+      </PageHeader>
+      <Container className="py-12 sm:py-16">
+        <Block id="mission" {...t.mission} />
+        <Block id="who" {...t.who} />
+        <Block id="independence" {...t.independence} />
+        <Block id="data" {...t.data}>
+          <Link href="/privacy" className={more}>{t.privacyLink}<ArrowRight className="h-4 w-4" aria-hidden /></Link>
+        </Block>
+        <Block id="numbers" {...t.numbers}>
+          <Link href="/impact" className={more}>{t.impactLink}<ArrowRight className="h-4 w-4" aria-hidden /></Link>
+        </Block>
+        <Block id="development" {...t.dev}>
+          <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className={more}>{t.repoLink}<ExternalLink className="h-4 w-4" aria-hidden /></a>
+        </Block>
+        <Block id="ai-assisted" {...t.ai} />
+        <section id="contact" aria-labelledby="contact-h" className="scroll-mt-24 border-t border-line py-8">
+          <h2 id="contact-h" className="text-xl font-semibold text-fg sm:text-2xl">{t.contactTitle}</h2>
+          {email ? (
+            <p className="mt-3 text-fg-muted">{t.contactEmail}{" "}<a href={`mailto:${email}`} className="font-semibold text-accent hover:text-accent-hover">{email}</a></p>
+          ) : (
+            <p className="mt-3 text-fg-muted">{t.contactIssues}{" "}<a href={ISSUES_URL} target="_blank" rel="noopener noreferrer" className="break-all font-mono text-sm text-accent hover:text-accent-hover">{ISSUES_URL.replace(/^https:\/\//, "")}</a></p>
+          )}
+        </section>
+      </Container>
+    </>
+  );
+}

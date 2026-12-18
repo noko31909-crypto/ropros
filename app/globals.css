@@ -75,3 +75,10 @@
   background-clip: text;
   color: transparent;
 }
+
+/* Printing the portfolio draft: only the draft itself, on white paper */
+@media print {
+  @page { margin: 15mm; }
+  body:has([data-print-doc]) { background: #fff; color: #000; }
+  body:has([data-print-doc]) :has(> main) > :not(main) { display: none !important; }
+}
