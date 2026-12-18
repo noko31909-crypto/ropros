@@ -14,7 +14,9 @@ import { CATALOG_COUNTS, FEATURED, getProject } from "@/lib/projects";
 import { TRACKS } from "@/lib/tracks";
 import { LAB_SKILLS } from "@/content/lab/skills";
 import { labMessages } from "@/lib/i18n/messages/lab";
-import { PlayCircle } from "lucide-react";
+import { Compass, GraduationCap, PlayCircle, School } from "lucide-react";
+import { PathwayStats } from "@/components/first/pathway-stats";
+import { firstMessages } from "@/lib/i18n/messages/first";
 
 function SectionHeading({ title, href, cta }: { title: string; href: string; cta: string }) {
   return (
@@ -47,6 +49,7 @@ export default async function HomePage() {
   const lib = components[locale];
   const tm = trackMessages[locale];
   const lm = labMessages[locale];
+  const fm = firstMessages[locale].home;
   // The platforms a track uses, as the same neon pills the cards carry.
   const boardsOf = (guides: readonly string[]) => [...new Set(guides.flatMap((slug) => { const p = getProject(slug); return p ? [p.board] : []; }))];
   // Icons carry the platform colours of the card pills (Arduino teal, ESP32 orange, Raspberry Pi pink).
@@ -74,7 +77,7 @@ export default async function HomePage() {
               <p className="mt-5 max-w-xl text-base leading-relaxed text-fg-muted sm:mt-6 sm:text-lg">{t.subtitle}</p>
               <div className="mt-8 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:flex-wrap">
                 <ButtonLink href="/lab" className="justify-center">{t.ctaLab}<ArrowRight className="h-4 w-4" aria-hidden /></ButtonLink>
-                <ButtonLink href="/projects?category=robotics" variant="secondary" className="justify-center">{t.ctaRobotics}</ButtonLink>
+                <ButtonLink href="/ftc" variant="secondary" className="justify-center"><Trophy className="h-4 w-4 text-accent" aria-hidden />{t.ctaFtc}</ButtonLink>
                 <ButtonLink href="/finder" variant="secondary" className="justify-center"><PackageSearch className="h-4 w-4 text-accent" aria-hidden />{t.ctaFinder}</ButtonLink>
               </div>
             </div>
@@ -87,6 +90,20 @@ export default async function HomePage() {
               <p className="absolute -bottom-9 left-24 rounded-full border border-accent/40 bg-ink-900/90 px-3 py-1 font-mono text-xs text-accent backdrop-blur sm:-bottom-10 sm:left-36">{t.mascotLine}</p>
             </div>
           </div>
+        </Container>
+      </section>
+
+      <section className="pt-14 sm:pt-20" aria-labelledby="pathway-title">
+        <Container>
+          <h2 id="pathway-title" className="text-[1.75rem] font-semibold leading-tight tracking-tight text-fg sm:text-4xl">{fm.title}</h2>
+          <p className="mt-2 max-w-2xl text-fg-muted">{fm.lead}</p>
+          <div className="mt-8 grid gap-3 sm:gap-4 lg:grid-cols-3">
+            <ToolCard href="/ftc" icon={GraduationCap} title={fm.academy.title} body={fm.academy.body} cta={t.ctaFtc} />
+            <ToolCard href="/first" icon={Compass} title={fm.journey.title} body={fm.journey.body} cta={fm.journey.title} />
+            <ToolCard href="/first/club-kit" icon={School} title={fm.schools.title} body={fm.schools.body} cta={fm.schools.title} />
+          </div>
+          <h3 className="mt-12 text-xl font-semibold text-fg">{fm.statsTitle}</h3>
+          <div className="mt-4"><PathwayStats /></div>
         </Container>
       </section>
 

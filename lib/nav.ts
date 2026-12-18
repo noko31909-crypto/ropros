@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Bot, Boxes, CircuitBoard, GraduationCap, Cpu, Layers, PackageSearch, Radio, Route, ShoppingCart, Usb, Users, Wrench } from "lucide-react";
+import { Bot, Boxes, CircuitBoard, Compass, GraduationCap, School, Trophy, Cpu, Layers, PackageSearch, Radio, Route, ShoppingCart, Usb, Users, Wrench } from "lucide-react";
 import type { common } from "@/lib/i18n/messages/common";
 
 type T = (typeof common)["en"];
@@ -18,7 +18,12 @@ export function buildNav(t: T): NavItem[] {
       { label: "Arduino", href: "/projects?board=arduino", description: t.nav.arduinoDesc, icon: Cpu },
       { label: "ESP32", href: "/projects?board=esp32", description: t.nav.esp32Desc, icon: Radio },
     ]},
-    { key: "lab", label: t.nav.lab, href: "/lab", icon: GraduationCap, badge: t.nav.new },
+    { key: "ftc", label: t.nav.ftc, icon: Trophy, sections: ["ftc", "first"], children: [
+      { label: t.nav.academy, href: "/ftc", description: t.nav.academyDesc, icon: GraduationCap },
+      { label: t.nav.first, href: "/first", description: t.nav.firstDesc, icon: Compass },
+      { label: t.nav.clubKit, href: "/first/club-kit", description: t.nav.clubKitDesc, icon: School },
+    ]},
+    { key: "lab", label: t.nav.lab, href: "/lab", icon: GraduationCap },
     { key: "components", label: t.nav.components, href: "/components", icon: Boxes },
     { key: "tools", label: t.nav.tools, icon: Wrench, sections: ["finder", "serial"], children: [
       { label: t.nav.finder, href: "/finder", description: t.nav.finderDesc, icon: PackageSearch },
@@ -32,6 +37,8 @@ export function buildNav(t: T): NavItem[] {
 export function buildFooter(t: T): { title: string; links: NavLink[] }[] {
   return [
     { title: t.footer.build, links: [
+      { label: t.nav.academy, href: "/ftc" },
+      { label: t.nav.first, href: "/first" },
       { label: t.nav.lab, href: "/lab" },
       { label: t.nav.hub, href: "/projects" },
       { label: t.nav.tracks, href: "/tracks" },
@@ -56,6 +63,8 @@ export function sectionOf(pathname: string): string {
   if (pathname.startsWith("/profile")) return "profile";
   if (pathname.startsWith("/projects") || pathname.startsWith("/tracks")) return "projects";
   if (pathname.startsWith("/lab")) return "lab";
+  if (pathname.startsWith("/ftc")) return "ftc";
+  if (pathname.startsWith("/first")) return "first";
   if (pathname.startsWith("/components")) return "components";
   if (pathname.startsWith("/finder") || pathname.startsWith("/shopping")) return "finder";
   if (pathname.startsWith("/serial")) return "serial";

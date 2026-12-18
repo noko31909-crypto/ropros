@@ -53,6 +53,35 @@ Type: IBM Plex Sans (UI), JetBrains Mono (pins, code, labels), Gloock (logo and 
   then open `/admin` (also linked from your profile).
 - Set `SITE_URL` once a custom domain is live (the sitemap and share links use it; Vercel's production domain otherwise).
 
+## FTC Academy and the FIRST pathway
+- `/ftc`: five levels of lessons (`content/ftc/level-*.ts`, index in `content/ftc/index.ts`), each with objectives, code,
+  common mistakes, an exercise and a quiz (pass mark 70%). Calculators: `components/ftc/calculators.tsx`, maths in `lib/ftc/calc.ts`.
+  Official links and the season (manual version, SDK) live in `lib/ftc/official.ts`: update them when FIRST releases a new season.
+- `/first`: the "Start your FIRST journey" page (questionnaire, official team search links, journey milestones, help requests).
+  `/first/club-kit`: a printable school club starter kit.
+- Lesson code is reviewed, not tested on a robot, and says so on the page. RoPros is independent of FIRST: lessons and
+  certificates are not official FIRST material, and using the site does not qualify a team for any award.
+- Pathway numbers on the home page come from `first_pathway_stats()` and show zero until people use the site.
+  A milestone such as "joined a team" counts as verified only after a moderator verifies it in `/admin`.
+- Database: `supabase/migrations/0007_first_pathway.sql` (dashboard copies `supabase/dashboard/12a`–`12e`, run in order).
+  Attack tests: `supabase/tests/08_first.sql`, run by `supabase/tests/run.sh`.
+
+## Environment variables
+| Name | Where | Required |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | client + server | yes |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | client | optional (bot check on sign-up) |
+| `CONTACT_EMAIL` | server | optional (contact on /privacy and /terms) |
+| `SITE_URL` | server | optional on Vercel (sitemap, canonical links, share images) |
+| `ENABLE_DEV_PAGES` | server | optional, development only |
+
+Never put the Supabase service-role key in a `NEXT_PUBLIC_` variable or in client code.
+
+## Deploy (Vercel)
+1. Connect the repo, set the variables above, deploy `main`.
+2. Run any new SQL from `supabase/dashboard/` in the Supabase SQL editor, in file order (for this release: 12a–12e).
+3. CI (`.github/workflows`) runs `npm ci`, typecheck, tests, `npm audit` and the database attack tests on every PR.
+
 ## Project Finder API
 `POST /api/finder` with `{ "parts": ["Arduino Uno", "HC-SR04", "DC Motor"] }` returns:
 - `ready`: projects where you own 100% of the required parts (microcontroller included)
@@ -67,7 +96,7 @@ Note: `npm test` uses Node's TypeScript stripping, which needs `.ts` extensions 
 ## Auth + database (Supabase)
 1. Create a Supabase project, copy `.env.example` to `.env.local` and fill in the URL and anon key.
 2. Run `supabase/migrations/0001_init.sql`, `0002_security_hardening.sql`, `0003_workbench_comments.sql`,
-   `0004_moderation_notifications.sql` and `0005_tracks_and_makers.sql` in order, then `supabase/seed-guides.sql`
+   `0004_moderation_notifications.sql`, `0005_tracks_and_makers.sql`, `0006_lab_mastery.sql` and `0007_first_pathway.sql` in order, then `supabase/seed-guides.sql`
    and `supabase/dashboard/10e_tracks_seed.sql` (the learning tracks, generated from `lib/tracks.ts` by `scripts/tracks-seed.ts`)
    (Supabase CLI: `supabase db push`, or paste the files from `supabase/dashboard/` into the SQL editor, in order).
 3. `POST /api/progress` with `{ projectId, action: "simulate" | "complete" }` saves progress for the signed-in user.
