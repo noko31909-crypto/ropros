@@ -153,7 +153,7 @@ function AuthModal({ reason, onClose }: { reason?: string; onClose: () => void }
             autoComplete={mode === "signin" ? "current-password" : "new-password"} className={field} />
           <Turnstile resetKey={captchaReset} onToken={setCaptcha} onError={(reason) => setMessage({ tone: "error", text: t.captchaError(reason) })} />
           {message && <p className={clsx("text-sm", message.tone === "error" ? "text-accent" : "text-signal")}>{message.text}</p>}
-          <button type="submit" disabled={busy || !captcha} className="h-11 w-full rounded-xl bg-accent text-sm font-semibold text-ink-950 shadow-glow hover:bg-accent-hover disabled:opacity-60">
+          <button type="submit" disabled={busy || !captcha} className="btn btn-primary w-full">
             {busy ? t.wait : mode === "signin" ? t.submitSignIn : t.submitRegister}
           </button>
           {mode === "register" && (

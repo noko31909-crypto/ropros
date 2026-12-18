@@ -122,7 +122,7 @@ export function Practice({ skill, questions, unlocks }: { skill: string; questio
                 <b className={chosen.ok ? "text-signal" : "text-accent"}>{chosen.ok ? t.correct : t.wrong}</b>{" "}{chosen.why}
               </SwitchSays>
               <button type="button" onClick={next} autoFocus
-                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-ink-950 hover:bg-accent-hover">
+                className="btn btn-primary shrink-0">
                 {idx + 1 < round.length ? t.next : t.seeResult}<ArrowRight className="h-4 w-4" aria-hidden />
               </button>
             </div>
@@ -136,9 +136,9 @@ export function Practice({ skill, questions, unlocks }: { skill: string; questio
             <b>{t.score(results.filter(Boolean).length, results.length)}.</b> {justMastered ? t.say.master : t.say.done}
           </SwitchSays>
           <div className="flex flex-wrap gap-3">
-            <button type="button" onClick={() => build()} className="inline-flex h-11 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-ink-950 hover:bg-accent-hover">{t.again}</button>
+            <button type="button" onClick={() => build()} className="btn btn-primary">{t.again}</button>
             {missedNow.length > 0 && (
-              <button type="button" onClick={() => build(missedNow)} className="inline-flex h-11 items-center gap-2 rounded-xl border border-ink-700 bg-ink-900 px-5 text-sm font-semibold text-fg hover:border-fg-subtle">
+              <button type="button" onClick={() => build(missedNow)} className="btn btn-secondary">
                 <RotateCcw className="h-4 w-4" aria-hidden />{t.retry}
               </button>
             )}

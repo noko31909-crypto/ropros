@@ -13,6 +13,7 @@ import { impactMessages } from "@/lib/i18n/messages/impact";
 import { OFFICIAL, SEASON } from "@/lib/ftc/official";
 import { OverviewSchema, type Overview } from "@/lib/team/schemas";
 import { buildDraft, estimatePages, toMarkdown, type Cover, type DraftSection, type DraftWords, type OwnEvent } from "@/lib/team/portfolio";
+import { buttonClass } from "@/components/ui/button";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EventRow = z.object({
@@ -21,7 +22,7 @@ const EventRow = z.object({
 });
 const field = "mt-1 w-full rounded-xl border border-line bg-ink-900 px-3 text-fg focus:border-accent focus:outline-none";
 const card = "rounded-[28px] border border-line bg-ink-850 p-5 sm:p-6";
-const button = "inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 font-semibold text-fg hover:border-accent/50";
+const button = buttonClass("secondary");
 
 type State = { kind: "loading" } | { kind: "forbidden" } | { kind: "error" } | { kind: "ready"; data: Overview; events: OwnEvent[] };
 
@@ -77,7 +78,7 @@ export function PortfolioDraft() {
   const back = <Link href={backHref} className="inline-flex items-center gap-2 text-sm text-fg-muted hover:text-accent print:hidden"><ArrowLeft className="h-4 w-4" aria-hidden />{t.back}</Link>;
 
   if (!userId) {
-    return <div className={card}><p className="text-fg-muted">{t.signIn}</p><button type="button" onClick={() => openAuth(t.signIn)} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-accent px-5 font-semibold text-white hover:bg-accent-hover">{t.signInButton}</button></div>;
+    return <div className={card}><p className="text-fg-muted">{t.signIn}</p><button type="button" onClick={() => openAuth(t.signIn)} className="btn btn-primary mt-4">{t.signInButton}</button></div>;
   }
   if (!team) return <div className="space-y-4">{back}<p className={card}>{t.pickTeam}</p></div>;
   if (state.kind !== "ready") {
@@ -127,7 +128,7 @@ export function PortfolioDraft() {
                   <h2 id={`${ids}-sections`} className="text-xl font-semibold text-fg">{t.sectionsTitle}</h2>
                   <p className="mt-1 max-w-2xl text-sm text-fg-subtle">{t.sectionsHint}</p>
                 </div>
-                <button type="button" onClick={rebuild} className="inline-flex min-h-9 items-center rounded-full border border-line px-3 text-sm text-fg-muted hover:text-fg">{t.reset}</button>
+                <button type="button" onClick={rebuild} className="btn btn-secondary btn-sm">{t.reset}</button>
               </div>
               <div className="mt-4 space-y-4">
                 {sections.map((s, i) => (

@@ -40,7 +40,7 @@ export function HelpRequest() {
   useEffect(() => { if (ready) void load(); }, [ready, load]);
 
   if (!ready) return null;
-  if (!userId) return <button type="button" onClick={() => openAuth()} className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 font-semibold text-white hover:bg-accent-hover">{t.helpSignIn}</button>;
+  if (!userId) return <button type="button" onClick={() => openAuth()} className="btn btn-primary">{t.helpSignIn}</button>;
 
   const parsed = HelpRequestSchema.safeParse({ kind, region, message, contactOk });
   const send = async (e: React.FormEvent) => {
@@ -80,7 +80,7 @@ export function HelpRequest() {
         </label>
         <p className="text-xs text-fg-subtle">{t.helpMinor} {t.helpLimit}</p>
         <button type="submit" disabled={!parsed.success || state === "sending"}
-          className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 font-semibold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50">{t.helpSend}</button>
+          className="btn btn-primary">{t.helpSend}</button>
         <p aria-live="polite" className="text-sm">
           {state === "sent" && <span className="text-signal">{t.helpSent}</span>}
           {state === "error" && <span className="text-accent">{t.helpError}</span>}

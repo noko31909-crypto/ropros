@@ -77,9 +77,9 @@ export default async function HomePage() {
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-fg-muted sm:mt-6 sm:text-lg">{t.subtitle}</p>
               <div className="mt-8 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:flex-wrap">
-                <ButtonLink href="/lab" className="justify-center">{t.ctaLab}<ArrowRight className="h-4 w-4" aria-hidden /></ButtonLink>
-                <ButtonLink href="/ftc" variant="secondary" className="justify-center"><Trophy className="h-4 w-4 text-accent" aria-hidden />{t.ctaFtc}</ButtonLink>
-                <ButtonLink href="/finder" variant="secondary" className="justify-center"><PackageSearch className="h-4 w-4 text-accent" aria-hidden />{t.ctaFinder}</ButtonLink>
+                <ButtonLink href="/lab" size="lg">{t.ctaLab}<ArrowRight className="h-4 w-4" aria-hidden /></ButtonLink>
+                <ButtonLink href="/ftc" variant="secondary" size="lg"><Trophy className="h-4 w-4 text-accent" aria-hidden />{t.ctaFtc}</ButtonLink>
+                <ButtonLink href="/finder" variant="secondary" size="lg"><PackageSearch className="h-4 w-4 text-accent" aria-hidden />{t.ctaFinder}</ButtonLink>
               </div>
             </div>
             <div className="relative">

@@ -71,7 +71,7 @@ function GearRatio() {
             <Num label={t.driven} value={s.driven} step="1" onChange={(v) => setStages((st) => st.map((x, j) => j === i ? { ...x, driven: v } : x))} />
             {stages.length > 1 && (
               <button type="button" onClick={() => setStages((st) => st.filter((_, j) => j !== i))}
-                className="h-11 rounded-xl border border-line px-3 text-sm text-fg-muted hover:text-fg">{t.removeStage}</button>
+                className="btn btn-secondary">{t.removeStage}</button>
             )}
           </div>
         </fieldset>
@@ -79,7 +79,7 @@ function GearRatio() {
       <Num label={t.efficiency} value={eff} onChange={setEff} />
       {stages.length < 4 && (
         <button type="button" onClick={() => setStages((st) => [...st, { driving: "20", driven: "40" }])}
-          className="h-11 self-end rounded-xl border border-line px-3 text-sm font-semibold text-accent hover:border-accent/50">{t.addStage}</button>
+          className="btn btn-secondary self-end">{t.addStage}</button>
       )}
     </Shell>
   );

@@ -36,8 +36,8 @@ export function ShoppingList({ guides }: { guides: ShoppingGuide[] }) {
         <h2 className="mt-5 text-xl font-semibold text-fg">{t.emptyTitle}</h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-fg-muted">{t.emptyBody}</p>
         <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-          <Link href="/projects" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-ink-950 hover:bg-accent-hover">{t.emptyCta}<ArrowRight className="h-4 w-4" aria-hidden /></Link>
-          <Link href="/finder" className="inline-flex h-11 items-center justify-center rounded-xl border border-ink-700 bg-ink-850 px-5 text-sm font-semibold text-fg hover:border-fg-subtle">{w.openFinder}</Link>
+          <Link href="/projects" className="btn btn-primary">{t.emptyCta}<ArrowRight className="h-4 w-4" aria-hidden /></Link>
+          <Link href="/finder" className="btn btn-secondary">{w.openFinder}</Link>
         </div>
       </div>
     );
@@ -56,7 +56,7 @@ export function ShoppingList({ guides }: { guides: ShoppingGuide[] }) {
           <>
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <h2 id="to-buy" className="text-xl font-semibold text-fg">{t.toBuy(items.length)}</h2>
-              <button type="button" onClick={() => void copy()} className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-ink-900 px-4 text-sm font-semibold text-fg hover:border-fg-subtle">
+              <button type="button" onClick={() => void copy()} className="btn btn-secondary">
                 <ClipboardCopy className="h-4 w-4 text-fg-muted" aria-hidden />{t.copy}
               </button>
             </div>
@@ -80,7 +80,7 @@ export function ShoppingList({ guides }: { guides: ShoppingGuide[] }) {
                         <span className="text-xs text-fg-subtle">{t.findAt}</span>
                         {stores.map((s) => (
                           <a key={s.id} href={s.href(item.name)} target="_blank" rel="noopener noreferrer" aria-label={t.storeAria(s.name, item.name)}
-                            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs font-medium text-fg-muted transition-colors hover:border-accent/40 hover:text-fg">
+                            className="btn btn-secondary btn-sm">
                             {s.name}<ExternalLink className="h-3 w-3" aria-hidden />
                           </a>
                         ))}

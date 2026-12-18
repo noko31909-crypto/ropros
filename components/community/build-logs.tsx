@@ -84,7 +84,7 @@ export function BuildLogs({ projectId, slug, title }: { projectId: string; slug:
             : posts.length > 0 ? t.builds.count(new Set(posts.map((p) => p.user_id)).size) : t.builds.none}</p>
         </div>
         <button type="button" onClick={share}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-ink-950 shadow-glow hover:bg-accent-hover">
+          className="btn btn-primary">
           <Plus className="h-4 w-4" aria-hidden />{t.builds.cta}
         </button>
       </div>

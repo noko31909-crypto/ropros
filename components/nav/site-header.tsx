@@ -68,9 +68,9 @@ function AuthChip() {
   if (!ready) return <span className="h-9 w-20 animate-pulse rounded-lg bg-ink-850" aria-hidden />;
   if (!profile) {
     return (
-      <button type="button" onClick={() => openAuth()} className="hidden h-9 items-center rounded-lg bg-accent px-4 text-sm font-semibold text-ink-950 transition-colors hover:bg-accent-hover sm:inline-flex">
-        {t.auth.signIn}
-      </button>
+      <span className="hidden sm:inline-flex">
+        <button type="button" onClick={() => openAuth()} className="btn btn-primary btn-sm">{t.auth.signIn}</button>
+      </span>
     );
   }
   const band = levelBand(profile);
@@ -172,7 +172,7 @@ export function SiteHeader() {
                 <button type="button" onClick={() => void signOut()} className="text-sm text-fg-muted hover:text-fg">{t.auth.signOut}</button>
               </div>
             ) : (
-              <button type="button" onClick={() => openAuth()} className="flex h-11 w-full items-center justify-center rounded-xl bg-accent text-sm font-semibold text-ink-950">{t.auth.signIn}</button>
+              <button type="button" onClick={() => openAuth()} className="btn btn-primary w-full">{t.auth.signIn}</button>
             )}
           </Container>
         </div>

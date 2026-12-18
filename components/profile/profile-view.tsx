@@ -109,7 +109,7 @@ export function ProfileView() {
       <div className="mx-auto max-w-lg rounded-[28px] border border-line bg-ink-850 p-6 text-center sm:p-8">
         <h1 className="text-3xl font-semibold tracking-tight text-fg sm:text-4xl">{t.signedOutTitle}</h1>
         <p className="mt-3 text-fg-muted">{t.signedOutLead}</p>
-        <button type="button" onClick={() => openAuth()} className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-xl bg-accent px-5 text-sm font-semibold text-ink-950 shadow-glow hover:bg-accent-hover sm:w-auto">{t.signIn}</button>
+        <button type="button" onClick={() => openAuth()} className="btn btn-primary mt-6 w-full sm:w-auto">{t.signIn}</button>
         <p className="mt-6 border-t border-line pt-5 text-sm text-fg-subtle">{t.howTo}</p>
       </div>,
     );
@@ -140,15 +140,15 @@ export function ProfileView() {
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
               {publicHref && (
-                <Link href={publicHref} className="inline-flex h-9 items-center gap-2 rounded-xl border border-line px-3 text-sm text-fg-muted hover:text-fg">
+                <Link href={publicHref} className="btn btn-secondary btn-sm">
                   <UserRound className="h-4 w-4" aria-hidden />{mk.publicPage}
                 </Link>
               )}
-              <button type="button" onClick={() => void signOut()} className="inline-flex h-9 items-center gap-2 rounded-xl border border-line px-3 text-sm text-fg-muted hover:text-fg">
+              <button type="button" onClick={() => void signOut()} className="btn btn-secondary btn-sm">
                 <LogOut className="h-4 w-4" aria-hidden />{t.signOut}
               </button>
               {isAdmin && (
-                <Link href="/admin" className="inline-flex h-9 items-center gap-2 rounded-xl border border-accent/40 px-3 text-sm text-accent hover:bg-accent-soft">
+                <Link href="/admin" className="btn btn-secondary btn-sm">
                   <ShieldAlert className="h-4 w-4" aria-hidden />{mod.link}
                 </Link>
               )}

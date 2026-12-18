@@ -9,10 +9,11 @@ import { useToast } from "@/components/ui/toast";
 import { LOCALE_NAME, LOCALE_TAG, isLocale } from "@/lib/i18n/config";
 import { impactMessages } from "@/lib/i18n/messages/impact";
 import { AdminEvent, AdminMentor, AdminMentorship, AdminQueue, AdminSchool, parseRows } from "@/lib/impact/schemas";
+import { buttonClass } from "@/components/ui/button";
 
 type Queue = z.infer<typeof AdminQueue>;
 const REQ_STATUSES = ["new", "matched", "done", "declined"] as const;
-const small = "h-9 rounded-full border border-line px-3 text-xs text-fg-muted hover:text-fg";
+const small = buttonClass("secondary", "sm");
 const card = "rounded-2xl border border-line bg-ink-900 p-4 text-sm";
 
 /** Moderators: outreach events, school applications, mentors and mentorship requests (0008). Shown inside the admin panel, which checks is_admin first. */

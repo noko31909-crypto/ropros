@@ -67,7 +67,7 @@ export function FtcQuiz({ lesson, questions }: { lesson: string; questions: Quiz
       <div className="flex flex-wrap items-center gap-3" aria-live="polite">
         {!checked ? (
           <button type="button" onClick={check} disabled={!complete}
-            className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50">
+            className="btn btn-primary">
             {t.quizCheck}
           </button>
         ) : (
@@ -75,7 +75,7 @@ export function FtcQuiz({ lesson, questions }: { lesson: string; questions: Quiz
             <p className="font-semibold text-fg">{t.quizScore(correct, questions.length)}</p>
             <p className={score >= FTC_PASS ? "text-signal" : "text-fg-muted"}>{score >= FTC_PASS ? t.quizPass : t.quizRetry}</p>
             <button type="button" onClick={() => { setPicked({}); setChecked(false); }}
-              className="inline-flex min-h-11 items-center rounded-full border border-line px-5 font-semibold text-fg hover:border-accent/50">{t.quizAgain}</button>
+              className="btn btn-secondary">{t.quizAgain}</button>
           </>
         )}
         {!signedIn && (

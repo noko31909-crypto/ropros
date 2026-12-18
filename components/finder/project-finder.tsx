@@ -89,9 +89,9 @@ export function ProjectFinder({ initialParts = [] }: { initialParts?: string[] }
             <p className="flex-1 text-fg">{w.linkNote}</p>
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => leaveLink(true)} disabled={!draft.length}
-                className="inline-flex h-9 items-center rounded-lg bg-accent px-3 font-semibold text-ink-950 hover:bg-accent-hover disabled:opacity-60">{w.linkAdd}</button>
+                className="btn btn-primary btn-sm">{w.linkAdd}</button>
               <button type="button" onClick={() => leaveLink(false)}
-                className="inline-flex h-9 items-center rounded-lg border border-line px-3 text-fg-muted hover:text-fg">{w.linkBack(bench.parts.length)}</button>
+                className="btn btn-secondary btn-sm">{w.linkBack(bench.parts.length)}</button>
             </div>
           </div>
         ) : (
@@ -124,7 +124,7 @@ export function ProjectFinder({ initialParts = [] }: { initialParts?: string[] }
           {confirmClear && (
             <span role="group" aria-label={w.clear} className="ml-auto inline-flex items-center gap-2 text-xs">
               <span className="text-fg">{w.clearConfirm(parts.length)}</span>
-              <button type="button" onClick={clearAll} autoFocus className="h-8 rounded-lg bg-accent px-3 font-semibold text-ink-950 hover:bg-accent-hover">{w.clearYes}</button>
+              <button type="button" onClick={clearAll} autoFocus className="btn btn-danger btn-sm">{w.clearYes}</button>
               <button type="button" onClick={() => setConfirmClear(false)} className="h-8 rounded-lg border border-line px-3 text-fg-muted hover:text-fg">{w.cancel}</button>
             </span>
           )}

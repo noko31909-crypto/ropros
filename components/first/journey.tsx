@@ -39,7 +39,7 @@ export function Journey() {
 
   if (!ready) return null;
   if (!userId) {
-    return <button type="button" onClick={() => openAuth()} className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 font-semibold text-white hover:bg-accent-hover">{t.journeySignIn}</button>;
+    return <button type="button" onClick={() => openAuth()} className="btn btn-primary">{t.journeySignIn}</button>;
   }
 
   const report = async (m: string) => {

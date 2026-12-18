@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { clsx } from "clsx";
 import { EyeOff, Flag, MessageCircle, ShieldAlert, UserX } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabaseClient";
 import { useAuth } from "@/components/auth/auth-provider";
@@ -13,6 +12,7 @@ import { common } from "@/lib/i18n/messages/common";
 import type { ReportReason } from "@/components/community/report-dialog";
 import { PathwayAdmin } from "@/components/moderation/pathway-admin";
 import { ImpactAdmin } from "@/components/moderation/impact-admin";
+import { buttonClass } from "@/components/ui/button";
 
 type Named = { name: string } | null;
 type ReportRow = {
@@ -106,13 +106,14 @@ export function AdminPanel() {
       <div className="rounded-[28px] border border-line bg-ink-850 p-6 sm:p-8">
         <ShieldAlert className="h-6 w-6 text-fg-subtle" aria-hidden />
         <p className="mt-4 text-fg">{a.notAllowed}</p>
-        {!userId && <button type="button" onClick={() => openAuth()} className="mt-4 inline-flex h-10 items-center rounded-xl bg-accent px-4 text-sm font-semibold text-ink-950 hover:bg-accent-hover">{c.auth.signIn}</button>}
+        {!userId && <button type="button" onClick={() => openAuth()} className="btn btn-primary mt-4">{c.auth.signIn}</button>}
       </div>
     );
   }
 
   const dateFmt = new Intl.DateTimeFormat(LOCALE_TAG[locale], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-  const btn = "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors disabled:opacity-50";
+  const btn = buttonClass("secondary", "sm");
+  const danger = buttonClass("danger", "sm");
 
   return (
     <div className="space-y-12">
@@ -149,14 +150,14 @@ export function AdminPanel() {
                 <div className="mt-4 flex flex-wrap gap-2">
                   {tg.kind === "post" ? (
                     <button type="button" disabled={busy !== null} onClick={() => void act(`${tg.key}:hide`, () => supabase().rpc("moderate_post", { p_post: tg.id, p_hidden: !tg.hidden }))}
-                      className={clsx(btn, "border-accent/50 bg-accent-soft text-accent hover:bg-accent hover:text-ink-950")}><EyeOff className="h-4 w-4" aria-hidden />{tg.hidden ? a.show : a.hide}</button>
+                      className={tg.hidden ? btn : danger}><EyeOff className="h-4 w-4" aria-hidden />{tg.hidden ? a.show : a.hide}</button>
                   ) : (
                     <button type="button" disabled={busy !== null} onClick={() => void act(`${tg.key}:delete`, () => supabase().from("post_comments").delete().eq("id", tg.id))}
-                      className={clsx(btn, "border-accent/50 bg-accent-soft text-accent hover:bg-accent hover:text-ink-950")}>{a.deleteComment}</button>
+                      className={danger}>{a.deleteComment}</button>
                   )}
                   <button type="button" disabled={busy !== null || tg.authorId === userId} onClick={() => void act(`${tg.key}:ban`, () => supabase().rpc("set_banned", { p_user: tg.authorId, p_banned: true }))}
-                    className={clsx(btn, "border-line text-fg-muted hover:text-fg")}><UserX className="h-4 w-4" aria-hidden />{a.ban}</button>
-                  <button type="button" disabled={busy !== null} onClick={() => void dismissAll(tg)} className={clsx(btn, "border-line text-fg-muted hover:text-fg")}>{a.dismiss}</button>
+                    className={danger}><UserX className="h-4 w-4" aria-hidden />{a.ban}</button>
+                  <button type="button" disabled={busy !== null} onClick={() => void dismissAll(tg)} className={btn}>{a.dismiss}</button>
                 </div>
               </li>
             ))}
@@ -176,7 +177,7 @@ export function AdminPanel() {
                     <p className="font-mono text-[11px] text-fg-subtle">{a.by(p.users?.name ?? "maker")} · {dateFmt.format(new Date(p.created_at))}</p>
                   </div>
                   <button type="button" disabled={busy !== null} onClick={() => void act(`h:${p.id}`, () => supabase().rpc("moderate_post", { p_post: p.id, p_hidden: false }))}
-                    className={clsx(btn, "border-line text-fg-muted hover:text-fg")}>{a.show}</button>
+                    className={btn}>{a.show}</button>
                 </li>
               ))}
             </ul>
@@ -190,7 +191,7 @@ export function AdminPanel() {
                 <li key={u.id} className="flex items-center gap-3 px-4 py-3">
                   <p className="min-w-0 flex-1 truncate text-sm text-fg">@{u.name}</p>
                   <button type="button" disabled={busy !== null} onClick={() => void act(`b:${u.id}`, () => supabase().rpc("set_banned", { p_user: u.id, p_banned: false }))}
-                    className={clsx(btn, "border-line text-fg-muted hover:text-fg")}>{a.unban}</button>
+                    className={btn}>{a.unban}</button>
                 </li>
               ))}
             </ul>

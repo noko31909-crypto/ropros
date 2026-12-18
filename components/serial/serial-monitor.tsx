@@ -224,12 +224,12 @@ export function SerialMonitor({ initialBaud }: { initialBaud: BaudRate }) {
             <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
               {connected ? (
                 <button type="button" onClick={() => void disconnect()}
-                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-ink-700 bg-ink-850 px-4 text-sm font-semibold text-fg hover:border-fg-subtle">
+                  className="btn btn-secondary">
                   <Unplug className="h-4 w-4" aria-hidden />{t.disconnect}
                 </button>
               ) : (
                 <button type="button" onClick={() => void connect()} disabled={status === "connecting"}
-                  className="inline-flex h-10 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-ink-950 shadow-glow hover:bg-accent-hover disabled:opacity-60">
+                  className="btn btn-primary">
                   <Plug className="h-4 w-4" aria-hidden />{status === "connecting" ? t.connecting : t.connect}
                 </button>
               )}
@@ -240,7 +240,7 @@ export function SerialMonitor({ initialBaud }: { initialBaud: BaudRate }) {
                 </select>
               </label>
               <button type="button" onClick={() => void reset()} disabled={!connected} title={t.resetHint}
-                className="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-3 text-sm text-fg-muted hover:text-fg disabled:opacity-40">
+                className="btn btn-secondary">
                 <RotateCcw className="h-4 w-4" aria-hidden />{t.reset}
               </button>
               <p className="flex min-w-0 items-center gap-2 text-sm text-fg-subtle sm:ml-auto" aria-live="polite">
@@ -278,7 +278,7 @@ export function SerialMonitor({ initialBaud }: { initialBaud: BaudRate }) {
                 {(Object.keys(LINE_ENDINGS) as LineEnding[]).map((k) => <option key={k} value={k}>{t.endings[k]}</option>)}
               </select>
               <button type="submit" disabled={!connected}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-ink-950 hover:bg-accent-hover disabled:opacity-50">
+                className="btn btn-primary">
                 <Send className="h-4 w-4" aria-hidden />{t.send}
               </button>
             </form>

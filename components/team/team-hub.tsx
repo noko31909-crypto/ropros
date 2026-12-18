@@ -11,6 +11,7 @@ import { useToast } from "@/components/ui/toast";
 import { LOCALE_TAG } from "@/lib/i18n/config";
 import { teamMessages } from "@/lib/i18n/messages/team";
 import { portfolioMessages } from "@/lib/i18n/messages/portfolio";
+import { buttonClass } from "@/components/ui/button";
 import {
   CreateTeamSchema, GOAL_AREAS, GOAL_STATUS, GoalSchema, JoinSchema, MeetingSchema, MyTeamRow, OverviewSchema, PLAN_KEYS,
   PlanText, SKILL_LINKS, TEAM_ROLES, TEAM_SKILLS, type MyTeam, type Overview, type PlanKey, type TeamRole,
@@ -20,8 +21,8 @@ type T = (typeof teamMessages)["en"];
 type RpcError = { code?: string } | null;
 
 const field = "mt-1 w-full rounded-xl border border-line bg-ink-900 px-3 text-fg focus:border-accent focus:outline-none";
-const primary = "inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 font-semibold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50";
-const ghost = "inline-flex min-h-9 items-center gap-2 rounded-full border border-line px-3 text-sm text-fg-muted hover:border-accent/50 hover:text-fg disabled:opacity-50";
+const primary = buttonClass("primary");
+const ghost = buttonClass("secondary", "sm");
 const card = "rounded-[28px] border border-line bg-ink-850 p-5 sm:p-6";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -210,7 +211,7 @@ function TeamView({ team, userId, onBack, onChanged, onLeft }: { team: MyTeam; u
       <button type="button" onClick={onBack} className="inline-flex items-center gap-2 text-sm text-fg-muted hover:text-accent"><ArrowLeft className="h-4 w-4" aria-hidden />{t.back}</button>
       <h2 className="mt-4 text-3xl font-semibold text-fg">{team.name}</h2>
       <p className="mt-1 font-mono text-sm text-fg-subtle">{team.ftc_number ? `FTC #${team.ftc_number} · ` : ""}{team.region ? `${team.region} · ` : ""}{t.roles[team.role]}</p>
-      <Link href={`/team-hub/portfolio?team=${team.id}`} className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-full border border-line px-3 text-sm text-fg-muted hover:border-accent/50 hover:text-fg"><FileText className="h-4 w-4 text-accent" aria-hidden />{tp.open}</Link>
+      <Link href={`/team-hub/portfolio?team=${team.id}`} className="btn btn-secondary btn-sm mt-3"><FileText className="h-4 w-4 text-accent" aria-hidden />{tp.open}</Link>
       <div role="tablist" aria-label={team.name} className="mt-6 flex flex-wrap gap-2">
         {TABS.map((k) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}

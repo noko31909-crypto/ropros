@@ -90,8 +90,8 @@ function ReportDialog({ target, userId, onClose }: { target: ReportTarget; userI
           className="mt-1.5 block w-full resize-y rounded-xl border border-line bg-ink-950/60 px-3.5 py-2.5 text-base text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none sm:text-sm" />
         {error && <p className="mt-3 text-sm text-accent" role="alert">{error}</p>}
         <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="h-10 rounded-xl px-4 text-sm font-semibold text-fg-muted hover:text-fg">{t.cancel}</button>
-          <button type="submit" disabled={!reason || busy} className="h-10 rounded-xl bg-accent px-4 text-sm font-semibold text-ink-950 hover:bg-accent-hover disabled:opacity-50">
+          <button type="button" onClick={onClose} className="btn btn-ghost">{t.cancel}</button>
+          <button type="submit" disabled={!reason || busy} className="btn btn-primary">
             {busy ? t.sending : t.send}
           </button>
         </div>

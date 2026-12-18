@@ -43,7 +43,7 @@ export function DeletePost({ id, title, imagePath, onDeleted }: { id: string; ti
     <div role="group" aria-label={t.action(title)} className="flex w-full flex-wrap items-center gap-2 rounded-xl border border-accent/40 bg-accent-soft p-2 text-[12px] sm:text-sm">
       <span className="min-w-0 flex-1 text-fg">{t.confirm}</span>
       <button type="button" disabled={busy} onClick={() => void run()} autoFocus
-        className="h-8 rounded-lg bg-accent px-3 font-semibold text-ink-950 hover:bg-accent-hover disabled:opacity-60">{t.yes}</button>
+        className="btn btn-danger btn-sm">{t.yes}</button>
       <button type="button" disabled={busy} onClick={() => setConfirming(false)}
         className="h-8 rounded-lg border border-line px-3 text-fg-muted hover:text-fg">{t.cancel}</button>
     </div>
