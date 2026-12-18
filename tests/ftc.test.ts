@@ -80,3 +80,16 @@ test("arm torque and battery runtime calculators", async () => {
   assert.ok(b.ok); if (b.ok) assert.ok(Math.abs(b.value.minutes - 10) < 1e-9);
   assert.deepEqual(batteryRuntime({ capacityAh: 3, avgCurrentA: 1, usable: 1.2 }), { ok: false, error: "range" });
 });
+
+test("every FTC lesson has a narrated video in every language and a poster", async () => {
+  const { existsSync, statSync } = await import("node:fs");
+  for (const l of FTC_LESSONS) {
+    const poster = `public/ftc/videos/${l.id}.jpg`;
+    assert.ok(existsSync(poster), `missing ${poster}`);
+    for (const locale of LOCALES) {
+      const file = `public/ftc/videos/${l.id}.${locale}.mp4`;
+      assert.ok(existsSync(file), `missing ${file}`);
+      assert.ok(statSync(file).size < 1_000_000, `${file} is over 1 MB`);
+    }
+  }
+});
