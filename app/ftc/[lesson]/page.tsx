@@ -62,6 +62,13 @@ export default async function FtcLessonPage({ params }: Props) {
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-fg-muted marker:text-accent">{lesson.objectives.map((o, i) => <li key={i}>{o[locale]}</li>)}</ul>
         </section>
 
+        <section id="video" aria-labelledby="video-title" className="mt-10 scroll-mt-24">
+          <H2 id="video-title">{t.video}</H2>
+          <p className="mt-1 text-sm text-fg-muted">{t.videoNote}</p>
+          <video controls playsInline preload="none" poster={`/ftc/videos/${lesson.id}.jpg`} src={`/ftc/videos/${lesson.id}.${locale}.mp4`}
+            className="mt-4 aspect-video w-full max-w-4xl rounded-[28px] border border-line bg-ink-900" aria-label={`${t.video}: ${lesson.title[locale]}`} />
+        </section>
+
         <section aria-labelledby="explanation" className="mt-10">
           <H2 id="explanation">{t.explanation}</H2>
           <div className="mt-3 space-y-4 leading-relaxed text-fg-muted">{lesson.body.map((p, i) => <p key={i}>{p[locale]}</p>)}</div>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Award, Calculator, Clock, FlaskConical, Info, ListChecks } from "lucide-react";
+import { ArrowRight, Award, Calculator, Clock, FlaskConical, Info, ListChecks, PlayCircle } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { AcademyProgress, LessonTick } from "@/components/ftc/lesson-ticks";
 import { getLocale } from "@/lib/i18n/server";
@@ -61,7 +61,7 @@ export default async function FtcAcademyPage() {
                     <span className="mt-3 text-lg font-semibold leading-snug text-fg group-hover:text-accent">{l.title[locale]}</span>
                     <span className="mt-2 line-clamp-3 text-sm text-fg-muted">{l.summary[locale]}</span>
                     <span className="mt-auto flex items-center justify-between pt-4 text-xs text-fg-muted">
-                      <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" aria-hidden />{t.minutes(l.minutes)}</span>
+                      <span className="inline-flex items-center gap-3"><span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" aria-hidden />{t.minutes(l.minutes)}</span><span className="inline-flex items-center gap-1"><PlayCircle className="h-3.5 w-3.5 text-accent" aria-hidden />{t.videoChip}</span></span>
                       <ArrowRight className="h-4 w-4 text-accent transition-transform group-hover:translate-x-1 motion-reduce:group-hover:translate-x-0" aria-hidden />
                     </span>
                   </Link>
