@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Calculator, Clock, FlaskConical, Info } from "lucide-react";
+import { ArrowRight, Award, Calculator, Clock, FlaskConical, Info, ListChecks } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { AcademyProgress, LessonTick } from "@/components/ftc/lesson-ticks";
 import { getLocale } from "@/lib/i18n/server";
 import { ftcMessages } from "@/lib/i18n/messages/ftc";
+import { ftcExtraMessages } from "@/lib/i18n/messages/ftc-extra";
 import { FTC_LESSONS, FTC_LEVELS } from "@/content/ftc";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function FtcAcademyPage() {
   const locale = await getLocale();
   const t = ftcMessages[locale];
-  const toolLesson = FTC_LESSONS.find((l) => l.tool === "gear-ratio");
+  const x = ftcExtraMessages[locale];
   return (
     <>
       <header className="relative overflow-hidden border-b border-line">
@@ -26,7 +27,9 @@ export default async function FtcAcademyPage() {
             <span className="font-headline font-normal text-brand-gradient">{t.title}</span>
           </h1>
           <p className="mt-4 max-w-2xl text-base text-fg-muted sm:text-lg">{t.lead}</p>
-          <div className="mt-6"><AcademyProgress lessons={FTC_LESSONS.map((l) => l.id)} /></div>
+          <div className="mt-6 flex flex-wrap items-center gap-4"><AcademyProgress lessons={FTC_LESSONS.map((l) => l.id)} />
+            <Link href="/ftc/certificate" className="inline-flex items-center gap-2 text-sm text-accent underline-offset-4 hover:underline"><Award className="h-4 w-4" aria-hidden />{x.check.certificate}</Link>
+          </div>
           <p className="mt-6 flex max-w-2xl items-start gap-2 text-sm text-fg-subtle"><Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{t.independent}</p>
         </Container>
       </header>
@@ -37,12 +40,10 @@ export default async function FtcAcademyPage() {
             <FlaskConical className="h-6 w-6 shrink-0 text-accent" aria-hidden />
             <span><span className="block font-semibold text-fg group-hover:text-accent">{t.labTitle}</span><span className="mt-1 block text-sm text-fg-muted">{t.labBody}</span></span>
           </Link>
-          {toolLesson && (
-            <Link href={`/ftc/${toolLesson.id}#tool`} className="group flex gap-4 rounded-[28px] border border-line bg-ink-850 p-5 hover:border-accent/40">
-              <Calculator className="h-6 w-6 shrink-0 text-accent" aria-hidden />
-              <span><span className="block font-semibold text-fg group-hover:text-accent">{t.toolsTitle}</span><span className="mt-1 block text-sm text-fg-muted">{t.toolsBody}</span></span>
-            </Link>
-          )}
+          <Link href="/ftc/tools" className="group flex gap-4 rounded-[28px] border border-line bg-ink-850 p-5 hover:border-accent/40">
+            <Calculator className="h-6 w-6 shrink-0 text-accent" aria-hidden />
+            <span><span className="block font-semibold text-fg group-hover:text-accent">{t.toolsTitle}</span><span className="mt-1 block text-sm text-fg-muted">{t.toolsBody}</span></span>
+          </Link>
         </div>
 
         {FTC_LEVELS.map((level) => (
@@ -67,6 +68,9 @@ export default async function FtcAcademyPage() {
                 </li>
               ))}
             </ol>
+            <Link href={`/ftc/check/${level.n}`} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 font-semibold text-fg hover:border-accent/50">
+              <ListChecks className="h-4 w-4 text-accent" aria-hidden />{x.check.cta}
+            </Link>
           </section>
         ))}
       </Container>

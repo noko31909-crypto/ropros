@@ -46,3 +46,25 @@ export function encoderDistance(input: { ticksPerRev: number; wheelDiameterMm: n
   if (!Number.isFinite(ticks)) return { ok: false, error: "positive" };
   return { ok: true, value: { circumferenceMm, mmPerTick, distanceMm: ticks * mmPerTick, ticks } };
 }
+
+/**
+ * Arm holding torque: required = m × g × r × safety (arm horizontal, the worst case).
+ * Available = motor stall torque × gear ratio. Stall torque is not a torque a motor can hold for long.
+ */
+export function armTorque(input: { massKg: number; distanceM: number; motorStallNm: number; gearRatio: number; safety: number }):
+  CalcResult<{ requiredNm: number; availableNm: number; ok: boolean; margin: number }> {
+  const { massKg, distanceM, motorStallNm, gearRatio, safety } = input;
+  if (!pos(massKg, distanceM, motorStallNm, gearRatio)) return { ok: false, error: "positive" };
+  if (!(Number.isFinite(safety) && safety >= 1 && safety <= 10)) return { ok: false, error: "range" };
+  const requiredNm = massKg * 9.81 * distanceM * safety;
+  const availableNm = motorStallNm * gearRatio;
+  return { ok: true, value: { requiredNm, availableNm, ok: availableNm >= requiredNm, margin: availableNm / requiredNm } };
+}
+
+/** Battery runtime: minutes = capacity (Ah) × usable share / average current (A) × 60. Real current varies a lot during a match. */
+export function batteryRuntime(input: { capacityAh: number; avgCurrentA: number; usable: number }): CalcResult<{ minutes: number }> {
+  const { capacityAh, avgCurrentA, usable } = input;
+  if (!pos(capacityAh, avgCurrentA)) return { ok: false, error: "positive" };
+  if (!(usable > 0 && usable <= 1)) return { ok: false, error: "range" };
+  return { ok: true, value: { minutes: (capacityAh * usable / avgCurrentA) * 60 } };
+}
