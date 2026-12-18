@@ -1,25 +1,25 @@
 @import "tailwindcss";
 
-/* ropros design tokens — dark by default, deep slate surfaces, neon orange accent */
+/* ropros design tokens: Switch palette (Quattuor FTC #24881). Dark plum surfaces, hot pink accent, lilac brand. */
 @theme {
-  --color-ink-950: #07090c;   /* page background */
-  --color-ink-900: #0b0f14;   /* raised background */
-  --color-ink-850: #10151c;   /* cards */
-  --color-ink-800: #161c25;   /* hover / inputs */
-  --color-ink-700: #202834;   /* strong borders */
-  --color-line: #1c2430;      /* hairlines */
-  --color-fg: #e9eef3;        /* primary text */
-  --color-fg-muted: #8b98a9;  /* secondary text */
-  --color-fg-subtle: #7a8798; /* tertiary text (≥4.5:1 on cards) */
+  --color-ink-950: #140a1d;   /* page background */
+  --color-ink-900: #1b0e28;   /* raised background */
+  --color-ink-850: #241132;   /* cards */
+  --color-ink-800: #2e1742;   /* hover / inputs */
+  --color-ink-700: #432066;   /* strong borders */
+  --color-line: #351a4f;      /* hairlines */
+  --color-fg: #fff9ff;        /* primary text */
+  --color-fg-muted: #c4abd9;  /* secondary text */
+  --color-fg-subtle: #a88dc2; /* tertiary text (≥4.5:1 on cards) */
 
-  --color-accent: #ff7a1a;        /* neon orange: primary actions */
-  --color-accent-hover: #ff9446;
-  --color-accent-soft: #ff7a1a1f;
+  --color-accent: #ff169d;        /* Switch pink: primary actions */
+  --color-accent-hover: #ff4fb5;
+  --color-accent-soft: #ff169d1f;
   --color-signal: #2ee6c9;        /* electric teal: live states + the Arduino pill only */
   --color-signal-soft: #2ee6c91a;
 
-  --color-brand-from: #efb3a3;    /* logo gradient (peach) */
-  --color-brand-to: #a5a57a;      /* logo gradient (olive) */
+  --color-brand-from: #d993ff;    /* logo gradient (lilac) */
+  --color-brand-to: #a43ade;      /* logo gradient (violet) */
 
   --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
@@ -34,12 +34,14 @@
   --animate-tag-in: tag-in 180ms cubic-bezier(.2,.8,.2,1);
   --animate-fade-up: fade-up 400ms cubic-bezier(.2,.8,.2,1) both;
   --animate-blink: blink 1s steps(2) infinite;
+  --animate-switch-bob: switch-bob 3.2s ease-in-out infinite;
   @keyframes blink { 50% { opacity: 0; } }
+  @keyframes switch-bob { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
   @keyframes shimmer { 0% { transform: translateX(-120%) skewX(-20deg); } 60%,100% { transform: translateX(220%) skewX(-20deg); } }
   @keyframes scan { 0% { transform: translateX(-100%); } 100% { transform: translateX(400%); } }
   @keyframes tag-in { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
   @keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-  --shadow-glow: 0 0 0 1px #ff7a1a33, 0 12px 40px -12px #ff7a1a55;
+  --shadow-glow: 0 0 0 1px #ff169d33, 0 12px 40px -12px #ff169d55;
 }
 
 @layer base {
@@ -52,7 +54,7 @@
   :root:lang(ru), :root:lang(kk) { --font-headline: var(--font-serif-cyr), Georgia, serif; }
   h1, h2, h3 { text-wrap: balance; }
   p, li { text-wrap: pretty; }
-  ::selection { background: var(--color-accent); color: #0b0f14; }
+  ::selection { background: var(--color-accent); color: #fff9ff; }
   :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 6px; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = { themeColor: "#07090c", colorScheme: "dark", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#140a1d", colorScheme: "dark", viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
