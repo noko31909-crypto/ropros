@@ -28,7 +28,7 @@ export function ComponentLibrary() {
   return (
     <div className="space-y-10">
       <div className="space-y-4">
-        <label className="flex h-14 items-center gap-3 rounded-2xl border border-line bg-ink-900 px-4 focus-within:border-accent/60 focus-within:shadow-[0_0_0_4px_rgba(255,122,26,0.12)]">
+        <label className="flex h-14 items-center gap-3 rounded-2xl border border-line bg-ink-900 px-4 focus-within:border-accent/60 focus-within:shadow-[0_0_0_4px_rgba(255,22,157,0.12)]">
           <Search className="h-5 w-5 shrink-0 text-fg-subtle" aria-hidden />
           <span className="sr-only">{t.searchLabel}</span>
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value.slice(0, 80))} placeholder={t.searchPlaceholder}

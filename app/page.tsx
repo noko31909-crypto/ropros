@@ -73,7 +73,14 @@ export default async function HomePage() {
                 <ButtonLink href="/finder" variant="secondary" className="justify-center"><PackageSearch className="h-4 w-4 text-accent" aria-hidden />{t.ctaFinder}</ButtonLink>
               </div>
             </div>
-            <IntroVideo labels={t.video} />
+            <div className="relative">
+              <IntroVideo labels={t.video} />
+              {/* Switch, the Quattuor FTC #24881 mascot, hops in front of the video. */}
+              {/* eslint-disable-next-line @next/next/no-img-element -- small static asset */}
+              <img src="/switch.webp" alt={t.mascotAlt} width={710} height={720}
+                className="pointer-events-none absolute -bottom-10 -left-6 w-28 animate-switch-bob drop-shadow-[0_18px_30px_rgba(255,22,157,.35)] motion-reduce:animate-none sm:-bottom-14 sm:-left-12 sm:w-44" />
+              <p className="absolute -bottom-9 left-24 rounded-full border border-accent/40 bg-ink-900/90 px-3 py-1 font-mono text-xs text-accent backdrop-blur sm:-bottom-10 sm:left-36">{t.mascotLine}</p>
+            </div>
           </div>
         </Container>
       </section>

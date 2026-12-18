@@ -13,9 +13,11 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
 - zod for every external input. Versions are pinned exactly in package.json; verify they are current before installing.
 
 ## Design system (do not drift)
-- Dark by default. Tokens live in `app/globals.css` (@theme): ink-950…700 slate surfaces, `line` hairlines,
-  `accent` #FF7A1A neon orange = primary actions, `signal` #2EE6C9 electric teal = live states and the Arduino pill only.
-- Logo gradient (#EFB3A3 → #A5A57A) only for the wordmark and one display phrase per page.
+- Brand: Switch, the keycap mascot of Quattuor FTC #24881 (`public/switch.webp`, keycap mark in `components/brand/logo.tsx`).
+  Keep the digits 24881 only on the socket; never mirror them.
+- Dark by default. Tokens live in `app/globals.css` (@theme): ink-950…700 plum surfaces (Switch Ink #241132), `line` hairlines,
+  `accent` #FF169D Switch pink = primary actions, `signal` #2EE6C9 electric teal = live states and the Arduino pill only.
+- Logo gradient (#D993FF lilac → #A43ADE violet) only for the wordmark and one display phrase per page.
 - Type: IBM Plex Sans (UI), JetBrains Mono (pins, code), Gloock (display). Respect prefers-reduced-motion.
 - Cards: Pinterest-style masonry (`columns-*`, `break-inside-avoid`), rounded-[28px], image on top, neon platform pill
   (Arduino teal, ESP32 orange, Raspberry Pi pink).

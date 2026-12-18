@@ -56,7 +56,7 @@ export function HubFilters() {
   const count = (board ? 1 : 0) + (diff ? 1 : 0) + (robotics ? 1 : 0);
   const legend = "mb-3 font-mono text-[11px] uppercase tracking-[0.14em] text-fg-subtle";
   const row = "flex min-h-[36px] cursor-pointer items-center gap-3 text-sm text-fg-muted hover:text-fg";
-  const box = "h-4 w-4 rounded border-ink-700 bg-ink-850 accent-[#ff7a1a]";
+  const box = "h-4 w-4 rounded border-ink-700 bg-ink-850 accent-[#ff169d]";
 
   return (
     <div className="lg:sticky lg:top-24 lg:self-start">

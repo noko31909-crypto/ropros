@@ -6,7 +6,7 @@ import type { LocalizedGuide, Platform } from "@/lib/guides";
 
 export const PLATFORM_TONE: Record<Platform, string> = {
   arduino: "border-signal/40 bg-signal/10 text-signal shadow-[0_0_14px_rgba(46,230,201,.35)]",
-  esp32: "border-accent/45 bg-accent/10 text-accent-hover shadow-[0_0_14px_rgba(255,122,26,.35)]",
+  esp32: "border-[#ff7a1a]/45 bg-[#ff7a1a]/10 text-[#ff9446] shadow-[0_0_14px_rgba(255,122,26,.35)]",
   raspberry_pi: "border-[#ff4fa3]/45 bg-[#ff4fa3]/10 text-[#ff7dbb] shadow-[0_0_14px_rgba(255,79,163,.35)]",
 };
 
@@ -17,7 +17,7 @@ export function GuideBanner({ guide, welcome, steps, parts }: { guide: Localized
       <div className="absolute inset-0 -z-20 scale-105"><Cover id={guide.cover} image={coverImage(guide.slug)} priority /></div>
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-transparent via-ink-950/30 to-ink-950" />
       <div className="absolute inset-x-0 bottom-0 -z-10 h-[58%] backdrop-blur-xl [mask-image:linear-gradient(to_bottom,transparent,black_45%)]" />
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(255,122,26,.18),transparent_60%)]" />
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(255,22,157,.18),transparent_60%)]" />
       <span className={clsx("absolute left-5 top-5 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] font-medium backdrop-blur-md", PLATFORM_TONE[guide.platform])}>
         <span className="h-1.5 w-1.5 rounded-full bg-current" />{guide.board}
       </span>

@@ -1,23 +1,16 @@
 import Link from "next/link";
 import { clsx } from "clsx";
 
-/** The robot-head "o" from the ropros wordmark, drawn as an SVG so it scales and recolours cleanly. */
+/** Switch, the keycap mascot, as the "o" of the wordmark: lavender keycap, white plus, one eye and a wink. */
 export function RobotMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" aria-hidden="true" className={className}>
-      <defs>
-        <linearGradient id="ropros-mark" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stopColor="var(--color-brand-from)" />
-          <stop offset="1" stopColor="var(--color-brand-to)" />
-        </linearGradient>
-      </defs>
-      <circle cx="32" cy="8" r="6" fill="url(#ropros-mark)" />
-      <rect x="29.5" y="10" width="5" height="12" rx="1" fill="url(#ropros-mark)" />
-      <ellipse cx="32" cy="40" rx="27" ry="19" fill="url(#ropros-mark)" />
-      <ellipse cx="22" cy="37" rx="7.5" ry="6.5" fill="var(--color-ink-950)" />
-      <ellipse cx="42" cy="37" rx="7.5" ry="6.5" fill="var(--color-ink-950)" />
-      <path d="M19 38a3 3 0 0 1 6 0M39 38a3 3 0 0 1 6 0" stroke="url(#ropros-mark)" strokeWidth="1.8" fill="none" />
-      <path d="M20 47q12 7 24 0" stroke="var(--color-ink-950)" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <path d="M14 22 Q15 12 25 11 H39 Q49 12 50 22 L56 50 Q57 58 49 58 H15 Q7 58 8 50 Z" fill="#a43ade" />
+      <path d="M17 27 H47 L51 50 Q52 54 47 54 H17 Q12 54 13 50 Z" fill="#d993ff" />
+      <path d="M29 13 h6 v4 h4 v5 h-4 v4 h-6 v-4 h-4 v-5 h4 Z" fill="#fff9ff" />
+      <ellipse cx="25" cy="38" rx="3.2" ry="4.4" fill="#241132" />
+      <path d="M36 35 l6 3 -6 3" stroke="#241132" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M27 45 q5 5 10 0 z" fill="#ff169d" stroke="#241132" strokeWidth="1.6" strokeLinejoin="round" />
     </svg>
   );
 }

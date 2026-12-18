@@ -25,7 +25,7 @@ export function DifficultyMeter({ level, label }: { level: Difficulty; label: st
 /** Neon platform pills: Arduino teal, ESP32 orange, Raspberry Pi pink. */
 export const platformTone: Record<Board, string> = {
   arduino: "border-signal/40 bg-signal/10 text-signal shadow-[0_0_14px_rgba(46,230,201,.35)]",
-  esp32: "border-accent/45 bg-accent/10 text-accent-hover shadow-[0_0_14px_rgba(255,122,26,.35)]",
+  esp32: "border-[#ff7a1a]/45 bg-[#ff7a1a]/10 text-[#ff9446] shadow-[0_0_14px_rgba(255,122,26,.35)]",
   pi: "border-[#ff4fa3]/45 bg-[#ff4fa3]/10 text-[#ff7dbb] shadow-[0_0_14px_rgba(255,79,163,.35)]",
 };
 
