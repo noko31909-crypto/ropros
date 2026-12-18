@@ -5,9 +5,11 @@ import { useMessages } from "@/components/i18n/locale-provider";
 import { useLocale } from "@/components/i18n/locale-provider";
 import { LOCALE_TAG } from "@/lib/i18n/config";
 import { ftcMessages } from "@/lib/i18n/messages/ftc";
-import { driveSpeed, encoderDistance, gearTrain, type CalcResult } from "@/lib/ftc/calc";
+import { armTorque, batteryRuntime, driveSpeed, encoderDistance, gearTrain, type CalcResult } from "@/lib/ftc/calc";
+import { ftcExtraMessages } from "@/lib/i18n/messages/ftc-extra";
 
-export type FtcTool = "gear-ratio" | "drivetrain-speed" | "encoder-distance";
+import type { FtcTool } from "@/lib/ftc/tools";
+export type { FtcTool } from "@/lib/ftc/tools";
 
 function Num({ label, value, onChange, step = "any" }: { label: string; value: string; onChange: (v: string) => void; step?: string }) {
   const id = useId();
@@ -130,8 +132,49 @@ function EncoderDistance() {
   );
 }
 
+function ArmTorque() {
+  const t = useMessages(ftcExtraMessages).arm;
+  const fmt = useFmt();
+  const [mass, setMass] = useState("0.5");
+  const [dist, setDist] = useState("0.3");
+  const [stall, setStall] = useState("0.18");
+  const [ratio, setRatio] = useState("50");
+  const [safety, setSafety] = useState("2");
+  const r = armTorque({ massKg: Number(mass), distanceM: Number(dist), motorStallNm: Number(stall), gearRatio: Number(ratio), safety: Number(safety) });
+  return (
+    <Shell title={t.title} formula={t.formulaText} notes={t.notes}
+      result={<Out r={r}>{(v) => <><Row k={t.required} v={`${fmt(v.requiredNm, 2)} N·m`} /><Row k={t.available} v={`${fmt(v.availableNm, 2)} N·m`} />
+        <Row k={t.margin} v={`${fmt(v.margin, 2)}× · ${v.ok ? t.enough : t.notEnough}`} /></>}</Out>}>
+      <Num label={t.mass} value={mass} onChange={setMass} />
+      <Num label={t.distance} value={dist} onChange={setDist} />
+      <Num label={t.stall} value={stall} onChange={setStall} />
+      <Num label={t.ratio} value={ratio} onChange={setRatio} />
+      <Num label={t.safety} value={safety} onChange={setSafety} />
+    </Shell>
+  );
+}
+
+function BatteryRuntime() {
+  const t = useMessages(ftcExtraMessages).battery;
+  const fmt = useFmt();
+  const [cap, setCap] = useState("3");
+  const [cur, setCur] = useState("8");
+  const [usable, setUsable] = useState("0.7");
+  const r = batteryRuntime({ capacityAh: Number(cap), avgCurrentA: Number(cur), usable: Number(usable) });
+  return (
+    <Shell title={t.title} formula={t.formulaText} notes={t.notes}
+      result={<Out r={r}>{(v) => <Row k={t.minutes} v={`${fmt(v.minutes, 1)} min`} />}</Out>}>
+      <Num label={t.capacity} value={cap} onChange={setCap} />
+      <Num label={t.current} value={cur} onChange={setCur} />
+      <Num label={t.usable} value={usable} onChange={setUsable} />
+    </Shell>
+  );
+}
+
 export function FtcCalculator({ tool }: { tool: FtcTool }) {
   if (tool === "gear-ratio") return <GearRatio />;
   if (tool === "drivetrain-speed") return <DriveSpeed />;
+  if (tool === "arm-torque") return <ArmTorque />;
+  if (tool === "battery-runtime") return <BatteryRuntime />;
   return <EncoderDistance />;
 }

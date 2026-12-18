@@ -45,7 +45,7 @@ export type FtcLesson = {
   /** Season-specific content: shown with a season label so it can be updated each year. */
   season?: string;
   /** Interactive calculator shown in the lesson. */
-  tool?: "gear-ratio" | "drivetrain-speed" | "encoder-distance";
+  tool?: "gear-ratio" | "drivetrain-speed" | "encoder-distance" | "arm-torque" | "battery-runtime";
   /** Related Switch Lab skills and RoPros guides (slugs). */
   related?: { lab?: string[]; guides?: string[] };
 };

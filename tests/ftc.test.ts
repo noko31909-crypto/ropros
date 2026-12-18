@@ -69,3 +69,14 @@ test("the FIRST questionnaire always suggests a next step", () => {
   assert.ok(recommend({ who: "teacher", exp: "none", team: "no", goal: "club" }).includes("clubKit"));
   assert.ok(recommend({ who: "student", exp: "some", team: "no", goal: "join" }).includes("help"));
 });
+
+test("arm torque and battery runtime calculators", async () => {
+  const { armTorque, batteryRuntime } = await import("../lib/ftc/calc.ts");
+  const a = armTorque({ massKg: 1, distanceM: 0.3, motorStallNm: 0.5, gearRatio: 10, safety: 2 });
+  assert.ok(a.ok); if (a.ok) { assert.ok(Math.abs(a.value.requiredNm - 5.886) < 1e-9); assert.equal(a.value.availableNm, 5); assert.equal(a.value.ok, false); }
+  assert.deepEqual(armTorque({ massKg: 1, distanceM: 1, motorStallNm: 1, gearRatio: 1, safety: 0.5 }), { ok: false, error: "range" });
+  assert.equal(armTorque({ massKg: 0, distanceM: 1, motorStallNm: 1, gearRatio: 1, safety: 1 }).ok, false);
+  const b = batteryRuntime({ capacityAh: 3, avgCurrentA: 9, usable: 0.5 });
+  assert.ok(b.ok); if (b.ok) assert.ok(Math.abs(b.value.minutes - 10) < 1e-9);
+  assert.deepEqual(batteryRuntime({ capacityAh: 3, avgCurrentA: 1, usable: 1.2 }), { ok: false, error: "range" });
+});

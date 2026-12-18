@@ -15,7 +15,7 @@ export const ftcMessages = defineMessages({
     labTitle: "Warm up in Switch Lab",
     labBody: "Level 1 builds on the Switch Lab skills: current, Ohm's law, digital and analog pins, PWM, I2C and motors.",
     toolsTitle: "Engineering calculators",
-    toolsBody: "Gear ratios, drivetrain speed and encoder distance, with the formulas and their limits.",
+    toolsBody: "Gear ratios, drivetrain speed and encoder distance, arm torque and battery runtime, with the formulas and their limits.",
     back: "FTC Academy",
     season: (s: string) => `Season-specific: ${s}. Check the current manual before you rely on it.`,
     objectives: "You will learn to",
@@ -42,7 +42,7 @@ export const ftcMessages = defineMessages({
     right: "Right",
     wrong: "Not quite",
     calc: {
-      error: { positive: "Enter numbers greater than zero.", range: "Efficiency and derating must be between 0 and 1." },
+      error: { positive: "Enter numbers greater than zero.", range: "A value is out of range: efficiency, derating and shares must be between 0 and 1, the safety factor between 1 and 10." },
       formula: "Formula",
       assumptions: "Assumptions and limits",
       gear: {
@@ -84,7 +84,7 @@ export const ftcMessages = defineMessages({
     labTitle: "Разминка в Switch Lab",
     labBody: "Уровень 1 опирается на навыки Switch Lab: ток, закон Ома, цифровые и аналоговые пины, ШИМ, I2C и моторы.",
     toolsTitle: "Инженерные калькуляторы",
-    toolsBody: "Передаточные числа, скорость шасси и расстояние по энкодеру — с формулами и их ограничениями.",
+    toolsBody: "Передаточные числа, скорость шасси и расстояние по энкодеру, момент манипулятора и время работы аккумулятора — с формулами и их ограничениями.",
     back: "FTC Academy",
     season: (s: string) => `Относится к сезону ${s}. Сверяйтесь с актуальным мануалом.`,
     objectives: "Вы научитесь",
@@ -111,7 +111,7 @@ export const ftcMessages = defineMessages({
     right: "Верно",
     wrong: "Не совсем",
     calc: {
-      error: { positive: "Введите числа больше нуля.", range: "КПД и поправка должны быть от 0 до 1." },
+      error: { positive: "Введите числа больше нуля.", range: "Значение вне диапазона: КПД, поправка и доли — от 0 до 1, коэффициент запаса — от 1 до 10." },
       formula: "Формула",
       assumptions: "Допущения и ограничения",
       gear: {
@@ -153,7 +153,7 @@ export const ftcMessages = defineMessages({
     labTitle: "Switch Lab-та дайындал",
     labBody: "1-деңгей Switch Lab дағдыларына сүйенеді: ток, Ом заңы, цифрлық және аналогтық пиндер, ЕИМ, I2C және моторлар.",
     toolsTitle: "Инженерлік калькуляторлар",
-    toolsBody: "Беріліс саны, шасси жылдамдығы және энкодер бойынша қашықтық — формулалары мен шектеулерімен.",
+    toolsBody: "Беріліс саны, шасси жылдамдығы және энкодер бойынша қашықтық, манипулятор моменті және аккумулятордың жұмыс уақыты — формулалары мен шектеулерімен.",
     back: "FTC Academy",
     season: (s: string) => `${s} маусымына қатысты. Ағымдағы мануалмен салыстырыңыз.`,
     objectives: "Үйренетініңіз",
@@ -180,7 +180,7 @@ export const ftcMessages = defineMessages({
     right: "Дұрыс",
     wrong: "Толық емес",
     calc: {
-      error: { positive: "Нөлден үлкен сандар енгізіңіз.", range: "ПӘК пен түзету 0 мен 1 аралығында болуы керек." },
+      error: { positive: "Нөлден үлкен сандар енгізіңіз.", range: "Мән рұқсат етілген аралықтан тыс: ПӘК, түзету және үлестер 0 мен 1 аралығында, қор коэффициенті 1 мен 10 аралығында болуы керек." },
       formula: "Формула",
       assumptions: "Болжамдар мен шектеулер",
       gear: {

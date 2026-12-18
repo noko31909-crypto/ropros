@@ -1,7 +1,7 @@
 #!/bin/bash
 # Attack tests for the database rules, run against a throwaway local PostgreSQL (16+) set up like Supabase.
 #   PGHOST=/tmp PGPORT=5432 PGUSER=postgres supabase/tests/run.sh [after|before]
-# after (default) = 0001 + 0002 + 0003 + 0004 + 0005 + 0006 + 0007 + 0008, before = 0001 only. Each check states the secure expectation, so a FAIL line
+# after (default) = 0001 + 0002 + 0003 + 0004 + 0005 + 0006 + 0007 + 0008 + 0009, before = 0001 only. Each check states the secure expectation, so a FAIL line
 # is a weakness. The parallel checks at the end fire requests at the same instant, so every limit is proven
 # under concurrency. In "after" mode the script exits non-zero if any check fails, which is what CI relies on.
 # It drops and recreates $TEST_DB (default ropros_test): never point it at production.
@@ -23,6 +23,7 @@ $P -f "$R/migrations/0001_init.sql"
 [ "$MODE" = after ] && $P -f "$R/migrations/0006_lab_mastery.sql"
 [ "$MODE" = after ] && $P -f "$R/migrations/0007_first_pathway.sql"
 [ "$MODE" = after ] && $P -f "$R/migrations/0008_impact_hub.sql"
+[ "$MODE" = after ] && $P -f "$R/migrations/0009_team_hub.sql"
 $P -f "$R/seed.sql"
 $P -f "$D/01_qa.sql"
 $P -f "$D/02_attacks.sql" >/dev/null
@@ -33,6 +34,7 @@ $P -f "$D/02_attacks.sql" >/dev/null
 [ "$MODE" = after ] && $P -f "$D/07_lab.sql" >/dev/null
 [ "$MODE" = after ] && $P -f "$D/08_first.sql" >/dev/null
 [ "$MODE" = after ] && $P -f "$D/09_impact.sql" >/dev/null
+[ "$MODE" = after ] && $P -f "$D/10_team_hub.sql" >/dev/null
 $P -c "select case when pass then 'PASS' else 'FAIL' end as result, name, left(detail, 70) as detail from qa.results order by n"
 FAILED=$($P -tA -c "select count(*) from qa.results where not pass")
 $P -tA -c "select count(*) filter (where pass) || ' passed, ' || count(*) filter (where not pass) || ' failed' from qa.results"
@@ -127,6 +129,31 @@ if [ "$MODE" = after ]; then
   expect "20 simultaneous school applications (limit 2 a day), stored" "$($P -tA -c "select count(*) from public.school_partners where user_id = '$IP'")" 2
   for i in $(seq 1 20); do $P -c "$(as $IP) select public.request_mentorship('cad', 'en', 'Race request number $i');" >/dev/null 2>&1 & done; wait
   expect "20 simultaneous mentorship requests (limit 3 a day), stored" "$($P -tA -c "select count(*) from public.mentorship_requests where user_id = '$IP'")" 3
+  # Team Hub: every limit under parallel requests.
+  TH=99999999-0000-4000-8000-000000000011
+  $P -c "insert into auth.users (id, email) values ('$TH', 'th@example.com')"
+  for i in $(seq 1 20); do $P -c "$(as $TH) select public.create_team('Race team $i', null, null);" >/dev/null 2>&1 & done; wait
+  expect "20 simultaneous new teams (limit 2 a day), stored" "$($P -tA -c "select count(*) from public.team_members where user_id = '$TH'")" 2
+  THT=$($P -tA -c "select team_id from public.team_members where user_id = '$TH' limit 1")
+  for i in $(seq 1 30); do $P -c "$(as $TH) select public.add_meeting('$THT', current_date, 5, 'Race meeting $i');" >/dev/null 2>&1 & done; wait
+  expect "30 simultaneous meetings (limit 20 per team a day), stored" "$($P -tA -c "select count(*) from public.team_meetings where team_id = '$THT'")" 20
+  $P -c "insert into public.team_goals (team_id, title, area) select '$THT', 'Seed goal ' || g, 'outreach' from generate_series(1, 90) g"
+  for i in $(seq 1 25); do $P -c "$(as $TH) select public.save_goal('$THT', null, 'Race goal $i', 'engineering', null, 'planned');" >/dev/null 2>&1 & done; wait
+  expect "25 simultaneous goals onto 90 (limit 100 per team), stored" "$($P -tA -c "select count(*) from public.team_goals where team_id = '$THT'")" 100
+  $P -c "insert into auth.users (id, email) select ('99999999-0000-4000-8000-1' || lpad(g::text, 11, '0'))::uuid, 'seat' || g || '@example.com' from generate_series(1, 55) g"
+  $P -c "insert into public.team_members (team_id, user_id) select '$THT', ('99999999-0000-4000-8000-1' || lpad(g::text, 11, '0'))::uuid from generate_series(1, 29) g"
+  THC=$($P -tA -c "select invite_code from public.teams where id = '$THT'")
+  for g in $(seq 30 55); do U=99999999-0000-4000-8000-1$(printf '%011d' $g); $P -c "$(as $U) select public.join_team('$THC');" >/dev/null 2>&1 & done; wait
+  expect "26 simultaneous joins onto 30 members (limit 40 per team), members" "$($P -tA -c "select count(*) from public.team_members where team_id = '$THT'")" 40
+  TJ=99999999-0000-4000-8000-000000000012
+  $P -c "insert into auth.users (id, email) values ('$TJ', 'tj@example.com')"
+  $P -c "insert into public.teams (name, invite_code) select 'Open team ' || g, 'JJJJJJJ' || substr('ABCDEFGH', g, 1) from generate_series(1, 8) g"
+  for g in A B C D E F G H; do $P -c "$(as $TJ) select public.join_team('JJJJJJJ$g');" >/dev/null 2>&1 & done; wait
+  expect "8 simultaneous joins of different teams (limit 3 teams per maker), teams" "$($P -tA -c "select count(*) from public.team_members where user_id = '$TJ'")" 3
+  TK=99999999-0000-4000-8000-000000000013
+  $P -c "insert into auth.users (id, email) values ('$TK', 'tk@example.com')"
+  for i in $(seq 1 25); do $P -c "$(as $TK) select public.join_team('QQQQQQQQ');" >/dev/null 2>&1 & done; wait
+  expect "25 simultaneous code guesses (limit 10 a day), counted" "$($P -tA -c "select count(*) from public.team_usage where user_id = '$TK'")" 10
   [ "$FAILED" = 0 ] || problems+=("$FAILED attack check(s) failed")
   if [ ${#problems[@]} -gt 0 ]; then printf 'FAILED: %s\n' "${problems[@]}" >&2; exit 1; fi
   echo "All database checks hold."

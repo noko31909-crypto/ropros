@@ -73,6 +73,12 @@ Type: IBM Plex Sans (UI), JetBrains Mono (pins, code, labels), Gloock (logo and 
 - `/schools`: school partnership applications. `/connect`: volunteer mentors (18+, moderator-approved) and mentorship requests, matched by moderators.
 - Database: `0008_impact_hub.sql` (dashboard copies 13a–13i), tests `supabase/tests/09_impact.sql`.
 
+## Team Hub and tools
+- `/team-hub`: private team workspace (Sustain plan, goals, meetings, skills matrix), joined by invite code. `0009_team_hub.sql`
+  (dashboard copies 14a–14j), tests `supabase/tests/10_team_hub.sql`.
+- `/ftc/tools`: five calculators. `/ftc/check/<level>`: level checks. `/ftc/certificate`: a printable RoPros completion record,
+  not an official FIRST certification.
+
 ## Environment variables
 | Name | Where | Required |
 |---|---|---|
@@ -103,7 +109,7 @@ Note: `npm test` uses Node's TypeScript stripping, which needs `.ts` extensions 
 ## Auth + database (Supabase)
 1. Create a Supabase project, copy `.env.example` to `.env.local` and fill in the URL and anon key.
 2. Run `supabase/migrations/0001_init.sql`, `0002_security_hardening.sql`, `0003_workbench_comments.sql`,
-   `0004_moderation_notifications.sql`, `0005_tracks_and_makers.sql`, `0006_lab_mastery.sql`, `0007_first_pathway.sql` and `0008_impact_hub.sql` in order, then `supabase/seed-guides.sql`
+   `0004_moderation_notifications.sql`, `0005_tracks_and_makers.sql`, `0006_lab_mastery.sql`, `0007_first_pathway.sql` , `0008_impact_hub.sql` and `0009_team_hub.sql` in order, then `supabase/seed-guides.sql`
    and `supabase/dashboard/10e_tracks_seed.sql` (the learning tracks, generated from `lib/tracks.ts` by `scripts/tracks-seed.ts`)
    (Supabase CLI: `supabase db push`, or paste the files from `supabase/dashboard/` into the SQL editor, in order).
 3. `POST /api/progress` with `{ projectId, action: "simulate" | "complete" }` saves progress for the signed-in user.
