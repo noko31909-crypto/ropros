@@ -1,7 +1,7 @@
 #!/bin/bash
 # Attack tests for the database rules, run against a throwaway local PostgreSQL (16+) set up like Supabase.
 #   PGHOST=/tmp PGPORT=5432 PGUSER=postgres supabase/tests/run.sh [after|before]
-# after (default) = 0001 + 0002 + 0003 + 0004 + 0005, before = 0001 only. Each check states the secure expectation, so a FAIL line
+# after (default) = 0001 + 0002 + 0003 + 0004 + 0005 + 0006, before = 0001 only. Each check states the secure expectation, so a FAIL line
 # is a weakness. The parallel checks at the end fire requests at the same instant, so every limit is proven
 # under concurrency. In "after" mode the script exits non-zero if any check fails, which is what CI relies on.
 # It drops and recreates $TEST_DB (default ropros_test): never point it at production.
@@ -20,6 +20,7 @@ $P -f "$R/migrations/0001_init.sql"
 [ "$MODE" = after ] && $P -f "$R/migrations/0003_workbench_comments.sql"
 [ "$MODE" = after ] && $P -f "$R/migrations/0004_moderation_notifications.sql"
 [ "$MODE" = after ] && $P -f "$R/migrations/0005_tracks_and_makers.sql"
+[ "$MODE" = after ] && $P -f "$R/migrations/0006_lab_mastery.sql"
 $P -f "$R/seed.sql"
 $P -f "$D/01_qa.sql"
 $P -f "$D/02_attacks.sql" >/dev/null
@@ -27,6 +28,7 @@ $P -f "$D/02_attacks.sql" >/dev/null
 [ "$MODE" = after ] && $P -f "$D/04_features.sql" >/dev/null
 [ "$MODE" = after ] && $P -f "$D/05_moderation.sql" >/dev/null
 [ "$MODE" = after ] && $P -f "$D/06_tracks_makers.sql" >/dev/null
+[ "$MODE" = after ] && $P -f "$D/07_lab.sql" >/dev/null
 $P -c "select case when pass then 'PASS' else 'FAIL' end as result, name, left(detail, 70) as detail from qa.results order by n"
 FAILED=$($P -tA -c "select count(*) from qa.results where not pass")
 $P -tA -c "select count(*) filter (where pass) || ' passed, ' || count(*) filter (where not pass) || ' failed' from qa.results"
@@ -102,6 +104,10 @@ if [ "$MODE" = after ]; then
   expect "20 simultaneous claims of one finished track, paid" "$($P -tA -c "select count(*) || '/' || (select xp from public.users where id = '$TP') from public.xp_events where user_id = '$TP' and reason = 'track'")" "1/150"
   for i in $(seq 1 8); do for t in a b c; do $P -c "$(as $TQ) select * from public.claim_track_bonus('qa-race-$t');" >/dev/null 2>&1 & done; done; wait
   expect "24 simultaneous claims of three finished tracks on one day, paid" "$($P -tA -c "select count(*) from public.xp_events where user_id = '$TQ' and reason = 'track'")" 1
+  LM=f2f2f2f2-0000-4000-8000-0000000000f2
+  $P -c "insert into auth.users (id, email) values ('$LM', 'lm@example.com')"
+  for i in $(seq 1 25); do $P -c "$(as $LM) select public.save_lab_mastery('race-$i', 50);" >/dev/null 2>&1 & done; wait
+  expect "25 simultaneous new lab skills, stored" "$($P -tA -c "select count(*) from public.lab_mastery where user_id = '$LM'")" 20
   [ "$FAILED" = 0 ] || problems+=("$FAILED attack check(s) failed")
   if [ ${#problems[@]} -gt 0 ]; then printf 'FAILED: %s\n' "${problems[@]}" >&2; exit 1; fi
   echo "All database checks hold."
