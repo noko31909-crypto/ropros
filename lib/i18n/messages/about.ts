@@ -4,27 +4,27 @@ type Block = { title: string; body: string[] };
 
 export const aboutMessages = defineMessages({
   en: {
-    title: "About RoPros",
+    title: "About ropros",
     lead: "Making robotics education accessible and creating pathways into FIRST.",
     mission: {
       title: "What we do",
       body: [
-        "RoPros is a free place to learn robotics: step-by-step Arduino, ESP32 and Raspberry Pi builds, the Switch Lab for electronics basics, and the FTC Academy for students who want to join or start an FTC team.",
+        "ropros is a free place to learn robotics: step-by-step Arduino, ESP32 and Raspberry Pi builds, the Switch Lab for electronics basics, and the FTC Academy for students who want to join or start an FTC team.",
         "We also give teams simple tools to plan how they keep going, log their outreach and find help, and we point everyone to the official FIRST pages for anything that counts.",
       ],
     } satisfies Block,
     who: {
       title: "Who runs it",
       body: [
-        "RoPros comes from the FTC team Quattuor #24881. Our mascot is Switch, a keycap with a lot of energy.",
+        "ropros comes from the FTC team Quattuor #24881. Our mascot is Switch, a keycap with a lot of energy.",
       ],
     } satisfies Block,
     independence: {
       title: "Independent of FIRST",
       body: [
-        "RoPros is not affiliated with, sponsored by or endorsed by FIRST. FIRST®, FIRST® Tech Challenge and FTC® are trademarks of FIRST.",
-        "Lessons, level checks and completion records on RoPros are not official FIRST material or certifications, and using the site does not qualify a team for any award. Always check the current Competition Manual.",
-        "Arduino, ESP32 and Raspberry Pi builds on RoPros are for learning. They are not automatically legal on an FTC competition robot; the game manual decides what is allowed.",
+        "ropros is not affiliated with, sponsored by or endorsed by FIRST. FIRST®, FIRST® Tech Challenge and FTC® are trademarks of FIRST.",
+        "Lessons, level checks and completion records on ropros are not official FIRST material or certifications, and using the site does not qualify a team for any award. Always check the current Competition Manual.",
+        "Arduino, ESP32 and Raspberry Pi builds on ropros are for learning. They are not automatically legal on an FTC competition robot; the game manual decides what is allowed.",
       ],
     } satisfies Block,
     data: {
@@ -45,7 +45,7 @@ export const aboutMessages = defineMessages({
     dev: {
       title: "How the site is built",
       body: [
-        "RoPros is a Next.js and TypeScript app with a Supabase (Postgres) database. Access rules live in the database, and scores, XP and verified records are written only by database functions.",
+        "ropros is a Next.js and TypeScript app with a Supabase (Postgres) database. Access rules live in the database, and scores, XP and verified records are written only by database functions.",
         "Every change runs unit tests and database attack tests in continuous integration before it ships.",
       ],
     } satisfies Block,
@@ -63,27 +63,27 @@ export const aboutMessages = defineMessages({
     contactIssues: "Open an issue on GitHub:",
   },
   ru: {
-    title: "О RoPros",
+    title: "О ropros",
     lead: "Делаем обучение робототехнике доступным и открываем путь в FIRST.",
     mission: {
       title: "Чем мы занимаемся",
       body: [
-        "RoPros — бесплатное место, где можно учиться робототехнике: пошаговые проекты на Arduino, ESP32 и Raspberry Pi, Switch Lab с основами электроники и FTC Academy для школьников, которые хотят вступить в команду FTC или создать свою.",
+        "ropros — бесплатное место, где можно учиться робототехнике: пошаговые проекты на Arduino, ESP32 и Raspberry Pi, Switch Lab с основами электроники и FTC Academy для школьников, которые хотят вступить в команду FTC или создать свою.",
         "Ещё мы даём командам простые инструменты: спланировать, как команда будет жить дальше, вести учёт популяризации и найти помощь. Во всём, что имеет официальное значение, мы направляем на официальные страницы FIRST.",
       ],
     } satisfies Block,
     who: {
       title: "Кто это делает",
       body: [
-        "RoPros создан командой FTC Quattuor #24881. Наш маскот — Switch, очень энергичная клавиша.",
+        "ropros создан командой FTC Quattuor #24881. Наш маскот — Switch, очень энергичная клавиша.",
       ],
     } satisfies Block,
     independence: {
       title: "Мы не связаны с FIRST",
       body: [
-        "RoPros не является частью FIRST, не спонсируется и не одобряется FIRST. FIRST®, FIRST® Tech Challenge и FTC® — товарные знаки FIRST.",
-        "Уроки, проверки уровней и записи о прохождении на RoPros — не официальные материалы и не сертификаты FIRST, и использование сайта не даёт команде права ни на одну награду. Всегда сверяйтесь с действующим Competition Manual.",
-        "Проекты на Arduino, ESP32 и Raspberry Pi на RoPros — для обучения. Они не становятся автоматически разрешёнными на соревновательном роботе FTC; что разрешено, определяет руководство по игре.",
+        "ropros не является частью FIRST, не спонсируется и не одобряется FIRST. FIRST®, FIRST® Tech Challenge и FTC® — товарные знаки FIRST.",
+        "Уроки, проверки уровней и записи о прохождении на ropros — не официальные материалы и не сертификаты FIRST, и использование сайта не даёт команде права ни на одну награду. Всегда сверяйтесь с действующим Competition Manual.",
+        "Проекты на Arduino, ESP32 и Raspberry Pi на ropros — для обучения. Они не становятся автоматически разрешёнными на соревновательном роботе FTC; что разрешено, определяет руководство по игре.",
       ],
     } satisfies Block,
     data: {
@@ -104,7 +104,7 @@ export const aboutMessages = defineMessages({
     dev: {
       title: "Как устроен сайт",
       body: [
-        "RoPros — приложение на Next.js и TypeScript с базой данных Supabase (Postgres). Правила доступа заданы в самой базе, а баллы, XP и подтверждённые записи пишут только функции базы данных.",
+        "ropros — приложение на Next.js и TypeScript с базой данных Supabase (Postgres). Правила доступа заданы в самой базе, а баллы, XP и подтверждённые записи пишут только функции базы данных.",
         "Каждое изменение перед выпуском проходит модульные тесты и атакующие тесты базы данных в CI.",
       ],
     } satisfies Block,
@@ -122,27 +122,27 @@ export const aboutMessages = defineMessages({
     contactIssues: "Создайте issue на GitHub:",
   },
   kk: {
-    title: "RoPros туралы",
+    title: "ropros туралы",
     lead: "Робототехниканы оқуды қолжетімді етеміз және FIRST-ке жол ашамыз.",
     mission: {
       title: "Біз не істейміз",
       body: [
-        "RoPros — робототехниканы тегін үйренетін орын: Arduino, ESP32 және Raspberry Pi бойынша қадамдық жобалар, электроника негіздеріне арналған Switch Lab және FTC командасына қосылғысы немесе өз командасын құрғысы келетін оқушыларға арналған FTC Academy.",
+        "ropros — робототехниканы тегін үйренетін орын: Arduino, ESP32 және Raspberry Pi бойынша қадамдық жобалар, электроника негіздеріне арналған Switch Lab және FTC командасына қосылғысы немесе өз командасын құрғысы келетін оқушыларға арналған FTC Academy.",
         "Сондай-ақ командаларға қарапайым құралдар береміз: команданың әрі қарай қалай жұмыс істейтінін жоспарлау, танымалдандыру іс-шараларын есепке алу және көмек табу. Ресми маңызы бар нәрсенің бәрінде ресми FIRST беттеріне бағыттаймыз.",
       ],
     } satisfies Block,
     who: {
       title: "Мұны кім жасайды",
       body: [
-        "RoPros-ты Quattuor #24881 FTC командасы жасаған. Біздің маскот — Switch, өте белсенді пернетақта пернесі.",
+        "ropros-ты Quattuor #24881 FTC командасы жасаған. Біздің маскот — Switch, өте белсенді пернетақта пернесі.",
       ],
     } satisfies Block,
     independence: {
       title: "FIRST-ке қатысы жоқ",
       body: [
-        "RoPros FIRST-тің бөлігі емес, FIRST демеушілік етпейді және мақұлдамайды. FIRST®, FIRST® Tech Challenge және FTC® — FIRST-тің тауар белгілері.",
-        "RoPros-тағы сабақтар, деңгей тексерулері және аяқтау жазбалары ресми FIRST материалдары немесе сертификаттары емес, ал сайтты пайдалану командаға ешбір марапатқа құқық бермейді. Әрдайым қолданыстағы Competition Manual-ды тексеріңіз.",
-        "RoPros-тағы Arduino, ESP32 және Raspberry Pi жобалары оқуға арналған. Олар FTC жарыс роботында автоматты түрде рұқсат етілмейді; не рұқсат етілетінін ойын нұсқаулығы шешеді.",
+        "ropros FIRST-тің бөлігі емес, FIRST демеушілік етпейді және мақұлдамайды. FIRST®, FIRST® Tech Challenge және FTC® — FIRST-тің тауар белгілері.",
+        "ropros-тағы сабақтар, деңгей тексерулері және аяқтау жазбалары ресми FIRST материалдары немесе сертификаттары емес, ал сайтты пайдалану командаға ешбір марапатқа құқық бермейді. Әрдайым қолданыстағы Competition Manual-ды тексеріңіз.",
+        "ropros-тағы Arduino, ESP32 және Raspberry Pi жобалары оқуға арналған. Олар FTC жарыс роботында автоматты түрде рұқсат етілмейді; не рұқсат етілетінін ойын нұсқаулығы шешеді.",
       ],
     } satisfies Block,
     data: {
@@ -163,7 +163,7 @@ export const aboutMessages = defineMessages({
     dev: {
       title: "Сайт қалай жасалған",
       body: [
-        "RoPros — Next.js пен TypeScript-тегі қосымша, дерекқоры Supabase (Postgres). Қол жеткізу ережелері дерекқордың өзінде, ал ұпайларды, XP және расталған жазбаларды тек дерекқор функциялары жазады.",
+        "ropros — Next.js пен TypeScript-тегі қосымша, дерекқоры Supabase (Postgres). Қол жеткізу ережелері дерекқордың өзінде, ал ұпайларды, XP және расталған жазбаларды тек дерекқор функциялары жазады.",
         "Әр өзгеріс шығар алдында CI-да модульдік тесттерден және дерекқорға шабуыл тесттерінен өтеді.",
       ],
     } satisfies Block,

@@ -59,7 +59,7 @@ Type: IBM Plex Sans (UI), JetBrains Mono (pins, code, labels), Gloock (logo and 
   Official links and the season (manual version, SDK) live in `lib/ftc/official.ts`: update them when FIRST releases a new season.
 - `/first`: the "Start your FIRST journey" page (questionnaire, official team search links, journey milestones, help requests).
   `/first/club-kit`: a printable school club starter kit.
-- Lesson code is reviewed, not tested on a robot, and says so on the page. RoPros is independent of FIRST: lessons and
+- Lesson code is reviewed, not tested on a robot, and says so on the page. ropros is independent of FIRST: lessons and
   certificates are not official FIRST material, and using the site does not qualify a team for any award.
 - Pathway numbers on the home page come from `first_pathway_stats()` and show zero until people use the site.
   A milestone such as "joined a team" counts as verified only after a moderator verifies it in `/admin`.
@@ -76,7 +76,7 @@ Type: IBM Plex Sans (UI), JetBrains Mono (pins, code, labels), Gloock (logo and 
 ## Team Hub and tools
 - `/team-hub`: private team workspace (Sustain plan, goals, meetings, skills matrix), joined by invite code. `0009_team_hub.sql`
   (dashboard copies 14a–14j), tests `supabase/tests/10_team_hub.sql`.
-- `/ftc/tools`: five calculators. `/ftc/check/<level>`: level checks. `/ftc/certificate`: a printable RoPros completion record,
+- `/ftc/tools`: five calculators. `/ftc/check/<level>`: level checks. `/ftc/certificate`: a printable ropros completion record,
   not an official FIRST certification.
 
 ## Portfolio draft and About
