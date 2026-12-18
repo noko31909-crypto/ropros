@@ -12,6 +12,7 @@ import { moderationMessages } from "@/lib/i18n/messages/moderation";
 import { common } from "@/lib/i18n/messages/common";
 import type { ReportReason } from "@/components/community/report-dialog";
 import { PathwayAdmin } from "@/components/moderation/pathway-admin";
+import { ImpactAdmin } from "@/components/moderation/impact-admin";
 
 type Named = { name: string } | null;
 type ReportRow = {
@@ -197,6 +198,7 @@ export function AdminPanel() {
         </section>
       </div>
       <PathwayAdmin />
+      <ImpactAdmin />
       <p className="border-t border-line pt-6 text-xs text-fg-subtle">{a.howTo}</p>
     </div>
   );

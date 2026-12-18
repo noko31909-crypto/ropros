@@ -18,3 +18,8 @@ test("browser requests from other sites are refused, our own pages and non-brows
   assert.equal(isCrossSiteRequest(req({ "sec-fetch-site": "same-site" })), true);
   assert.equal(isCrossSiteRequest(req({ "sec-fetch-site": "cross-site" })), true);
 });
+
+test("evidence CSV export quotes cells and neutralises spreadsheet formulas", async () => {
+  const { toCsv } = await import("../lib/impact/csv.ts");
+  assert.equal(toCsv([["=HYPERLINK(\"x\")", "+1", "-2", "@a", "ok \"q\"", 5, null]]), `"'=HYPERLINK(""x"")","'+1","'-2","'@a","ok ""q""","5",""`);
+});

@@ -66,6 +66,13 @@ Type: IBM Plex Sans (UI), JetBrains Mono (pins, code, labels), Gloock (logo and 
 - Database: `supabase/migrations/0007_first_pathway.sql` (dashboard copies `supabase/dashboard/12a`–`12e`, run in order).
   Attack tests: `supabase/tests/08_first.sql`, run by `supabase/tests/run.sh`.
 
+## Impact, evidence, schools, mentors
+- `/impact`: public numbers from `impact_stats()`; only moderator-verified records count, and page visits never do.
+- `/evidence`: makers log outreach events; moderators verify them in `/admin`; verified ones can be downloaded as CSV for a team's own records.
+  FTC judges do not review websites, so this is a record-keeping tool, not award evidence by itself.
+- `/schools`: school partnership applications. `/connect`: volunteer mentors (18+, moderator-approved) and mentorship requests, matched by moderators.
+- Database: `0008_impact_hub.sql` (dashboard copies 13a–13i), tests `supabase/tests/09_impact.sql`.
+
 ## Environment variables
 | Name | Where | Required |
 |---|---|---|
@@ -96,7 +103,7 @@ Note: `npm test` uses Node's TypeScript stripping, which needs `.ts` extensions 
 ## Auth + database (Supabase)
 1. Create a Supabase project, copy `.env.example` to `.env.local` and fill in the URL and anon key.
 2. Run `supabase/migrations/0001_init.sql`, `0002_security_hardening.sql`, `0003_workbench_comments.sql`,
-   `0004_moderation_notifications.sql`, `0005_tracks_and_makers.sql`, `0006_lab_mastery.sql` and `0007_first_pathway.sql` in order, then `supabase/seed-guides.sql`
+   `0004_moderation_notifications.sql`, `0005_tracks_and_makers.sql`, `0006_lab_mastery.sql`, `0007_first_pathway.sql` and `0008_impact_hub.sql` in order, then `supabase/seed-guides.sql`
    and `supabase/dashboard/10e_tracks_seed.sql` (the learning tracks, generated from `lib/tracks.ts` by `scripts/tracks-seed.ts`)
    (Supabase CLI: `supabase db push`, or paste the files from `supabase/dashboard/` into the SQL editor, in order).
 3. `POST /api/progress` with `{ projectId, action: "simulate" | "complete" }` saves progress for the signed-in user.
