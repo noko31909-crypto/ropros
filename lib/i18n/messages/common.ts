@@ -3,6 +3,7 @@ import { defineMessages } from "../config";
 /** Shared chrome: navigation, footer, tab bar, levels, difficulty, platform labels. */
 export const common = defineMessages({
   en: {
+    theme: { label: "Theme", dark: "Dark theme", light: "Light theme", system: "Same as the device" },
     nav: {
       hub: "Project Hub", allBuilds: "All builds", allBuildsDesc: "Builds on Arduino, ESP32 and Raspberry Pi",
       robotics: "Robotics guides", roboticsDesc: "Full guides: rovers, line followers and more",
@@ -31,6 +32,7 @@ export const common = defineMessages({
     skip: "Skip to content",
   },
   ru: {
+    theme: { label: "Тема", dark: "Тёмная тема", light: "Светлая тема", system: "Как на устройстве" },
     nav: {
       hub: "Project Hub", allBuilds: "Все сборки", allBuildsDesc: "Сборки на Arduino, ESP32 и Raspberry Pi",
       robotics: "Гайды по робототехнике", roboticsDesc: "Полные гайды: роверы, роботы по линии и другие",
@@ -59,6 +61,7 @@ export const common = defineMessages({
     skip: "Перейти к содержимому",
   },
   kk: {
+    theme: { label: "Тақырып", dark: "Қараңғы тақырып", light: "Ашық тақырып", system: "Құрылғыдағыдай" },
     nav: {
       hub: "Project Hub", allBuilds: "Барлық құрастырулар", allBuildsDesc: "Arduino, ESP32 және Raspberry Pi-дағы құрастырулар",
       robotics: "Робототехника нұсқаулықтары", roboticsDesc: "Толық нұсқаулықтар: роверлер, сызық бойымен жүретін роботтар және т.б.",

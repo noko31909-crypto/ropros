@@ -9,6 +9,7 @@ import { buildNav, sectionOf, type NavItem, type NavLink } from "@/lib/nav";
 import { common } from "@/lib/i18n/messages/common";
 import { useMessages } from "@/components/i18n/locale-provider";
 import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
+import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { Logo } from "@/components/brand/logo";
 import { Container } from "@/components/ui/container";
 import { Avatar } from "@/components/auth/avatar";
@@ -141,6 +142,7 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-2">
           <SiteSearch />
           <div className="hidden sm:block"><LocaleSwitcher /></div>
+          <div className="hidden md:block"><ThemeSwitcher /></div>
           <NotificationBell />
           {profile ? (
             <Link href="/profile#saved" aria-label={t.nav.saved}
@@ -164,7 +166,7 @@ export function SiteHeader() {
       {mobileOpen && (
         <div id="mobile-nav" className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-ink-950 lg:hidden">
           <Container className="space-y-6 py-6">
-            <LocaleSwitcher />
+            <div className="flex flex-wrap gap-2"><LocaleSwitcher /><ThemeSwitcher /></div>
             {nav.map((item) => (
               <div key={item.key}>
                 {"href" in item ? (

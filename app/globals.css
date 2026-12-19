@@ -44,8 +44,35 @@
   --shadow-glow: 0 0 0 1px #a78bfa2a, 0 12px 32px -14px #a78bfa40;
 }
 
+/* Themes: dark is the default (@theme above); light by choice or, with "system", when the device prefers it. */
+:root { --btn-from: #b7a0fb; --btn-from-hover: #cdbdfd; }
+:root[data-theme="light"] {
+  --color-ink-950: #f5f5f8;   --color-ink-900: #fbfbfd;   --color-ink-850: #ffffff;
+  --color-ink-800: #ececf2;   --color-ink-700: #cfcfda;   --color-line: #e2e2ea;
+  --color-fg: #16161b;        --color-fg-muted: #484853;  --color-fg-subtle: #5f5f6b;
+  --color-accent: #7c3aed;    --color-accent-hover: #6d28d9; --color-accent-soft: #7c3aed1a;
+  --color-signal: #0b7d6d;    --color-signal-soft: #0b7d6d1a;
+  --color-brand-from: #a855f7; --color-brand-to: #6d28d9;
+  --btn-from: #9061f0; --btn-from-hover: #7c4ae6;
+  --shadow-glow: 0 0 0 1px #7c3aed22, 0 12px 28px -16px #7c3aed40;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] {
+  --color-ink-950: #f5f5f8;   --color-ink-900: #fbfbfd;   --color-ink-850: #ffffff;
+  --color-ink-800: #ececf2;   --color-ink-700: #cfcfda;   --color-line: #e2e2ea;
+  --color-fg: #16161b;        --color-fg-muted: #484853;  --color-fg-subtle: #5f5f6b;
+  --color-accent: #7c3aed;    --color-accent-hover: #6d28d9; --color-accent-soft: #7c3aed1a;
+  --color-signal: #0b7d6d;    --color-signal-soft: #0b7d6d1a;
+  --color-brand-from: #a855f7; --color-brand-to: #6d28d9;
+  --btn-from: #9061f0; --btn-from-hover: #7c4ae6;
+  --shadow-glow: 0 0 0 1px #7c3aed22, 0 12px 28px -16px #7c3aed40;
+  }
+}
+
 @layer base {
   :root { color-scheme: dark; }
+  :root[data-theme="light"] { color-scheme: light; }
+  @media (prefers-color-scheme: light) { :root[data-theme="system"] { color-scheme: light; } }
   html { background: var(--color-ink-950); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Phones: nothing may widen the page; long words, URLs and code wrap instead. */
   html, body { overflow-x: clip; }
@@ -112,18 +139,18 @@
 }
 @utility btn-primary {
   color: var(--color-ink-950);
-  background-image: linear-gradient(180deg, #b7a0fb 0%, var(--color-accent) 100%);
+  background-image: linear-gradient(180deg, var(--btn-from) 0%, var(--color-accent) 100%);
   background-color: var(--color-accent);
-  border-color: #b7a0fb;
+  border-color: var(--btn-from);
   box-shadow: inset 0 1px 0 #ffffff40, 0 1px 0 #00000040;
-  &:hover:not(:disabled) { background-image: linear-gradient(180deg, #cdbdfd 0%, var(--color-accent-hover) 100%); box-shadow: inset 0 1px 0 #ffffff55, 0 0 0 4px #a78bfa22; }
+  &:hover:not(:disabled) { background-image: linear-gradient(180deg, var(--btn-from-hover) 0%, var(--color-accent-hover) 100%); box-shadow: inset 0 1px 0 #ffffff55, 0 0 0 4px #a78bfa22; }
 }
 @utility btn-secondary {
   color: var(--color-fg);
   background-color: var(--color-ink-850);
   border-color: var(--color-ink-700);
   box-shadow: inset 0 1px 0 #ffffff0d;
-  &:hover:not(:disabled) { background-color: var(--color-ink-800); border-color: #a78bfa80; color: #fff; }
+  &:hover:not(:disabled) { background-color: var(--color-ink-800); border-color: #a78bfa80; color: var(--color-fg); }
 }
 @utility btn-ghost {
   color: var(--color-fg-muted);

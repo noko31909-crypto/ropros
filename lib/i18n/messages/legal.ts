@@ -62,6 +62,7 @@ export const privacyMessages = defineMessages({
         "We use only what the site needs to work. There are no advertising or cross-site tracking cookies.",
         [
           "lang: remembers your language.",
+          "theme: remembers dark, light or device theme.",
           "Supabase sign-in cookies: keep you signed in.",
           "Local storage: saved builds, step checklists and, while you’re signed out, your workbench.",
         ],
@@ -125,6 +126,7 @@ export const privacyMessages = defineMessages({
         "Мы используем только то, без чего сайт не работает. Рекламных и следящих cookie нет.",
         [
           "lang: запоминает язык.",
+          "theme: запоминает тему (тёмная, светлая или как на устройстве).",
           "Cookie входа Supabase: держат вас в аккаунте.",
           "Локальное хранилище: сохранённые сборки, отметки шагов и, пока вы не вошли, ваш верстак.",
         ],
@@ -188,6 +190,7 @@ export const privacyMessages = defineMessages({
         "Біз тек сайттың жұмысына қажет нәрселерді қолданамыз. Жарнамалық немесе бақылаушы cookie жоқ.",
         [
           "lang: тілді есте сақтайды.",
+          "theme: тақырыпты есте сақтайды (қараңғы, ашық немесе құрылғыдағыдай).",
           "Supabase кіру cookie-лері: аккаунтта қалуыңызға мүмкіндік береді.",
           "Жергілікті жад: сақталған құрастырулар, қадам белгілері және кірмеген кезде верстагыңыз.",
         ],
