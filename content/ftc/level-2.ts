@@ -723,6 +723,7 @@ export const LEVEL_2: FtcLesson[] = [
     docs: [
       { label: "FIRST Team & Event Search", href: "https://www.firstinspires.org/team-event-search", official: true },
       { label: "Get started with FTC (firstinspires.org)", href: "https://www.firstinspires.org/programs/ftc/get-started", official: true },
+      { label: "FIRST Kazakhstan (USTEM Foundation)", href: "https://firstrobotics.kz" },
       { label: "FTC Docs", href: "https://ftc-docs.firstinspires.org/", official: true },
       { label: "REV Robotics documentation", href: "https://docs.revrobotics.com/" },
       { label: "goBILDA", href: "https://www.gobilda.com/" },
@@ -1228,9 +1229,9 @@ export const LEVEL_2: FtcLesson[] = [
     ],
     body: [
       {
-        en: "According to Section 6 of the 2026-2027 Competition Manual (version TU06), judged awards fall into categories: Machine, Creativity & Innovation (the Innovate, Control and Design awards), Team Attributes (Connect, Reach and Sustain) and Documentation (Think). The Inspire Award is the top all-around award, and the Judges' Choice Award is optional. These details are season-specific, so check the latest version of the manual.",
-        ru: "Согласно разделу 6 Competition Manual 2026-2027 (версия TU06), судейские награды делятся на категории: Machine, Creativity & Innovation (награды Innovate, Control и Design), Team Attributes (Connect, Reach и Sustain) и Documentation (Think). Inspire — главная награда за всестороннее выступление, а Judges' Choice вручается по усмотрению судей и не обязательна. Эти сведения относятся к конкретному сезону, поэтому проверяйте последнюю версию регламента.",
-        kk: "2026-2027 Competition Manual-дың 6-бөліміне (TU06 нұсқасы) сәйкес, қазылар беретін марапаттар санаттарға бөлінеді: Machine, Creativity & Innovation (Innovate, Control және Design марапаттары), Team Attributes (Connect, Reach және Sustain) және Documentation (Think). Inspire — жан-жақты өнер үшін берілетін басты марапат, ал Judges' Choice міндетті емес. Бұл мәліметтер нақты маусымға қатысты, сондықтан регламенттің соңғы нұсқасын тексеріңіз.",
+        en: "According to Section 6 of the 2026-2027 Competition Manual (version TU14), judged awards fall into categories: Machine, Creativity & Innovation (the Innovate, Control and Design awards), Team Attributes (Connect, Reach and Sustain) and Documentation (Think). The Inspire Award is the top all-around award, and the Judges' Choice Award is optional. These details are season-specific, so check the latest version of the manual.",
+        ru: "Согласно разделу 6 Competition Manual 2026-2027 (версия TU14), судейские награды делятся на категории: Machine, Creativity & Innovation (награды Innovate, Control и Design), Team Attributes (Connect, Reach и Sustain) и Documentation (Think). Inspire — главная награда за всестороннее выступление, а Judges' Choice вручается по усмотрению судей и не обязательна. Эти сведения относятся к конкретному сезону, поэтому проверяйте последнюю версию регламента.",
+        kk: "2026-2027 Competition Manual-дың 6-бөліміне (TU14 нұсқасы) сәйкес, қазылар беретін марапаттар санаттарға бөлінеді: Machine, Creativity & Innovation (Innovate, Control және Design марапаттары), Team Attributes (Connect, Reach және Sustain) және Documentation (Think). Inspire — жан-жақты өнер үшін берілетін басты марапат, ал Judges' Choice міндетті емес. Бұл мәліметтер нақты маусымға қатысты, сондықтан регламенттің соңғы нұсқасын тексеріңіз.",
       },
       {
         en: "Judges decide using the team's interview(s) and its portfolio. They may not consider external sources such as websites and social media, past performance, or match ranking, and for this season judging covers work since January 1, 2026. That means a website, including ropros, is not something judges look at: what counts is what the team documents in its portfolio and explains in the interview. No tool or website qualifies a team for an award.",
