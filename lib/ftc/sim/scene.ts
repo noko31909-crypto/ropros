@@ -3,8 +3,9 @@ import {
   ALLIANCE_AREA_IN, Arena, CELL_IN, FIELD_IN, FLOWER_IN, GARDENS, HIVE_ARM_IN, HIVE_BASE, HIVE_FRAME_IN, IN, LOADING_ZONES,
   ROBOT_H_IN, TILE_IN, WALL_H_IN, cellFrame, type Ball, type Hive,
 } from "./arena.ts";
-import { beam, box, disc, ring, type Camera, type Face, type RGB, type Sprite, type V3 } from "./render3d.ts";
+import { beam, box, disc, meshFaces, ring, type Camera, type Face, type RGB, type Sprite, type V3 } from "./render3d.ts";
 import type { DriveKind, Pose } from "./robot.ts";
+import { placeOnPose, type RobotModel } from "./robot-model.ts";
 
 const F = FIELD_IN * IN;
 const C = F / 2;
@@ -111,17 +112,27 @@ export function robotFaces(pose: Pose, drive: DriveKind, alliance: "red" | "blue
   const roll = intakeOn ? COLORS.signal : [90, 90, 104] as RGB;
   out.push(...box(at(h + 0.9 * IN, 0, 2.4 * IN + Math.sin(spin) * 0.002), [0.9 * IN, h * 0.7, 1.1 * IN], roll, th));
   // Front arrow on the top plate.
-  out.push({ pts: [at(h * 0.95, 0, top + 0.002), at(h * 0.55, -h * 0.25, top + 0.002), at(h * 0.55, h * 0.25, top + 0.002)], color: [255, 249, 255], flat: true, edge: false });
+  out.push({ pts: [at(h * 0.95, 0, top + 0.002), at(h * 0.55, h * 0.25, top + 0.002), at(h * 0.55, -h * 0.25, top + 0.002)], color: [255, 249, 255], flat: true, edge: false });
   return out;
 }
 
 const KIND_COLOR: Record<Ball["kind"], RGB> = { pollen: COLORS.pollen, red: COLORS.red, blue: COLORS.blue };
 
 /** Everything that moves: HIVES, robot, balls and their shadows. */
-export function dynamicScene(arena: Arena, pose: Pose, drive: DriveKind, alliance: "red" | "blue", intakeOn: boolean, spin: number, lite: boolean): { faces: Face[]; sprites: Sprite[] } {
+/** A team's own robot body (imported mesh), with a front arrow on top so the heading stays readable. */
+export function modelFaces(model: RobotModel, pose: Pose): Face[] {
+  const at = placeOnPose(pose);
+  const { halfX, height } = model.footprint;
+  return [
+    ...meshFaces(model.mesh, at),
+    { pts: [at([halfX * 0.95, 0, height + 0.01]), at([halfX * 0.5, halfX * 0.3, height + 0.01]), at([halfX * 0.5, -halfX * 0.3, height + 0.01])], color: [255, 249, 255], flat: true, edge: false },
+  ];
+}
+
+export function dynamicScene(arena: Arena, pose: Pose, drive: DriveKind, alliance: "red" | "blue", intakeOn: boolean, spin: number, lite: boolean, model?: RobotModel | null): { faces: Face[]; sprites: Sprite[] } {
   const faces: Face[] = [];
   for (const h of arena.hives) faces.push(...hiveFaces(h));
-  faces.push(...robotFaces(pose, drive, alliance, intakeOn, spin));
+  faces.push(...(model ? modelFaces(model, pose) : robotFaces(pose, drive, alliance, intakeOn, spin)));
   const sprites: Sprite[] = [];
   for (const b of arena.balls) {
     if (b.state !== "free") continue;
@@ -133,7 +144,7 @@ export function dynamicScene(arena: Arena, pose: Pose, drive: DriveKind, allianc
   arena.held.forEach((id, i) => {
     const b = arena.balls[id]!;
     const fx = -0.05 - i * 0.075 + 0.075;
-    sprites.push({ p: [pose.x + fx * c, pose.y + fx * s, ROBOT_H_IN * IN + b.r], r: b.r, color: KIND_COLOR[b.kind] });
+    sprites.push({ p: [pose.x + fx * c, pose.y + fx * s, (model ? model.footprint.height : ROBOT_H_IN * IN) + b.r], r: b.r, color: KIND_COLOR[b.kind] });
   });
   // Pollen stacked inside the FLOWERS.
   arena.flowers.forEach((f) => {
