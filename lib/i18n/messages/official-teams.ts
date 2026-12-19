@@ -47,6 +47,7 @@ export const officialTeamsMessages = defineMessages({
       noneHint: "Add the team number FIRST gave you. If it is not on FIRST's list yet, it is matched after the next copy from FIRST.",
       verifiedHint: "A moderator compared this team with FIRST's team list. This is a ropros check, not a FIRST certification.",
       publicList: "See the public list",
+      picker: { label: "Find your team in FIRST's list", placeholder: "Team name, number or city", hint: "Pick your team to fill in the name, number and city. A moderator still checks the match.", none: "No team found. Check the spelling, or type the number by hand below.", empty: "FIRST's team list has not been copied yet. Type the number by hand below.", searching: "Searching…", pick: (n: number, name: string) => `Use FTC #${n} ${name}`, picked: (n: number) => `Filled in from FIRST's list: FTC #${n}` },
     },
     admin: {
       title: "Official teams",
@@ -121,6 +122,7 @@ export const officialTeamsMessages = defineMessages({
       noneHint: "Укажите номер, выданный FIRST. Если его ещё нет в списке FIRST, совпадение появится после следующего копирования.",
       verifiedHint: "Модератор сверил команду со списком команд FIRST. Это проверка ropros, а не сертификация FIRST.",
       publicList: "Открытый список",
+      picker: { label: "Найдите свою команду в списке FIRST", placeholder: "Название команды, номер или город", hint: "Выберите команду, и название, номер и город заполнятся сами. Совпадение всё равно проверит модератор.", none: "Команда не найдена. Проверьте написание или введите номер вручную ниже.", empty: "Список команд FIRST ещё не загружен. Введите номер вручную ниже.", searching: "Ищем…", pick: (n: number, name: string) => `Выбрать FTC #${n} ${name}`, picked: (n: number) => `Заполнено из списка FIRST: FTC #${n}` },
     },
     admin: {
       title: "Официальные команды",
@@ -195,6 +197,7 @@ export const officialTeamsMessages = defineMessages({
       noneHint: "FIRST берген нөмірді енгізіңіз. Ол FIRST тізімінде әлі болмаса, келесі көшіруден кейін сәйкестендіріледі.",
       verifiedHint: "Модератор команданы FIRST командалар тізімімен салыстырды. Бұл ropros тексеруі, FIRST сертификаты емес.",
       publicList: "Ашық тізім",
+      picker: { label: "Командаңызды FIRST тізімінен табыңыз", placeholder: "Команда атауы, нөмірі немесе қала", hint: "Команданы таңдаңыз: атауы, нөмірі және қаласы өздігінен толтырылады. Сәйкестікті бәрібір модератор тексереді.", none: "Команда табылмады. Жазылуын тексеріңіз немесе нөмірді төменде қолмен енгізіңіз.", empty: "FIRST командалар тізімі әлі жүктелмеген. Нөмірді төменде қолмен енгізіңіз.", searching: "Іздеп жатырмыз…", pick: (n: number, name: string) => `FTC #${n} ${name} таңдау`, picked: (n: number) => `FIRST тізімінен толтырылды: FTC #${n}` },
     },
     admin: {
       title: "Ресми командалар",

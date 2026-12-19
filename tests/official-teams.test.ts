@@ -53,3 +53,17 @@ test("the sync season comes from the season name", () => {
   assert.equal(apiSeason("2026-2027"), 2026);
   assert.equal(apiSeason(SEASON.name), Number(SEASON.name.slice(0, 4)));
 });
+
+/* ---------- Team Hub: find your team by name ---------- */
+import { searchPattern } from "../lib/team/official-search.ts";
+
+test("team search turns what was typed into a safe ilike pattern", () => {
+  assert.equal(searchPattern("Quattuor"), "%Quattuor%");
+  assert.equal(searchPattern("  quat   tuor "), "%quat tuor%");
+  assert.equal(searchPattern("100%_\\"), "%100\\%\\_\\\\%");
+  assert.equal(searchPattern("a*b"), "%a b%");
+  assert.equal(searchPattern("x"), null);
+  assert.equal(searchPattern("7"), "%7%");
+  assert.equal(searchPattern(""), null);
+  assert.equal(searchPattern("a".repeat(200))!.length, 62);
+});

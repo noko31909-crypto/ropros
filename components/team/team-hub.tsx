@@ -5,6 +5,7 @@ import Link from "next/link";
 import { clsx } from "clsx";
 import { ArrowLeft, Copy, FileText, LogOut, RefreshCw, ShieldCheck, Users } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabaseClient";
+import { OfficialTeamPicker } from "@/components/team/official-team-picker";
 import { useAuth } from "@/components/auth/auth-provider";
 import { useLocale, useMessages } from "@/components/i18n/locale-provider";
 import { useToast } from "@/components/ui/toast";
@@ -141,6 +142,7 @@ function CreateTeam({ onDone }: { onDone: (id: string) => Promise<void> }) {
     <form onSubmit={submit} className={clsx(card, "space-y-4")} noValidate>
       <h2 className="text-xl font-semibold text-fg">{t.createTitle}</h2>
       <p className="text-sm text-fg-muted">{t.createHint}</p>
+      <OfficialTeamPicker onPick={(p) => { setName(p.name); setNum(String(p.number)); if (p.city) setRegion(p.city); }} />
       <Field label={t.name}>{(id) => <input id={id} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className={clsx(field, "h-11")} />}</Field>
       <Field label={t.ftcNumber} hint={t.ftcNumberHint}>{(id) => <input id={id} value={num} inputMode="numeric" maxLength={5} onChange={(e) => setNum(e.target.value)} className={clsx(field, "h-11 font-mono")} />}</Field>
       <Field label={t.region}>{(id) => <input id={id} value={region} maxLength={80} onChange={(e) => setRegion(e.target.value)} className={clsx(field, "h-11")} />}</Field>
