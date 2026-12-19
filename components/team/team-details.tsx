@@ -6,6 +6,7 @@ import { clsx } from "clsx";
 import { BadgeCheck, CircleDashed, CircleSlash, Clock3, Pencil } from "lucide-react";
 import { useMessages } from "@/components/i18n/locale-provider";
 import { teamMessages } from "@/lib/i18n/messages/team";
+import { OfficialTeamPicker } from "@/components/team/official-team-picker";
 import { officialTeamsMessages } from "@/lib/i18n/messages/official-teams";
 import { buttonClass } from "@/components/ui/button";
 import { UpdateTeamSchema, type Overview, type OfficialStatus } from "@/lib/team/schemas";
@@ -84,6 +85,7 @@ export function TeamDetails({ team, isCoach, run, onSaved }: { team: Overview["t
         </p>
       ) : (
         <form onSubmit={save} className="mt-4 space-y-4" noValidate>
+          <OfficialTeamPicker onPick={(p) => { setName(p.name); setNum(String(p.number)); if (p.city) setRegion(p.city); }} />
           <div>
             <label htmlFor={ids.name} className="text-sm text-fg-muted">{tm.name}</label>
             <input id={ids.name} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className={field} />
