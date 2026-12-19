@@ -12,6 +12,7 @@ import { LOCALE_TAG } from "@/lib/i18n/config";
 import { teamMessages } from "@/lib/i18n/messages/team";
 import { portfolioMessages } from "@/lib/i18n/messages/portfolio";
 import { buttonClass } from "@/components/ui/button";
+import { RobotsTab } from "./robots-tab";
 import {
   CreateTeamSchema, GOAL_AREAS, GOAL_STATUS, GoalSchema, JoinSchema, MeetingSchema, MyTeamRow, OverviewSchema, PLAN_KEYS,
   PlanText, SKILL_LINKS, TEAM_ROLES, TEAM_SKILLS, type MyTeam, type Overview, type PlanKey, type TeamRole,
@@ -177,7 +178,7 @@ function JoinTeam({ onDone }: { onDone: (id: string) => Promise<void> }) {
 }
 
 type Tab = keyof T["tabs"];
-const TABS: Tab[] = ["overview", "plan", "goals", "meetings", "skills"];
+const TABS: Tab[] = ["overview", "plan", "goals", "meetings", "skills", "robots"];
 
 function TeamView({ team, userId, onBack, onChanged, onLeft }: { team: MyTeam; userId: string; onBack: () => void; onChanged: () => Promise<void>; onLeft: () => void }) {
   const t = useMessages(teamMessages);
@@ -225,6 +226,7 @@ function TeamView({ team, userId, onBack, onChanged, onLeft }: { team: MyTeam; u
         {data && tab === "goals" && <GoalsTab teamId={team.id} goals={data.goals} run={run} />}
         {data && tab === "meetings" && <MeetingsTab teamId={team.id} meetings={data.meetings} run={run} />}
         {data && tab === "skills" && <SkillsTab teamId={team.id} data={data} userId={userId} run={run} />}
+        {tab === "robots" && <RobotsTab team={team} />}
       </div>
     </div>
   );

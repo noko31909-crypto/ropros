@@ -220,3 +220,108 @@ test("a bigger robot body collides earlier with the walls and the HIVE", () => {
   assert.ok(end(body) < end() - 0.05);
   assert.ok(end(body) < HIVE_BASE.x0 - 1.1 * 0.35 + 1e-6);
 });
+
+/* ---------- CAD import ---------- */
+import { MeshImportError, decimateMesh, detectFormat, importMeshFile, parseMesh, suggestUnits } from "../lib/ftc/sim/mesh-import.ts";
+import { bounds } from "../lib/ftc/sim/render3d.ts";
+
+const CUBE: [number, number, number][][] = (() => {
+  const c = (x: number, y: number, z: number): [number, number, number] => [x * 400, y * 300, z * 200];
+  const q = (a: [number, number, number], b: [number, number, number], d: [number, number, number], e: [number, number, number]) => [[a, b, d], [a, d, e]];
+  return [
+    ...q(c(0, 0, 0), c(1, 0, 0), c(1, 1, 0), c(0, 1, 0)), ...q(c(0, 0, 1), c(1, 0, 1), c(1, 1, 1), c(0, 1, 1)),
+    ...q(c(0, 0, 0), c(1, 0, 0), c(1, 0, 1), c(0, 0, 1)), ...q(c(0, 1, 0), c(1, 1, 0), c(1, 1, 1), c(0, 1, 1)),
+    ...q(c(0, 0, 0), c(0, 1, 0), c(0, 1, 1), c(0, 0, 1)), ...q(c(1, 0, 0), c(1, 1, 0), c(1, 1, 1), c(1, 0, 1)),
+  ] as [number, number, number][][];
+})();
+function binaryStl(tris: [number, number, number][][]): ArrayBuffer {
+  const b = new ArrayBuffer(84 + tris.length * 50), dv = new DataView(b);
+  dv.setUint32(80, tris.length, true);
+  tris.forEach((t, i) => t.forEach((v, j) => v.forEach((x, k) => dv.setFloat32(84 + i * 50 + 12 + j * 12 + k * 4, x, true))));
+  return b;
+}
+const text = (s: string) => new TextEncoder().encode(s).buffer as ArrayBuffer;
+function glbTriangle(extra: Record<string, unknown> = {}): ArrayBuffer {
+  const bin = new Float32Array([0, 0, 0, 1, 0, 0, 0, 2, 0]);
+  const json = JSON.stringify({
+    asset: { version: "2.0" }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0, translation: [0, 0, 3] }],
+    meshes: [{ primitives: [{ attributes: { POSITION: 0 }, material: 0 }] }],
+    materials: [{ pbrMetallicRoughness: { baseColorFactor: [1, 0, 0, 1] } }],
+    accessors: [{ bufferView: 0, componentType: 5126, count: 3, type: "VEC3" }],
+    bufferViews: [{ buffer: 0, byteLength: 36 }], buffers: [{ byteLength: 36 }], ...extra,
+  });
+  const jb = new TextEncoder().encode(json + " ".repeat((4 - (json.length % 4)) % 4));
+  const out = new ArrayBuffer(12 + 8 + jb.length + 8 + 36), dv = new DataView(out);
+  dv.setUint32(0, 0x46546c67, true); dv.setUint32(4, 2, true); dv.setUint32(8, out.byteLength, true);
+  dv.setUint32(12, jb.length, true); dv.setUint32(16, 0x4e4f534a, true); new Uint8Array(out, 20, jb.length).set(jb);
+  const o = 20 + jb.length;
+  dv.setUint32(o, 36, true); dv.setUint32(o + 4, 0x004e4942, true); new Uint8Array(out, o + 8, 36).set(new Uint8Array(bin.buffer));
+  return out;
+}
+const code = (fn: () => unknown) => { try { fn(); return "ok"; } catch (e) { return e instanceof MeshImportError ? e.code : `crash ${String(e)}`; } };
+
+test("import: binary STL cube has 12 triangles and its bounds", () => {
+  const b = binaryStl(CUBE);
+  assert.equal(detectFormat("bot.stl", b), "stl");
+  const m = parseMesh(b, "stl");
+  assert.equal(triangleCount(m), 12);
+  assert.deepEqual(bounds(m), { min: [0, 0, 0], max: [400, 300, 200] });
+  assert.equal(suggestUnits(m), "mm");
+  const fp = prepareRobotModel(m, { units: suggestUnits(m), up: "z", rotationDeg: 0, offset: [0, 0, 0] }).footprint;
+  assert.ok(Math.abs(fp.halfX - 0.2) < 1e-6 && Math.abs(fp.halfY - 0.15) < 1e-6 && Math.abs(fp.height - 0.2) < 1e-6);
+});
+
+test("import: ASCII STL and OBJ quads, inch units", () => {
+  const ascii = "solid t\n" + CUBE.map((t) => `facet normal 0 0 0\nouter loop\n${t.map((v) => `vertex ${v.map((x) => x / 25.4).join(" ")}`).join("\n")}\nendloop\nendfacet`).join("\n") + "\nendsolid t\n";
+  const a = parseMesh(text(ascii), "stl");
+  assert.equal(triangleCount(a), 12);
+  assert.equal(suggestUnits(a), "in");
+  const obj = parseMesh(text("# quad\nv 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nf 1/1/1 2/2/2 3/3/3 4/4/4\nf -4 -3 -2\n"), "obj");
+  assert.equal(triangleCount(obj), 3);
+  assert.deepEqual(bounds(obj), { min: [0, 0, 0], max: [1, 1, 0] });
+  assert.equal(suggestUnits(obj), "m");
+});
+
+test("import: minimal GLB triangle with node transform and base colour", () => {
+  const b = glbTriangle();
+  assert.equal(detectFormat("robot.bin", b), "glb");
+  const m = parseMesh(b, "glb");
+  assert.equal(triangleCount(m), 1);
+  assert.deepEqual(bounds(m), { min: [0, 0, 3], max: [1, 2, 3] });
+  assert.deepEqual(m.colors?.[0], [255, 0, 0]);
+  assert.equal(code(() => parseMesh(glbTriangle({ extensionsRequired: ["KHR_draco_mesh_compression"] }), "glb")), "compressed");
+});
+
+test("import: malformed input is an error, not a crash", () => {
+  assert.equal(code(() => parseMesh(text("solid x\nendsolid x"), "stl")), "empty");
+  assert.equal(code(() => parseMesh(text("hello"), "stl")), "malformed");
+  assert.equal(code(() => parseMesh(text("v 0 0 0\nf 1 2 3\n"), "obj")), "malformed");
+  assert.equal(code(() => parseMesh(text("v 0 0\n"), "obj")), "malformed");
+  assert.equal(code(() => parseMesh(new ArrayBuffer(0), "obj")), "empty");
+  assert.equal(code(() => parseMesh(glbTriangle().slice(0, 30), "glb")), "malformed");
+  assert.equal(code(() => parseMesh(text("glTF garbage here"), "glb")), "malformed");
+  assert.equal(code(() => parseMesh(text("v NaN 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n"), "obj")), "empty");
+  const bad = binaryStl(CUBE); new DataView(bad).setUint32(80, 3_000_000, true);
+  assert.notEqual(code(() => parseMesh(bad, "stl")), "ok");
+  assert.equal(detectFormat("bot.step", new ArrayBuffer(4)), "step");
+});
+
+test("import: big meshes are decimated to the target and STEP is refused", async () => {
+  const tris: [number, number, number][][] = [];
+  for (let i = 0; i < 100; i++) for (let j = 0; j < 100; j++) {
+    const z = (x: number, y: number) => 50 * Math.sin(x / 10) * Math.cos(y / 10);
+    tris.push([[i * 4, j * 4, z(i, j)], [i * 4 + 4, j * 4, z(i + 1, j)], [i * 4, j * 4 + 4, z(i, j + 1)]]);
+    tris.push([[i * 4 + 4, j * 4, z(i + 1, j)], [i * 4 + 4, j * 4 + 4, z(i + 1, j + 1)], [i * 4, j * 4 + 4, z(i, j + 1)]]);
+  }
+  const m = parseMesh(binaryStl(tris), "stl");
+  let last = 0;
+  const d = await decimateMesh(m, 1500, (f) => { last = f; }, 5000);
+  assert.ok(triangleCount(d) <= 1500 && triangleCount(d) > 100, String(triangleCount(d)));
+  assert.equal(last, 1);
+  const bb = bounds(d);
+  assert.ok(bb.max[0] > 350 && bb.min[0] < 50);
+  await assert.rejects(importMeshFile("robot.step", text("ISO-10303-21;")), (e: unknown) => e instanceof MeshImportError && e.code === "step");
+  const imp = await importMeshFile("cube.stl", binaryStl(CUBE));
+  assert.equal(imp.sourceTriangles, 12);
+  assert.equal(imp.units, "mm");
+});
