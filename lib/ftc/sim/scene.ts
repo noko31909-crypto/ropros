@@ -133,11 +133,19 @@ export function dynamicScene(arena: Arena, pose: Pose, drive: DriveKind, allianc
   const faces: Face[] = [];
   for (const h of arena.hives) faces.push(...hiveFaces(h));
   faces.push(...(model ? modelFaces(model, pose) : robotFaces(pose, drive, alliance, intakeOn, spin)));
-  const sprites: Sprite[] = [];
+  const { sprites, shadows } = sceneSprites(arena, pose, model);
+  if (!lite) faces.push(...shadows);
+  return { faces, sprites };
+}
+
+
+/** Balls to draw as spheres (free, held in the hopper, stacked in the FLOWERS, scored in a CELL), plus soft floor shadows. */
+export function sceneSprites(arena: Arena, pose: Pose, model?: RobotModel | null): { sprites: Sprite[]; shadows: Face[] } {
+  const sprites: Sprite[] = [], shadows: Face[] = [];
   for (const b of arena.balls) {
     if (b.state !== "free") continue;
     sprites.push({ p: b.p, r: b.r, color: KIND_COLOR[b.kind] });
-    if (!lite) faces.push(disc([b.p[0], b.p[1], 0.003], b.r * 0.9, 6, [10, 6, 14], { alpha: 0.35, layer: 1, flat: true, edge: false }));
+    shadows.push(disc([b.p[0], b.p[1], 0.003], b.r * 0.9, 6, [10, 6, 14], { alpha: 0.35, layer: 1, flat: true, edge: false }));
   }
   // Balls held by the robot sit in the hopper.
   const c = Math.cos(pose.theta), s = Math.sin(pose.theta);
@@ -157,14 +165,17 @@ export function dynamicScene(arena: Arena, pose: Pose, drive: DriveKind, allianc
     const r = 1.6 * IN;
     for (let i = 0; i < Math.min(h.count, 3); i++) sprites.push({ p: [fr.base[0] + (i - 1) * 2.2 * r, fr.base[1] + fr.axis[1] * r, fr.base[2] + fr.axis[2] * r], r, color: COLORS.pollen });
   }
-  return { faces, sprites };
+  return { sprites, shadows };
 }
 
-export type CameraMode = "driverRed" | "driverBlue" | "overhead" | "follow" | "orbit";
-export const CAMERA_MODES: CameraMode[] = ["driverRed", "driverBlue", "overhead", "follow", "orbit"];
+export type CameraMode = "driverRed" | "driverBlue" | "overhead" | "follow" | "orbit" | "broadcast";
+export const CAMERA_MODES: CameraMode[] = ["driverRed", "driverBlue", "broadcast", "overhead", "follow", "orbit"];
 export type Orbit = { yaw: number; pitch: number; dist: number };
 
-export function cameraFor(mode: CameraMode, pose: Pose, orbit: Orbit): Camera {
+/**
+ * The camera for a mode. `t` (seconds) drives the slow broadcast sweep; `still` (reduced motion) keeps it fixed on the field.
+ */
+export function cameraFor(mode: CameraMode, pose: Pose, orbit: Orbit, t = 0, still = false): Camera {
   const fov = (55 * Math.PI) / 180;
   switch (mode) {
     case "driverRed": return { eye: [-1.55, C, 2.15], target: [C * 1.1, C, 0.35], fov };
@@ -177,6 +188,11 @@ export function cameraFor(mode: CameraMode, pose: Pose, orbit: Orbit): Camera {
     case "orbit": {
       const cp = Math.cos(orbit.pitch);
       return { eye: [C + Math.cos(orbit.yaw) * cp * orbit.dist, C + Math.sin(orbit.yaw) * cp * orbit.dist, Math.sin(orbit.pitch) * orbit.dist], target: [C, C, 0.4], fov };
+    }
+    case "broadcast": {
+      if (still) return { eye: [C, -2.9, 2.6], target: [C, C * 0.9, 0.2], fov: (42 * Math.PI) / 180 };
+      const k = 0.6, sway = Math.sin(t * 0.09) * 1.5;
+      return { eye: [C + sway, -2.9, 2.5 + Math.sin(t * 0.05) * 0.2], target: [C + (pose.x - C) * k, C + (pose.y - C) * k * 0.7, 0.25], fov: (42 * Math.PI) / 180 };
     }
   }
 }

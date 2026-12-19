@@ -198,12 +198,14 @@ export function FtcSimulator() {
   const s = sim.current;
   const a = arena.current;
   const pose = s?.robot.pose ?? START_POSES.auto;
-  const scene = (): SceneState => ({ arena: arena.current, pose: sim.current?.robot.pose ?? START_POSES.auto, drive: sim.current?.robot.cfg.drive ?? drive, intakeOn: (sim.current?.intakePower ?? 0) > 0.1, model: robotModel.current });
   const lines = code.split("\n").length;
   const timeS = (s?.timeMs ?? 0) / 1000;
   const inAuto = teleop && matchAuto && timeS < AUTO_S;
   const phase = !teleop || inAuto ? t.phase.auto : t.phase.teleop;
   const left = teleop && matchAuto ? (inAuto ? AUTO_S - timeS : AUTO_S + TELEOP_S - timeS) : effLimit - timeS;
+  const hud = useRef({ phase, clock: clock(left), points: a.total, label: t.practice });
+  hud.current = { phase, clock: clock(left), points: a.total, label: t.practice };
+  const scene = (): SceneState => ({ arena: arena.current, pose: sim.current?.robot.pose ?? START_POSES.auto, drive: sim.current?.robot.cfg.drive ?? drive, intakeOn: (sim.current?.intakePower ?? 0) > 0.1, model: robotModel.current, hud: hud.current });
   const field = "h-11 w-full rounded-xl border border-line bg-ink-900 px-3 text-fg focus:border-accent focus:outline-none";
   const label = "block text-sm text-fg-muted";
 
