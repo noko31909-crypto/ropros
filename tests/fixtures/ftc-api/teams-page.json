@@ -1,0 +1,13 @@
+{
+  "teams": [
+    { "teamNumber": 99901, "displayTeamNumber": "99901", "teamId": 1, "teamProfileId": 1, "nameFull": "Fixture School & Fixture Club", "nameShort": "Fixture One", "schoolName": "Fixture School", "city": "Almaty", "stateProv": "Almaty", "country": "Kazakhstan", "website": null, "rookieYear": 2024, "robotName": "Bot", "districtCode": null, "homeCMP": null, "homeRegion": "KZ", "displayLocation": "Almaty, Kazakhstan" },
+    { "teamNumber": 99902, "nameFull": null, "nameShort": "  Fixture Two  ", "city": null, "stateProv": null, "country": "KAZAKHSTAN", "rookieYear": null },
+    { "teamNumber": 99903, "nameShort": "Elsewhere", "city": "Lyon", "country": "France", "rookieYear": 1800 },
+    { "teamNumber": "not a number", "nameShort": "Broken" },
+    { "teamNumber": 123456, "nameShort": "Too big" }
+  ],
+  "teamCountTotal": 5,
+  "teamCountPage": 5,
+  "pageCurrent": 1,
+  "pageTotal": 2
+}

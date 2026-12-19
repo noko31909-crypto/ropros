@@ -12,6 +12,7 @@ import { common } from "@/lib/i18n/messages/common";
 import type { ReportReason } from "@/components/community/report-dialog";
 import { PathwayAdmin } from "@/components/moderation/pathway-admin";
 import { ImpactAdmin } from "@/components/moderation/impact-admin";
+import { OfficialTeamsAdmin } from "@/components/moderation/official-teams-admin";
 import { buttonClass } from "@/components/ui/button";
 
 type Named = { name: string } | null;
@@ -200,6 +201,7 @@ export function AdminPanel() {
       </div>
       <PathwayAdmin />
       <ImpactAdmin />
+      <OfficialTeamsAdmin />
       <p className="border-t border-line pt-6 text-xs text-fg-subtle">{a.howTo}</p>
     </div>
   );

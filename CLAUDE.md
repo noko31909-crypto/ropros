@@ -8,7 +8,7 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
 ## Stack
 - Next.js (App Router) + TypeScript (strict) + Tailwind CSS v4 + lucide-react
 - Supabase (Postgres + Auth + Storage). Schema: `supabase/migrations/0001_init.sql` + `0002_security_hardening.sql`
-  + `0003_workbench_comments.sql` + `0004_moderation_notifications.sql` + `0005_tracks_and_makers.sql` + `0006_lab_mastery.sql` + `0007_first_pathway.sql` + `0008_impact_hub.sql` + `0009_team_hub.sql` + `0010_assessments_stories.sql` + `0011_team_robots.sql` (dashboard copies in `supabase/dashboard/` (6a–6e, 7a–7b, 8a–8g, 9a, 10a–10e, 11a, 12a–12e, 13a–13i, 14a–14j, 15a–15f, 16a–16d, run in order; max 2 functions per file, unique dollar tags — the SQL editor mis-parses bigger scripts); keep their comments free of quotes and semicolons for the SQL editor).
+  + `0003_workbench_comments.sql` + `0004_moderation_notifications.sql` + `0005_tracks_and_makers.sql` + `0006_lab_mastery.sql` + `0007_first_pathway.sql` + `0008_impact_hub.sql` + `0009_team_hub.sql` + `0010_assessments_stories.sql` + `0011_team_robots.sql` + `0012_official_teams.sql` (dashboard copies in `supabase/dashboard/` (6a–6e, 7a–7b, 8a–8g, 9a, 10a–10e, 11a, 12a–12e, 13a–13i, 14a–14j, 15a–15f, 16a–16d, 17a–17e, run in order; max 2 functions per file, unique dollar tags — the SQL editor mis-parses bigger scripts); keep their comments free of quotes and semicolons for the SQL editor).
   Attack tests: `supabase/tests/run.sh` against a throwaway local Postgres (CI runs it); every new rule or limit gets a check there, limits also a parallel one.
 - zod for every external input. Versions are pinned exactly in package.json; verify they are current before installing.
 
@@ -73,6 +73,13 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
   at `<team>/<robot>.<ext>`; `register_team_robot()` checks limits and returns the path, Storage accepts uploads only at a registered path
   (`lib/team/robots.ts`, Team Hub tab `components/team/robots-tab.tsx`, `/ftc/simulator?teamRobot=<id>`, 60 s signed URLs). Footprint over 18 in
   only points to the Competition Manual; never state size rules.
+- Official FTC teams (0012, strings `lib/i18n/messages/official-teams.ts`): `official_ftc_teams` (public FIRST data, anyone reads)
+  is written only by `admin_sync_official_teams()`, called from `app/api/admin/ftc-teams/sync/route.ts` (moderators, `/admin`
+  "Official teams", `components/moderation/official-teams-admin.tsx`). FTC Events API client `lib/ftc/events-api.ts` (server only,
+  `FTC_API_USERNAME` + `FTC_API_TOKEN`, never NEXT_PUBLIC; parsing in `lib/ftc/events-schema.ts`, tested in `tests/official-teams.test.ts`).
+  A Team Hub number in the latest synced season is matched by a trigger; only moderators verify (`admin_verify_team()`); any number
+  change resets the check. Coaches edit details with `update_team()` (10 a day per team). `/teams` (`public_teams()`) shows
+  "on ropros" only for verified teams whose coach chose to be listed. Never call the list or the check official FIRST records.
 - Team Hub (`/team-hub`, 0009, `components/team/team-hub.tsx`, strings `lib/i18n/messages/team.ts`): private team workspaces joined by
   invite code (coach/captain see it). Sustain plan, goals, meeting log, self-assessed skills matrix. Members only, maker names only.
   FTC tools page `/ftc/tools` (`lib/ftc/tools.ts`), level checks `/ftc/check/<n>` saved as `l<n>-check` (not counted as lessons in public
@@ -116,7 +123,7 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
 5. Done: daily cap of 3 rewarded posts per user (`reward_post()`).
 6. Rate limiter in `lib/rate-limit.ts` is in-memory (per-instance burst control only). Daily limits that matter live in
    Postgres (0002): 10 posts, 5 photos waiting without a post, 3 completed / 5 simulated guides paying XP; (0003) 50 comments a day,
-   200 workbench parts; (0004) 300 saved builds, 20 reports a day; (0005) one track bonus a day; (0007) 150 FTC lessons, 3 help requests a day; (0008) 10 outreach events, 2 school applications, 3 mentorship requests a day; (0009) 3 teams per maker, 2 new teams a day, 40 members, 10 join attempts a day, 20 meetings per team a day, 100 goals per team; (0011) 10 robots per team, 5 robot uploads per maker a day. The `assistant_usage` table and `consume_assistant_quota()` from 0002 are no longer used by the app.
+   200 workbench parts; (0004) 300 saved builds, 20 reports a day; (0005) one track bonus a day; (0007) 150 FTC lessons, 3 help requests a day; (0008) 10 outreach events, 2 school applications, 3 mentorship requests a day; (0009) 3 teams per maker, 2 new teams a day, 40 members, 10 join attempts a day, 20 meetings per team a day, 100 goals per team; (0011) 10 robots per team, 5 robot uploads per maker a day; (0012) 5000 official teams per sync, 10 team detail edits per team a day. The `assistant_usage` table and `consume_assistant_quota()` from 0002 are no longer used by the app.
 7. Not built: flashing ESP32 firmware from the browser. It needs Espressif's `esptool-js` (install it through the Socket npm
    firewall, not straight from npmjs) and firmware to flash: the guides ship source code, not binaries.
 8. Shopping list prices: none on purpose (no price source); the links open each shop's own search.

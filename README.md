@@ -92,13 +92,18 @@ Type: IBM Plex Sans (UI), JetBrains Mono (pins, code, labels), Gloock (logo and 
 | `CONTACT_EMAIL` | server | optional (contact on /privacy and /terms) |
 | `SITE_URL` | server | optional on Vercel (sitemap, canonical links, share images) |
 | `ENABLE_DEV_PAGES` | server | optional, development only |
+| `FTC_API_USERNAME`, `FTC_API_TOKEN` | server | optional (official FTC team sync; register at ftc-events.firstinspires.org/services/API/register) |
 
 Never put the Supabase service-role key in a `NEXT_PUBLIC_` variable or in client code.
 
 ## Deploy (Vercel)
 1. Connect the repo, set the variables above, deploy `main`.
-2. Run any new SQL from `supabase/dashboard/` in the Supabase SQL editor, in file order (for this release: 12a–12e).
-3. CI (`.github/workflows`) runs `npm ci`, typecheck, tests, `npm audit` and the database attack tests on every PR.
+2. Run any new SQL from `supabase/dashboard/` in the Supabase SQL editor, in file order (for this release: 17a–17e).
+3. Official FTC teams: a moderator opens `/admin` → Official teams → Sync KZ teams. The server calls the FTC Events API
+   (`https://ftc-api.firstinspires.org/v2.0/{season}/events` and `/teams?eventCode=…&page=…`, HTTP Basic with the two
+   `FTC_API_*` variables) and saves the list through `admin_sync_official_teams()`. Team Hub teams with a listed FTC number
+   are matched automatically; the moderator verifies or rejects each match in the same panel. `/teams` shows the public list.
+4. CI (`.github/workflows`) runs `npm ci`, typecheck, tests, `npm audit` and the database attack tests on every PR.
 
 ## Project Finder API
 `POST /api/finder` with `{ "parts": ["Arduino Uno", "HC-SR04", "DC Motor"] }` returns:

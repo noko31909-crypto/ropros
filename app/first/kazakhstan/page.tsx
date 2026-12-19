@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronLeft, ExternalLink, Info } from "lucide-react";
+import { ChevronLeft, ExternalLink, Info, ListOrdered } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { getLocale } from "@/lib/i18n/server";
 import { kzMessages } from "@/lib/i18n/messages/kz";
+import { officialTeamsMessages } from "@/lib/i18n/messages/official-teams";
 import { KAZAKHSTAN, OFFICIAL } from "@/lib/ftc/official";
 
 const SOURCES: Record<string, string> = {
@@ -21,7 +22,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function KazakhstanPage() {
-  const t = kzMessages[await getLocale()];
+  const locale = await getLocale();
+  const t = kzMessages[locale];
+  const teams = officialTeamsMessages[locale].page;
   return (
     <Container className="py-8 sm:py-12">
       <Link href="/first" className="-my-2 inline-flex min-h-10 items-center gap-1 text-sm text-fg-subtle hover:text-fg">
@@ -33,6 +36,10 @@ export default async function KazakhstanPage() {
         <p role="note" className="mt-6 flex gap-3 rounded-2xl border border-accent/40 bg-accent-soft p-4 text-sm text-fg">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />{t.banner}
         </p>
+        <Link href="/teams" className="mt-4 flex items-start gap-3 rounded-2xl border border-line bg-ink-850 p-4 hover:border-accent/40">
+          <ListOrdered className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden />
+          <span><span className="font-semibold text-fg">{teams.title}</span><span className="block text-sm text-fg-muted">{teams.attribution}</span></span>
+        </Link>
         <ol className="mt-10 space-y-6">
           {t.steps.map((s, i) => {
             const href = SOURCES[s.source];

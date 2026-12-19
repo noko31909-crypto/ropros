@@ -1,0 +1,9 @@
+{
+  "events": [
+    { "eventId": "00000000-0000-0000-0000-000000000001", "code": "KZFIX1", "divisionCode": null, "name": "Fixture Qualifier", "remote": false, "hybrid": false, "fieldCount": 2, "published": true, "type": "2", "typeName": "Qualifier", "regionCode": "KZ", "leagueCode": null, "districtCode": null, "venue": "Hall", "address": null, "city": "Astana", "stateprov": null, "country": "Kazakhstan", "website": null, "liveStreamUrl": null, "volunteerUrl": null, "coordinates": null, "webcasts": [], "timezone": "Asia/Almaty", "dateStart": "2027-01-10T00:00:00", "dateEnd": "2027-01-10T00:00:00" },
+    { "code": "FRFIX1", "name": "Elsewhere", "regionCode": "FR", "country": "France" },
+    { "code": "KZFIX2", "name": "Region by country only", "regionCode": null, "country": "kazakhstan" },
+    { "code": "bad code!", "regionCode": "KZ" }
+  ],
+  "eventCount": 4
+}
