@@ -148,9 +148,19 @@
   min-height: 2.75rem;
 }
 
+/* Lite mode (footer toggle, or Save-Data / 2G): no decorative animation. */
+html[data-lite] *, html[data-lite] *::before, html[data-lite] *::after { animation: none !important; }
+
 /* Printing the portfolio draft: only the draft itself, on white paper */
 @media print {
   @page { margin: 15mm; }
   body:has([data-print-doc]) { background: #fff; color: #000; }
   body:has([data-print-doc]) :has(> main) > :not(main) { display: none !important; }
+}
+
+/* Printing an FTC level pack: black text on white, one lesson per page */
+@media print {
+  [data-print-pack], [data-print-pack] * { color: #000 !important; background: transparent !important; border-color: #999 !important; box-shadow: none !important; }
+  [data-print-pack] pre { font-size: 9pt; }
+  [data-print-pack] article { break-before: page; }
 }

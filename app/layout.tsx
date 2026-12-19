@@ -13,6 +13,7 @@ import { getLocale } from "@/lib/i18n/server";
 import { common } from "@/lib/i18n/messages/common";
 import { LOCALE_TAG } from "@/lib/i18n/config";
 import { siteUrl } from "@/lib/site";
+import { OfflineBoot } from "@/components/offline/offline-boot";
 import "./globals.css";
 
 const plex = IBM_Plex_Sans({ subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: ["400", "500", "600", "700"], variable: "--font-plex-sans", display: "swap" });
@@ -37,6 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={LOCALE_TAG[locale]} className={`dark ${plex.variable} ${mono.variable} ${gloock.variable} ${serifCyr.variable}`}>
       <body className="flex min-h-dvh flex-col">
+        <OfflineBoot />
         <LocaleProvider initial={locale}>
           <ToastProvider>
             <AuthProvider>

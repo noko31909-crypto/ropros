@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { readLite } from "@/components/offline/offline-boot";
 
 type Labels = { title: string; unmute: string; mute: string; play: string; pause: string };
 
@@ -17,7 +18,9 @@ export function IntroVideo({ labels }: { labels: Labels }) {
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Lite mode and reduced motion keep the poster: nothing downloads until the learner presses play.
+    if (readLite() || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    v.preload = "metadata";
     v.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
   }, []);
 
@@ -47,7 +50,7 @@ export function IntroVideo({ labels }: { labels: Labels }) {
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="none"
         aria-label={labels.title}
       />
       <div className="absolute bottom-3 right-3 flex gap-2">

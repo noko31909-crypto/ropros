@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { Container } from "@/components/ui/container";
+import { SaveOffline } from "@/components/offline/save-offline";
 import { Practice } from "@/components/lab/practice";
 import { SwitchSays } from "@/components/lab/switch-says";
 import { LabWidgetView } from "@/components/lab/widgets";
@@ -54,6 +55,7 @@ export default async function LabSkillPage({ params }: Props) {
         <p className="mt-1 text-sm text-fg-muted">{t.videoNote}</p>
         <video controls playsInline preload="none" poster={`/lab/videos/${skill.id}.jpg`} src={`/lab/videos/${skill.id}.${locale}.mp4`}
           className="mt-4 aspect-video w-full max-w-4xl rounded-[28px] border border-line bg-ink-900" aria-label={`${t.video}: ${skill.title[locale]}`} />
+        <div className="mt-4"><SaveOffline items={[{ path: `/lab/${skill.id}`, title: skill.title[locale], posters: [`/lab/videos/${skill.id}.jpg`], videos: [`/lab/videos/${skill.id}.${locale}.mp4`] }]} /></div>
       </section>
 
       <section aria-labelledby="lessons" className="mt-10">

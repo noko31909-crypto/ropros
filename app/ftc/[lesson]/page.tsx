@@ -6,6 +6,7 @@ import { Container } from "@/components/ui/container";
 import { FtcQuiz } from "@/components/ftc/quiz";
 import { FtcCalculator } from "@/components/ftc/calculators";
 import { FtcCodeBlock } from "@/components/ftc/code";
+import { SaveOffline } from "@/components/offline/save-offline";
 import { getLocale } from "@/lib/i18n/server";
 import { ftcMessages } from "@/lib/i18n/messages/ftc";
 import { labMessages } from "@/lib/i18n/messages/lab";
@@ -67,6 +68,7 @@ export default async function FtcLessonPage({ params }: Props) {
           <p className="mt-1 text-sm text-fg-muted">{t.videoNote}</p>
           <video controls playsInline preload="none" poster={`/ftc/videos/${lesson.id}.jpg`} src={`/ftc/videos/${lesson.id}.${locale}.mp4`}
             className="mt-4 aspect-video w-full max-w-4xl rounded-[28px] border border-line bg-ink-900" aria-label={`${t.video}: ${lesson.title[locale]}`} />
+          <div className="mt-4"><SaveOffline items={[{ path: `/ftc/${lesson.id}`, title: lesson.title[locale], posters: [`/ftc/videos/${lesson.id}.jpg`], videos: [`/ftc/videos/${lesson.id}.${locale}.mp4`] }]} /></div>
         </section>
 
         <section aria-labelledby="explanation" className="mt-10">
