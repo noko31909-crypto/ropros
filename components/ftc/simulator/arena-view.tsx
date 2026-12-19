@@ -150,10 +150,13 @@ export function ArenaView({ scene, mode, lite, label, drawRef, onOrbit }: {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const cw = cv.clientWidth, ch = cv.clientHeight;
       if (cw > 0 && ch > 0) {
-        const W = Math.max(1, Math.round(cw * dpr * quality)), H = Math.max(1, Math.round(ch * dpr * quality));
-        if (W !== prevW || H !== prevH) { cv.width = W; cv.height = H; prevW = W; prevH = H; moving = true; }
-        if (moving) {
-          if (rendering) {
+        // Moving frames use the adaptive quality; once the scene is still, one frame is redrawn at full resolution.
+        const q = moving ? quality : 1;
+        const W = Math.max(1, Math.round(cw * dpr * q)), H = Math.max(1, Math.round(ch * dpr * q));
+        let draw = moving;
+        if (W !== prevW || H !== prevH) { cv.width = W; cv.height = H; prevW = W; prevH = H; draw = true; }
+        if (draw) {
+          if (moving && rendering) {
             ema = ema * 0.9 + dt * 1000 * 0.1;
             if (now > settleUntil) {
               if (ema > 20 && quality > 0.5) { quality = Math.max(0.5, quality * 0.85); settleUntil = now + 1000; goodSince = now; }
