@@ -18,8 +18,11 @@ export const GARDEN_IN = { long: 23, deep: 2 };
 export const HIVE_FRAME_IN = { wide: 49.46, deep: 38.95, pivot: 43.95, apex: 46 };
 export const HIVE_ARM_IN = 42.91;
 export const HIVE_SPACING_IN = 25.5;   // centre to centre of the two HIVES
-export const CELL_IN = { wide: 20, long: 12.04, deep: 12, gap: 18.84 };
-export const CELL_OFFSET_IN = (CELL_IN.gap + CELL_IN.long) / 2; // cell centre from the pivot, along the arm
+/** A CELL is a pentagon tube along the arm: 20 in wide, 7.61 in walls, 14 in to the peak, 12.04 in deep; open on its outer end. */
+export const CELL_IN = { wide: 20, wall: 7.61, tall: 14, long: 12.04, deep: 12, gap: 18.84 };
+export const CELL_INNER_IN = CELL_IN.gap / 2;   // closed inner end of a CELL from the pivot, along the arm
+export const ARM_DROP_IN = 2.6;                 // arm bar below the pivot axis (Figure 9-9: the pivot sits on a raised V)
+export const CELL_FLOOR_IN = -1.5;              // CELL floor in the arm's frame, resting on the bar
 export const HIVE_TILT_DEG = 30;
 export const FLIP_THRESHOLD = 3;       // "simplified": the HIVE flips after this many balls in its upper CELL
 export const FLOWER_IN = { top: 21.5, opening: 4, ring: 2.6, middle: 3.55, bottomHole: 2.79 };
@@ -56,7 +59,6 @@ export const START_POSES: Record<"auto" | "teleop", Pose> = {
 /** Box of the HIVE base frame on the floor (the robot cannot drive inside it). */
 export const HIVE_BASE = { x0: C - (HIVE_FRAME_IN.wide / 2) * IN, x1: C + (HIVE_FRAME_IN.wide / 2) * IN, y0: C - (HIVE_FRAME_IN.deep / 2) * IN, y1: C + (HIVE_FRAME_IN.deep / 2) * IN };
 const PIVOT_Z = HIVE_FRAME_IN.pivot * IN;
-const H0 = -4.24 * IN;                 // closed end of a CELL below the arm, in the arm's frame
 
 /** Flower centres: about 3 in from a wall, rotationally symmetric. */
 export const FLOWER_SPOTS: [number, number, [number, number]][] = [
@@ -72,16 +74,29 @@ export const GARDENS: Record<Alliance, [number, number, number, number]> = {
   blue: [F - GARDEN_IN.long * IN, F - GARDEN_IN.deep * IN, F, F],
 };
 
-/** A CELL in world space: closed-end centre, axis (towards the opening), arm direction and the cross direction (x). */
+/**
+ * A CELL in world space. `base`: centre of its closed inner end at floor level; `axis`: along the arm, from the
+ * closed end towards the opening (outwards); `up`: from the floor towards the peak; `cross`: x.
+ * The CELL tipped up has its opening facing outwards and 30° up, so robots score from beyond its end of the HIVE.
+ */
 export function cellFrame(h: Hive, side: 1 | -1) {
   const c = Math.cos(h.phi), s = Math.sin(h.phi);
-  const a = side * CELL_OFFSET_IN * IN;
-  const ly = a, lz = H0;
+  const ly = side * CELL_INNER_IN * IN, lz = CELL_FLOOR_IN * IN;
   const base: [number, number, number] = [h.x, C + ly * c - lz * s, PIVOT_Z + ly * s + lz * c];
-  const alpha = (side * HIVE_TILT_DEG * Math.PI) / 180 - h.phi;  // axis angle from vertical, towards +y
-  const axis: [number, number, number] = [0, Math.sin(alpha), Math.cos(alpha)];
-  const along: [number, number, number] = [0, Math.cos(alpha), -Math.sin(alpha)];
-  return { base, axis, along, cross: [1, 0, 0] as [number, number, number] };
+  const axis: [number, number, number] = [0, side * c, side * s];
+  const up: [number, number, number] = [0, -s, c];
+  return { base, axis, up, cross: [1, 0, 0] as [number, number, number] };
+}
+/** A point in a CELL's frame: u across (x), v up from the floor, w out from the closed end (metres). */
+export function cellLocal(f: ReturnType<typeof cellFrame>, p: readonly number[]) {
+  const d = [p[0]! - f.base[0], p[1]! - f.base[1], p[2]! - f.base[2]];
+  return { u: d[0]!, v: d[1]! * f.up[1] + d[2]! * f.up[2], w: d[1]! * f.axis[1] + d[2]! * f.axis[2] };
+}
+/** Whether a CELL-frame point lies inside the pentagon tube, shrunk by `m` metres. */
+export function insideCell(q: { u: number; v: number; w: number }, m = 0): boolean {
+  const W = (CELL_IN.wide / 2) * IN - m, wall = CELL_IN.wall * IN, tall = CELL_IN.tall * IN;
+  if (q.w < m || q.w > CELL_IN.long * IN || q.v < m || q.v > tall - m || Math.abs(q.u) > W) return false;
+  return q.v <= wall || Math.abs(q.u) <= W * ((tall - m - q.v) / (tall - wall));
 }
 /** The side (+1 = away from the audience) whose CELL opens upwards. */
 export const upSide = (h: Hive): 1 | -1 => (h.target >= 0 ? 1 : -1);
@@ -113,8 +128,8 @@ export class Arena implements WorldHook {
     const t = (HIVE_TILT_DEG * Math.PI) / 180;
     const half = (HIVE_SPACING_IN / 2) * IN;
     this.hives = [
-      { alliance: "red", x: C - half, phi: t, target: t, count: 0, scored: 0, cells: [{ side: 1, tags: [30, 31, 32, 33] }, { side: -1, tags: [34, 35, 36, 37] }] },
-      { alliance: "blue", x: C + half, phi: -t, target: -t, count: 0, scored: 0, cells: [{ side: -1, tags: [38, 39, 40, 41] }, { side: 1, tags: [42, 43, 44, 45] }] },
+      { alliance: "red", x: C - half, phi: -t, target: -t, count: 0, scored: 0, cells: [{ side: 1, tags: [30, 31, 32, 33] }, { side: -1, tags: [34, 35, 36, 37] }] },
+      { alliance: "blue", x: C + half, phi: t, target: t, count: 0, scored: 0, cells: [{ side: -1, tags: [38, 39, 40, 41] }, { side: 1, tags: [42, 43, 44, 45] }] },
     ];
     this.flowers = FLOWER_SPOTS.map(([x, y, wall]) => ({ x, y, stack: STACK, scored: 0, wall }));
     let id = 0;
@@ -246,25 +261,30 @@ export class Arena implements WorldHook {
       if (p[ax] < b.r) { p[ax] = b.r; v[ax] = Math.abs(v[ax]) * 0.5; }
       if (p[ax] > F - b.r) { p[ax] = F - b.r; v[ax] = -Math.abs(v[ax]) * 0.5; }
     }
-    this.ballVsHive(b);
+    this.ballVsHive(b, dt);
     this.ballVsFlowers(b);
     return Math.abs(v[0]) + Math.abs(v[1]) + Math.abs(v[2]) > 1e-3 || p[2] > b.r + 1e-4;
   }
 
-  private ballVsHive(b: Ball) {
+  private ballVsHive(b: Ball, dt: number) {
     const [p, v] = [b.p, b.v];
+    const prev = [p[0] - v[0] * dt, p[1] - v[1] * dt, p[2] - v[2] * dt];
     for (const h of this.hives) {
-      if (Math.abs(h.phi - h.target) > 1e-3) continue;
-      const side = upSide(h);
-      const f = cellFrame(h, side);
-      const d: [number, number, number] = [p[0] - f.base[0], p[1] - f.base[1], p[2] - f.base[2]];
-      const w = d[0] * f.axis[0] + d[1] * f.axis[1] + d[2] * f.axis[2];
-      const u = d[0];
-      const al = d[0] * f.along[0] + d[1] * f.along[1] + d[2] * f.along[2];
-      if (v[2] < 0 && w > 0 && w < CELL_IN.deep * IN && Math.abs(u) < (CELL_IN.wide / 2) * IN - b.r * 0.5 && Math.abs(al) < (CELL_IN.long / 2) * IN) {
-        b.state = "gone"; b.p = [h.x, 0, 1]; b.v = [0, 0, 0];
-        h.count++; h.scored++; this.points.hive++; this.events.scored++;
-        if (h.count >= FLIP_THRESHOLD) { h.count = 0; h.target = -h.target; this.events.flips++; }
+      const settled = Math.abs(h.phi - h.target) < 1e-3;
+      for (const side of [1, -1] as const) {
+        const f = cellFrame(h, side);
+        const q = cellLocal(f, p);
+        if (!insideCell(q, b.r * 0.5)) continue;
+        const from = cellLocal(f, prev);
+        // Scores only through the opening of the CELL that faces up; anything else bounces off the tube.
+        if (settled && side === upSide(h) && from.w > CELL_IN.long * IN - b.r) {
+          b.state = "gone"; b.p = [h.x, 0, 1]; b.v = [0, 0, 0];
+          h.count++; h.scored++; this.points.hive++; this.events.scored++;
+          if (h.count >= FLIP_THRESHOLD) { h.count = 0; h.target = -h.target; this.events.flips++; }
+          return;
+        }
+        p[0] = prev[0]!; p[1] = prev[1]!; p[2] = prev[2]!;
+        v[0] *= -0.3; v[1] *= -0.3; v[2] *= -0.3;
         return;
       }
     }
