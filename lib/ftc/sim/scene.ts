@@ -158,7 +158,7 @@ export function cameraFor(mode: CameraMode, pose: Pose, orbit: Orbit): Camera {
   switch (mode) {
     case "driverRed": return { eye: [-1.55, C, 2.15], target: [C * 1.1, C, 0.35], fov };
     case "driverBlue": return { eye: [F + 1.55, C, 2.15], target: [C * 0.9, C, 0.35], fov };
-    case "overhead": return { eye: [C, C, 6.4], target: [C, C, 0], fov, up: [0, 1, 0] };
+    case "overhead": return { eye: [C, C, 4.2], target: [C, C, 0], fov, up: [0, 1, 0] };
     case "follow": {
       const c = Math.cos(pose.theta), s = Math.sin(pose.theta);
       return { eye: [pose.x - c * 1.6, pose.y - s * 1.6, 1.3], target: [pose.x + c * 1.0, pose.y + s * 1.0, 0.3], fov };
