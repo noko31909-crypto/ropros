@@ -13,7 +13,7 @@ export type RobotConfig = {
 
 export const DEFAULT_CONFIG: RobotConfig = { drive: "tank", wheelDiameterMm: 96, ticksPerRev: 537.7, maxRpm: 312, trackWidthM: 0.36, wheelBaseM: 0.32 };
 
-export const FIELD_M = 3.66;        // a 6 × 6 tile practice field
+export const FIELD_M = 144 * 0.0254; // 144 in: a 6 × 6 tile field
 export const ROBOT_M = 0.45;
 export const MOTOR_TAU_S = 0.06;    // how fast a wheel reaches its commanded speed
 export const BRAKE_TAU_S = 0.03;    // zero power brakes faster than the motor accelerates
@@ -37,8 +37,10 @@ export class Robot {
   yawZero = START.theta;
   bumped = false;
 
-  constructor(cfg: RobotConfig) {
+  constructor(cfg: RobotConfig, start: Pose = START) {
     this.cfg = cfg;
+    this.pose = { ...start };
+    this.yawZero = start.theta;
     for (const d of DEVICES[cfg.drive]) this.motors[d] = newMotor();
   }
 

@@ -126,17 +126,57 @@ backRight.setPower(0);
 `,
   },
   {
+    id: "auto-launch", drive: "tank", lesson: "l3-imu",
+    code: `// Turn towards the red HIVE's upper CELL and launch the two preloaded POLLEN
+${TANK_HW}
+waitForStart();
+imu.resetYaw();
+left.setPower(-0.3);
+right.setPower(0.3);
+while (opModeIsActive() && imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES) < 54) {
+  idle();
+}
+left.setPower(0);
+right.setPower(0);
+sleep(500);
+
+launcher.setPower(0.45);
+launcher.fire();
+sleep(800);
+launcher.fire();
+sleep(2000);
+telemetry.addData("yaw", imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES));
+telemetry.update();
+`,
+  },
+  {
     id: "teleop-tank", drive: "tank", teleop: true, lesson: "l3-teleop",
     code: `// TeleOp arcade drive. Pushing a stick forward gives a NEGATIVE y, so flip it.
+boolean intakeOn = false;
+boolean lastA = false;
 waitForStart();
 while (opModeIsActive()) {
   double drive = -gamepad1.left_stick_y;
-  double turn = gamepad1.right_stick_x;
+  double turn = Range.clip(gamepad1.right_stick_x + gamepad1.left_stick_x, -1, 1);
   double l = drive + turn;
   double r = drive - turn;
   double max = Math.max(1.0, Math.max(Math.abs(l), Math.abs(r)));
   leftDrive.setPower(l / max);
   rightDrive.setPower(r / max);
+
+  // A toggles the intake: act only when the button goes from up to down
+  if (gamepad1.a && !lastA) {
+    intakeOn = !intakeOn;
+  }
+  lastA = gamepad1.a;
+  if (intakeOn) {
+    intake.setPower(1);
+  } else {
+    intake.setPower(0);
+  }
+  if (gamepad1.right_trigger > 0.5) {
+    launcher.fire();
+  }
   telemetry.addData("left power", l / max);
   telemetry.addData("right power", r / max);
   telemetry.update();
@@ -146,6 +186,8 @@ while (opModeIsActive()) {
   {
     id: "teleop-mecanum", drive: "mecanum", teleop: true, lesson: "l3-teleop",
     code: `// TeleOp mecanum drive (robot-centric)
+boolean intakeOn = false;
+boolean lastA = false;
 waitForStart();
 while (opModeIsActive()) {
   double y = -gamepad1.left_stick_y;
@@ -156,6 +198,19 @@ while (opModeIsActive()) {
   backLeft.setPower((y - x + rx) / d);
   frontRight.setPower((y - x - rx) / d);
   backRight.setPower((y + x - rx) / d);
+
+  if (gamepad1.a && !lastA) {
+    intakeOn = !intakeOn;
+  }
+  lastA = gamepad1.a;
+  if (intakeOn) {
+    intake.setPower(1);
+  } else {
+    intake.setPower(0);
+  }
+  if (gamepad1.right_trigger > 0.5) {
+    launcher.fire();
+  }
 }
 `,
   },

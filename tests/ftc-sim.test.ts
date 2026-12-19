@@ -83,3 +83,94 @@ test("a runtime error stops the robot and reports the line", () => {
   assert.equal(sim.error?.line, 3);
   assert.equal(sim.robot.motors.leftDrive!.power, 0);
 });
+
+/* ---------- 3D practice arena ---------- */
+import {
+  Arena, BALL_COUNTS, FIELD_IN, FLIP_THRESHOLD, FLOWER_IN, HIVE_BASE, HIVE_FRAME_IN, IN, LAUNCH_ANGLE_DEG, LAUNCH_HEIGHT_M, START_POSES, TILE_COUNT,
+  analyticRange, cellFrame, launchSpeed, upSide,
+} from "../lib/ftc/sim/arena.ts";
+import { FIELD_M, ROBOT_M } from "../lib/ftc/sim/robot.ts";
+
+function world(src: string, start = START_POSES.auto, drive: DriveKind = "tank", limit = 30) {
+  const c = compile(src, drive);
+  if (!c.ok) throw new Error(`${c.error.code} line ${c.error.line}`);
+  const arena = new Arena(0);
+  const sim = new Simulation(cfg(drive), c.program, limit, { start, world: arena });
+  return { sim, arena };
+}
+
+test("arena geometry follows the manual's numbers", () => {
+  assert.equal(FIELD_IN, 144);
+  assert.ok(Math.abs(FIELD_M - 144 * IN) < 1e-9);
+  assert.equal(TILE_COUNT, 36);
+  assert.equal(HIVE_FRAME_IN.pivot, 43.95);
+  assert.equal(FLOWER_IN.top, 21.5);
+  const a = new Arena();
+  assert.deepEqual([a.count("pollen"), a.count("red"), a.count("blue")], [BALL_COUNTS.pollen, BALL_COUNTS.red, BALL_COUNTS.blue]);
+  assert.deepEqual([BALL_COUNTS.pollen, BALL_COUNTS.red, BALL_COUNTS.blue], [40, 8, 8]);
+  assert.equal(a.flowers.reduce((n, f) => n + f.stack, 0), 20);
+  assert.deepEqual(a.hives.flatMap((h) => h.cells.flatMap((c) => c.tags)).sort((x, y) => x - y), Array.from({ length: 16 }, (_, i) => 30 + i));
+});
+
+test("a launched ball lands where the analytic range says", () => {
+  const arena = new Arena(1);
+  const { sim } = { sim: new Simulation(cfg(), [], 30, { start: { x: 0.3, y: 0.3, theta: 0 }, world: arena }) };
+  sim.launcherPower = 0.3;
+  arena.fire(sim);
+  const b = arena.balls.find((q) => q.state === "free" && q.p[2] > 0.3)!;
+  const x0 = b.p[0];
+  let t = 0;
+  while (b.p[2] > b.r + 1e-6 && t < 3) { arena.stepBall(b, 0.0005); t += 0.0005; }
+  const want = analyticRange(launchSpeed(0.3), (LAUNCH_ANGLE_DEG * Math.PI) / 180, LAUNCH_HEIGHT_M - b.r);
+  assert.ok(Math.abs(b.p[0] - x0 - want) / want < 0.02, `range ${(b.p[0] - x0).toFixed(3)} vs ${want.toFixed(3)}`);
+});
+
+test("the robot cannot drive through the walls or into the HIVE", () => {
+  const drive = "waitForStart();\nleftDrive.setPower(1);\nrightDrive.setPower(1);\nsleep(6000);";
+  const toWall = world(drive, { x: 0.5, y: 0.45, theta: Math.PI });
+  toWall.sim.runToEnd();
+  assert.ok(toWall.sim.robot.pose.x >= ROBOT_M / 2 - 1e-9);
+  const toHive = world(drive, { x: 0.45, y: 1.83, theta: 0 });
+  toHive.sim.runToEnd();
+  assert.ok(toHive.sim.robot.pose.x < HIVE_BASE.x0 - 0.2, `x ${toHive.sim.robot.pose.x}`);
+});
+
+test("a HIVE flips after the threshold number of balls lands in its upper CELL", () => {
+  const arena = new Arena(0);
+  const sim = new Simulation(cfg(), [], 30, { start: START_POSES.auto, world: arena });
+  const red = arena.hives[0];
+  const side = upSide(red);
+  const free = arena.balls.filter((b) => b.state === "free" && b.kind === "pollen").slice(0, FLIP_THRESHOLD);
+  for (const [i, b] of free.entries()) {
+    const f = cellFrame(red, side);
+    b.p = [f.base[0] + (i - 1) * 0.06, f.base[1] + f.axis[1] * 0.5, f.base[2] + f.axis[2] * 0.5];
+    b.v = [0, 0, 0];
+    arena.wake();
+    for (let k = 0; k < 400 && b.state === "free"; k++) arena.step(sim, 0.005);
+    if (i < FLIP_THRESHOLD - 1) assert.equal(upSide(red), side);
+  }
+  assert.equal(arena.points.hive, FLIP_THRESHOLD);
+  assert.equal(upSide(red), -side);
+  for (let k = 0; k < 400; k++) arena.step(sim, 0.005);
+  assert.ok(Math.abs(red.phi - red.target) < 1e-6 && Math.sign(red.phi) === -side);
+});
+
+test("intake and launcher bindings compile and the auto-launch example scores", () => {
+  assert.equal(compile("intake.setPower(1);\nlauncher.setPower(0.5);\nlauncher.fire();", "tank").ok, true);
+  const bad = compile("intake = 2;", "tank");
+  assert.equal(bad.ok, false);
+  const c = compile(SIM_EXAMPLES.find((e) => e.id === "auto-launch")!.code, "tank");
+  if (!c.ok) throw new Error(c.error.code);
+  const arena = new Arena();
+  const sim = new Simulation(cfg(), c.program, 30, { start: START_POSES.auto, world: arena });
+  assert.equal(sim.runToEnd(), "done");
+  assert.equal(arena.points.hive, 2);
+});
+
+test("the intake picks up a ball in front of the robot, up to its capacity", () => {
+  const { sim, arena } = world("waitForStart();\nintake.setPower(1);\nleftDrive.setPower(0.3);\nrightDrive.setPower(0.3);\nsleep(1500);", { x: 0.45, y: 0.45, theta: 0 });
+  const balls = arena.balls.filter((b) => b.state === "free").slice(0, 4);
+  balls.forEach((b, i) => { b.p = [0.8 + i * 0.12, 0.45, b.r]; b.v = [0, 0, 0]; });
+  sim.runToEnd();
+  assert.equal(arena.held.length, 3);
+});
