@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...INDEXED_PAGES.map((path) => ({ url: new URL(path, base).toString(), changeFrequency: "weekly" as const, priority: path === "/" ? 1 : 0.6 })),
     ...FTC_LESSONS.map((l) => ({ url: new URL(`/ftc/${l.id}`, base).toString(), changeFrequency: "monthly" as const, priority: 0.7 })),
+    ...FTC_LESSONS.map((l) => ({ url: new URL(`/ftc/teach/${l.id}`, base).toString(), changeFrequency: "monthly" as const, priority: 0.5 })),
     ...LAB_SKILLS.map((s) => ({ url: new URL(`/lab/${s.id}`, base).toString(), changeFrequency: "monthly" as const, priority: 0.7 })),
     ...allGuideSlugs().map((slug) => ({ url: new URL(`/projects/${slug}`, base).toString(), changeFrequency: "monthly" as const, priority: 0.8 })),
   ];

@@ -84,6 +84,7 @@ export const impactMessages = defineMessages({
       offers: [
         { title: "Free lessons", body: "FTC Academy and the Switch Lab in English, Russian and Kazakh, ready for a club or a class.", href: "/ftc" },
         { title: "A club starter kit", body: "A printable plan for the first eight weeks, safety rules and a parts list.", href: "/first/club-kit" },
+        { title: "Teacher lesson plans", body: "Timed, printable plans for every FTC Academy lesson, with misconceptions and quiz checks.", href: "/ftc/teach" },
         { title: "Help to start a team", body: "We point you to the official FIRST registration and answer questions by email.", href: "/first#help" },
         { title: "Hands-on practice", body: "Beginner builds with Arduino, ESP32 and Raspberry Pi for students who want to start before a team forms.", href: "/projects" },
       ] as Offer[],
@@ -245,6 +246,7 @@ export const impactMessages = defineMessages({
       offers: [
         { title: "Бесплатные уроки", body: "FTC Academy и Switch Lab на английском, русском и казахском — готово для кружка или урока.", href: "/ftc" },
         { title: "Набор для кружка", body: "План на первые восемь недель, правила безопасности и список деталей для печати.", href: "/first/club-kit" },
+        { title: "Планы уроков для учителей", body: "Планы по минутам для каждого урока FTC Academy — с типичными ошибками и вопросами для проверки.", href: "/ftc/teach" },
         { title: "Помощь в создании команды", body: "Подскажем официальную регистрацию FIRST и ответим на вопросы по почте.", href: "/first#help" },
         { title: "Практика", body: "Проекты для начинающих на Arduino, ESP32 и Raspberry Pi, пока команда собирается.", href: "/projects" },
       ] as Offer[],
@@ -406,6 +408,7 @@ export const impactMessages = defineMessages({
       offers: [
         { title: "Тегін сабақтар", body: "FTC Academy мен Switch Lab ағылшын, орыс және қазақ тілдерінде — үйірмеге не сабаққа дайын.", href: "/ftc" },
         { title: "Үйірме жиынтығы", body: "Алғашқы сегіз аптаның жоспары, қауіпсіздік ережелері және бөлшектер тізімі басып шығаруға.", href: "/first/club-kit" },
+        { title: "Мұғалімдерге арналған сабақ жоспарлары", body: "FTC Academy-дің әр сабағына минуттық, басып шығаруға болатын жоспарлар — жиі қателер мен тексеру сұрақтарымен.", href: "/ftc/teach" },
         { title: "Команда құруға көмек", body: "FIRST-тің ресми тіркелуін көрсетеміз және сұрақтарға поштамен жауап береміз.", href: "/first#help" },
         { title: "Тәжірибе", body: "Команда жиналғанша Arduino, ESP32 және Raspberry Pi-дағы бастауыш жобалар.", href: "/projects" },
       ] as Offer[],

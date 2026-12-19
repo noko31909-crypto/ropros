@@ -66,6 +66,11 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
   invite code (coach/captain see it). Sustain plan, goals, meeting log, self-assessed skills matrix. Members only, maker names only.
   FTC tools page `/ftc/tools` (`lib/ftc/tools.ts`), level checks `/ftc/check/<n>` saved as `l<n>-check` (not counted as lessons in public
   numbers), completion record `/ftc/certificate` (never call it an official FIRST certification).
+- Teacher lesson plans (`/ftc/teach`, `/ftc/teach/<lesson>`): built from each FTC lesson by `lib/ftc/lesson-plan.ts` (pure, tested;
+  related titles resolved in `lib/ftc/plan-data.ts`), strings `lib/i18n/messages/teach.ts`, Markdown downloads from
+  `app/ftc/teach/download/[file]/route.ts` (`<lesson>.md`, `level-<n>.md`). Suggestions only, never "official FIRST curriculum".
+- Development timeline on `/about`: `content/timeline.ts` is generated from merged PRs; after merging, re-run
+  `node --experimental-strip-types scripts/timeline.ts` (needs `gh`).
 - Portfolio draft (`/team-hub/portfolio?team=`, `lib/team/portfolio.ts`, `components/team/portfolio.tsx`): built from team data, editable,
   print/PDF and Markdown, nothing stored; page budget from `SEASON` in `lib/ftc/official.ts`. Always "a starting draft", never "meets award rules".
 - `/about` (`lib/i18n/messages/about.ts`): mission, independence from FIRST, data summary, development and the AI-assisted development

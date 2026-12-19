@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronLeft, ExternalLink } from "lucide-react";
+import { ChevronLeft, ExternalLink, NotebookPen } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { PrintButton } from "@/components/first/print-button";
 import { getLocale } from "@/lib/i18n/server";
 import { firstMessages } from "@/lib/i18n/messages/first";
+import { teachMessages } from "@/lib/i18n/messages/teach";
 import { OFFICIAL } from "@/lib/ftc/official";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,7 +14,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ClubKitPage() {
-  const t = firstMessages[await getLocale()];
+  const locale = await getLocale();
+  const t = firstMessages[locale];
+  const tt = teachMessages[locale];
   return (
     <Container className="py-8 sm:py-12 print:py-0">
       <Link href="/first" className="-my-2 inline-flex min-h-10 items-center gap-1 text-sm text-fg-subtle hover:text-fg print:hidden">
@@ -22,7 +25,9 @@ export default async function ClubKitPage() {
       <article className="mt-4 max-w-3xl print:max-w-none print:text-black">
         <h1 className="text-[2rem] font-semibold leading-tight tracking-tight text-fg sm:text-5xl print:text-black">{t.kit.title}</h1>
         <p className="mt-3 text-lg text-fg-muted print:text-black">{t.kit.lead}</p>
-        <div className="mt-6"><PrintButton label={t.kit.print} /></div>
+        <div className="mt-6 flex flex-wrap gap-3"><PrintButton label={t.kit.print} />
+          <Link href="/ftc/teach" className="btn btn-secondary print:hidden"><NotebookPen className="h-4 w-4 text-accent" aria-hidden />{tt.cardTitle}</Link>
+        </div>
         {t.kit.sections.map((s) => (
           <section key={s.title} className="mt-10 break-inside-avoid">
             <h2 className="text-xl font-semibold text-fg sm:text-2xl print:text-black">{s.title}</h2>
