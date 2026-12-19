@@ -14,6 +14,8 @@ import { common } from "@/lib/i18n/messages/common";
 import { LOCALE_TAG } from "@/lib/i18n/config";
 import { siteUrl } from "@/lib/site";
 import { OfflineBoot } from "@/components/offline/offline-boot";
+import { cookies } from "next/headers";
+import { THEME_COOKIE, parseTheme } from "@/lib/theme";
 import "./globals.css";
 
 const plex = IBM_Plex_Sans({ subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: ["400", "500", "600", "700"], variable: "--font-plex-sans", display: "swap" });
@@ -30,13 +32,14 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = { themeColor: "#0f0f12", colorScheme: "dark", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#0f0f12", colorScheme: "dark light", viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   const t = common[locale];
   return (
-    <html lang={LOCALE_TAG[locale]} className={`dark ${plex.variable} ${mono.variable} ${gloock.variable} ${serifCyr.variable}`}>
+    <html lang={LOCALE_TAG[locale]} data-theme={theme} className={`${plex.variable} ${mono.variable} ${gloock.variable} ${serifCyr.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <OfflineBoot />
         <LocaleProvider initial={locale}>
