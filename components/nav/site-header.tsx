@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
 import { Bookmark, ChevronDown, Menu, X } from "lucide-react";
-import { buildNav, sectionOf, type NavItem } from "@/lib/nav";
+import { buildNav, sectionOf, type NavItem, type NavLink } from "@/lib/nav";
 import { common } from "@/lib/i18n/messages/common";
 import { useMessages } from "@/components/i18n/locale-provider";
 import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
@@ -15,6 +15,22 @@ import { Avatar } from "@/components/auth/avatar";
 import { levelBand, useAuth } from "@/components/auth/auth-provider";
 import { SiteSearch } from "@/components/search/site-search";
 import { NotificationBell } from "@/components/notifications/notification-bell";
+
+function MenuLink({ label, href, description, icon: Icon }: NavLink) {
+  return (
+    <Link href={href} className="group flex gap-3 rounded-xl p-3 transition-colors hover:bg-ink-800">
+      {Icon && (
+        <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-ink-850 text-fg-muted group-hover:border-accent/40 group-hover:text-accent">
+          <Icon className="h-[18px] w-[18px]" aria-hidden />
+        </span>
+      )}
+      <span>
+        <span className="block text-sm font-semibold text-fg">{label}</span>
+        {description && <span className="mt-0.5 block text-[13px] leading-snug text-fg-muted">{description}</span>}
+      </span>
+    </Link>
+  );
+}
 
 /** Accessible dropdown: opens on click, closes on Escape, outside click or route change. */
 function NavDropdown({ item, active }: { item: Extract<NavItem, { children: unknown }>; active: boolean }) {
@@ -32,6 +48,11 @@ function NavDropdown({ item, active }: { item: Extract<NavItem, { children: unkn
     return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("mousedown", onClick); };
   }, [open]);
 
+  const groups = Object.entries(item.children.reduce<Record<string, NavLink[]>>((acc, l) => {
+    (acc[l.group ?? ""] ??= []).push(l);
+    return acc;
+  }, {}));
+
   return (
     <div ref={ref} className="relative">
       <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)}
@@ -41,23 +62,22 @@ function NavDropdown({ item, active }: { item: Extract<NavItem, { children: unkn
         {item.label}
         <ChevronDown className={clsx("h-4 w-4 transition-transform", open && "rotate-180")} aria-hidden />
       </button>
-      {open && (
-        <div className="absolute left-1/2 top-full z-50 mt-3 w-[22rem] -translate-x-1/2 animate-fade-up rounded-2xl border border-line bg-ink-900/95 p-2 shadow-2xl backdrop-blur-xl">
-          {item.children.map(({ label, href, description, icon: Icon }) => (
-            <Link key={href} href={href} className="group flex gap-3 rounded-xl p-3 transition-colors hover:bg-ink-800">
-              {Icon && (
-                <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-ink-850 text-fg-muted group-hover:border-accent/40 group-hover:text-accent">
-                  <Icon className="h-[18px] w-[18px]" aria-hidden />
-                </span>
-              )}
-              <span>
-                <span className="block text-sm font-semibold text-fg">{label}</span>
-                {description && <span className="mt-0.5 block text-[13px] leading-snug text-fg-muted">{description}</span>}
-              </span>
-            </Link>
-          ))}
+      {open && (groups.length > 1 ? (
+        <div className="fixed inset-x-4 top-[4.25rem] z-50 mx-auto max-h-[calc(100dvh-5.5rem)] max-w-5xl animate-fade-up overflow-y-auto overscroll-contain rounded-2xl border border-line bg-ink-900/95 p-3 shadow-2xl backdrop-blur-xl">
+          <div className="grid gap-x-2 gap-y-3 md:grid-cols-3">
+            {groups.map(([group, links]) => (
+              <div key={group} role="group" aria-label={group}>
+                <p className="px-3 pb-1 pt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-fg-subtle">{group}</p>
+                {links.map((l) => <MenuLink key={l.href} {...l} />)}
+              </div>
+            ))}
+          </div>
         </div>
-      )}
+      ) : (
+        <div className="absolute left-1/2 top-full z-50 mt-3 w-[22rem] -translate-x-1/2 animate-fade-up rounded-2xl border border-line bg-ink-900/95 p-2 shadow-2xl backdrop-blur-xl">
+          {item.children.map((l) => <MenuLink key={l.href} {...l} />)}
+        </div>
+      ))}
     </div>
   );
 }
