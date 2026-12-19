@@ -112,7 +112,7 @@ test("every FTC lesson becomes a teacher plan whose steps add up, in every langu
       assert.ok(md.startsWith(`# ${p.title}`) && md.includes(teachMessages[loc].note));
     }
   }
-  const withRelated = buildLessonPlan(FTC_LESSONS[0], "en", teachMessages.en, [{ title: "Motors", href: "/lab/motors" }]);
+  const withRelated = buildLessonPlan(FTC_LESSONS[0]!, "en", teachMessages.en, [{ title: "Motors", href: "/lab/motors" }]);
   assert.equal(withRelated.steps.at(-1)?.key, "extension");
 });
 
@@ -120,6 +120,6 @@ test("the development timeline is newest first, with unique pull request numbers
   const { TIMELINE } = await import("../content/timeline.ts");
   assert.ok(TIMELINE.length > 0);
   assert.equal(new Set(TIMELINE.map((e) => e.number)).size, TIMELINE.length);
-  for (let i = 1; i < TIMELINE.length; i++) assert.ok(TIMELINE[i - 1].date >= TIMELINE[i].date, `timeline order at #${TIMELINE[i].number}`);
+  TIMELINE.slice(1).forEach((e, i) => assert.ok(TIMELINE[i]!.date >= e.date, `timeline order at #${e.number}`));
   assert.ok(TIMELINE.every((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.date) && e.title.trim()));
 });
