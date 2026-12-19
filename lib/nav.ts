@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { ChartColumn, Bot, Boxes, CircuitBoard, Calculator, ClipboardList, Compass, GraduationCap, HeartHandshake, MapPin, School, Trophy, UsersRound, Cpu, Layers, PackageSearch, Radio, Route, ShoppingCart, Usb, Users, Wrench } from "lucide-react";
+import { ChartColumn, Bot, Boxes, CircuitBoard, Calculator, ClipboardList, Compass, Gamepad2, GraduationCap, HeartHandshake, MapPin, School, Trophy, UsersRound, Cpu, Layers, PackageSearch, Radio, Route, ShoppingCart, Usb, Users, Wrench } from "lucide-react";
 import type { common } from "@/lib/i18n/messages/common";
 
 type T = (typeof common)["en"];
@@ -21,6 +21,7 @@ export function buildNav(t: T): NavItem[] {
     { key: "ftc", label: t.nav.ftc, icon: Trophy, sections: ["ftc", "first", "impact", "team"], children: [
       { label: t.nav.academy, href: "/ftc", description: t.nav.academyDesc, icon: GraduationCap },
       { label: t.nav.ftcTools, href: "/ftc/tools", description: t.nav.ftcToolsDesc, icon: Calculator },
+      { label: t.nav.simulator, href: "/ftc/simulator", description: t.nav.simulatorDesc, icon: Gamepad2 },
       { label: t.nav.teamHub, href: "/team-hub", description: t.nav.teamHubDesc, icon: UsersRound },
       { label: t.nav.first, href: "/first", description: t.nav.firstDesc, icon: Compass },
       { label: t.nav.kz, href: "/first/kazakhstan", description: t.nav.kzDesc, icon: MapPin },
@@ -55,6 +56,7 @@ export function buildFooter(t: T): { title: string; links: NavLink[] }[] {
       { label: t.nav.first, href: "/first" },
       { label: t.nav.teamHub, href: "/team-hub" },
       { label: t.nav.ftcTools, href: "/ftc/tools" },
+      { label: t.nav.simulator, href: "/ftc/simulator" },
       { label: t.nav.impact, href: "/impact" },
       { label: t.nav.evidence, href: "/evidence" },
       { label: t.nav.schools, href: "/schools" },

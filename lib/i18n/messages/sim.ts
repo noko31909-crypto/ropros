@@ -1,0 +1,153 @@
+import { defineMessages } from "@/lib/i18n/config";
+import type { ErrCode } from "@/lib/ftc/sim/lang";
+
+type Msgs = {
+  title: string; lead: string; honest: string; lessons: string; back: string;
+  examplesLabel: string; examples: Record<string, string>;
+  run: string; pause: string; resume: string; reset: string; speed: string;
+  mode: string; auto: string; teleop: string; drive: string; tank: string; mecanum: string; timeLimit: string;
+  robot: string; wheel: string; ticks: string; rpm: string;
+  editor: string; editorHint: string; telemetry: string; telemetryEmpty: string;
+  state: string; x: string; y: string; heading: string; time: string; encoders: string;
+  status: Record<"ready" | "running" | "paused" | "done" | "timeup" | "error", string>;
+  field: string; fieldDesc: string; keys: string; gamepadOn: string;
+  line: string; errors: Record<ErrCode, string>;
+  docsTitle: string; docs: string[]; tryIt: string; cardBody: string;
+};
+
+const en: Msgs = {
+  title: "FTC robot simulator",
+  lead: "Write OpMode code in Java style, press Run and watch a robot drive on a practice field. Encoders, the IMU and telemetry behave like the ones in the Level 3 lessons.",
+  honest: "A simplified simulator for practising logic. It is not the FTC SDK: the physics are idealised (no battery sag, no wheel slip) and real robots need tuning. Code that works here still has to be tested on your robot.",
+  lessons: "Level 3: programming lessons", back: "Back to FTC Academy",
+  examplesLabel: "Start from an example",
+  examples: { "encoder-drive": "Drive 60 cm with encoders", "imu-turn": "Turn 90° with the IMU", square: "Drive a square", "p-turn": "P-controller turn", "mecanum-strafe": "Mecanum strafe (timed)", "teleop-tank": "TeleOp: arcade drive", "teleop-mecanum": "TeleOp: mecanum drive" },
+  run: "Run", pause: "Pause", resume: "Resume", reset: "Reset", speed: "Speed",
+  mode: "OpMode", auto: "Autonomous", teleop: "TeleOp", drive: "Drivetrain", tank: "Tank (2 motors)", mecanum: "Mecanum (4 motors)", timeLimit: "Time limit, s",
+  robot: "Robot", wheel: "Wheel diameter, mm", ticks: "Encoder ticks per wheel turn", rpm: "Wheel max RPM",
+  editor: "OpMode code (the body of runOpMode)", editorHint: "Ctrl+Enter runs the code. Tab inserts two spaces; Esc then Tab leaves the editor.",
+  telemetry: "Telemetry", telemetryEmpty: "Nothing yet. Call telemetry.update() to show your addData lines.",
+  state: "Robot state", x: "x", y: "y", heading: "Yaw", time: "Time", encoders: "Encoders",
+  status: { ready: "Ready", running: "Running", paused: "Paused", done: "Finished", timeup: "Time is up: the OpMode was stopped", error: "Stopped with an error" },
+  field: "Practice field", fieldDesc: "A 6 × 6 tile practice field seen from above. The robot starts at the bottom centre, facing up.",
+  keys: "TeleOp: click the field, then W/S = left stick forward/back, A/D = right stick turn, Q/E = left stick strafe, 1–4 = A/B/X/Y. A connected gamepad also works.",
+  gamepadOn: "Gamepad connected",
+  line: "Line {0}",
+  errors: {
+    unexpected: "Unexpected “{0}”.", expected: "Expected “{0}” but found “{1}”.", unterminated: "Unclosed {0}.",
+    notStatement: "Not a statement: a line must call a method, assign a variable or declare one.",
+    unknownName: "Unknown name “{0}”. Declare the variable first or check the spelling.",
+    unknownDevice: "This robot has no device “{0}”. Its devices are: {1}.",
+    redeclared: "“{0}” is already declared.", unknownMethod: "Unknown method “{0}”. See the list of supported methods below.",
+    argCount: "{0} takes {1} argument(s), not {2}.", argType: "Argument {1} of {0} must be {2}, not {3}.",
+    condition: "A condition must be true or false (boolean), not {0}.",
+    lossy: "Possible lossy conversion from {0} to {1}: cast it, for example (int) value.",
+    assignType: "A {0} value cannot be stored in a {1}.", operands: "“{0}” cannot be used with {1} {2}.",
+    voidValue: "This method returns nothing, so it cannot be used as a value.",
+    divZero: "Integer division by zero.", stepLimit: "The program ran more than {0} statements and was stopped.",
+    breakOutside: "“{0}” can only be used inside a loop.",
+  },
+  docsTitle: "What the simulator understands",
+  docs: [
+    "Variables: int, double, boolean, String; = += -= *= /= ++ --; casts like (int) x. int / int drops the fraction, as in Java.",
+    "Control: if / else, while, for, break, continue. Each loop pass takes 10 ms of robot time; sleep(ms) waits.",
+    "Motors: leftDrive, rightDrive (tank) or frontLeft, frontRight, backLeft, backRight (mecanum), or DcMotor m = hardwareMap.get(DcMotor.class, \"leftDrive\");",
+    "Motor methods: setPower, getPower, setMode(DcMotor.RunMode.…), setTargetPosition, getTargetPosition, getCurrentPosition, isBusy, setDirection(DcMotor.Direction.REVERSE). In this simulator positive power rolls every wheel forward.",
+    "IMU: imu.resetYaw(), imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES). Yaw is positive counter-clockwise.",
+    "Also: opModeIsActive(), waitForStart(), getRuntime(), telemetry.addData / addLine / update, Math.*, Range.clip, gamepad1.left_stick_y and other sticks, triggers and buttons.",
+  ],
+  tryIt: "Try it in the simulator",
+  cardBody: "Write Java-style OpMode code and watch a robot drive with encoders, the IMU and telemetry.",
+};
+
+const ru: Msgs = {
+  title: "Симулятор робота FTC",
+  lead: "Напишите код OpMode в стиле Java, нажмите «Запустить» и посмотрите, как робот едет по тренировочному полю. Энкодеры, IMU и телеметрия работают как в уроках уровня 3.",
+  honest: "Упрощённый симулятор для тренировки логики. Это не FTC SDK: физика идеализирована (без просадки аккумулятора и проскальзывания колёс), а настоящего робота всё равно нужно настраивать. Код, который работает здесь, обязательно проверьте на своём роботе.",
+  lessons: "Уровень 3: уроки программирования", back: "Назад в FTC Academy",
+  examplesLabel: "Начать с примера",
+  examples: { "encoder-drive": "Проехать 60 см по энкодерам", "imu-turn": "Поворот на 90° по IMU", square: "Проехать квадрат", "p-turn": "Поворот с P-регулятором", "mecanum-strafe": "Мекканум: движение боком (по времени)", "teleop-tank": "TeleOp: аркадное управление", "teleop-mecanum": "TeleOp: мекканум" },
+  run: "Запустить", pause: "Пауза", resume: "Продолжить", reset: "Сброс", speed: "Скорость",
+  mode: "OpMode", auto: "Автономный", teleop: "TeleOp", drive: "Шасси", tank: "Танковое (2 мотора)", mecanum: "Мекканум (4 мотора)", timeLimit: "Лимит времени, с",
+  robot: "Робот", wheel: "Диаметр колеса, мм", ticks: "Тиков энкодера на оборот колеса", rpm: "Макс. обороты колеса, об/мин",
+  editor: "Код OpMode (тело runOpMode)", editorHint: "Ctrl+Enter запускает код. Tab вставляет два пробела; Esc, затем Tab — выйти из редактора.",
+  telemetry: "Телеметрия", telemetryEmpty: "Пока пусто. Вызовите telemetry.update(), чтобы показать строки addData.",
+  state: "Состояние робота", x: "x", y: "y", heading: "Рыскание (yaw)", time: "Время", encoders: "Энкодеры",
+  status: { ready: "Готов", running: "Работает", paused: "Пауза", done: "Завершено", timeup: "Время вышло: OpMode остановлен", error: "Остановлено с ошибкой" },
+  field: "Тренировочное поле", fieldDesc: "Тренировочное поле 6 × 6 плиток, вид сверху. Робот стартует внизу по центру, смотрит вверх.",
+  keys: "TeleOp: нажмите на поле, затем W/S — левый стик вперёд/назад, A/D — правый стик (поворот), Q/E — левый стик вбок, 1–4 — A/B/X/Y. Подключённый геймпад тоже работает.",
+  gamepadOn: "Геймпад подключён",
+  line: "Строка {0}",
+  errors: {
+    unexpected: "Неожиданный символ «{0}».", expected: "Ожидалось «{0}», а найдено «{1}».", unterminated: "Не закрыт {0}.",
+    notStatement: "Это не оператор: строка должна вызывать метод, присваивать или объявлять переменную.",
+    unknownName: "Неизвестное имя «{0}». Сначала объявите переменную или проверьте написание.",
+    unknownDevice: "У этого робота нет устройства «{0}». Его устройства: {1}.",
+    redeclared: "«{0}» уже объявлена.", unknownMethod: "Неизвестный метод «{0}». Список поддерживаемых методов ниже.",
+    argCount: "{0} принимает аргументов: {1}, а не {2}.", argType: "Аргумент {1} метода {0} должен быть {2}, а не {3}.",
+    condition: "Условие должно быть true или false (boolean), а не {0}.",
+    lossy: "Возможная потеря точности при переводе {0} в {1}: используйте приведение, например (int) value.",
+    assignType: "Значение {0} нельзя сохранить в {1}.", operands: "«{0}» нельзя применить к {1} {2}.",
+    voidValue: "Этот метод ничего не возвращает, его нельзя использовать как значение.",
+    divZero: "Целочисленное деление на ноль.", stepLimit: "Программа выполнила больше {0} операторов и была остановлена.",
+    breakOutside: "«{0}» можно использовать только внутри цикла.",
+  },
+  docsTitle: "Что понимает симулятор",
+  docs: [
+    "Переменные: int, double, boolean, String; = += -= *= /= ++ --; приведение типов, например (int) x. int / int отбрасывает дробную часть, как в Java.",
+    "Управление: if / else, while, for, break, continue. Каждый проход цикла занимает 10 мс времени робота; sleep(ms) ждёт.",
+    "Моторы: leftDrive, rightDrive (танковое шасси) или frontLeft, frontRight, backLeft, backRight (мекканум), либо DcMotor m = hardwareMap.get(DcMotor.class, \"leftDrive\");",
+    "Методы моторов: setPower, getPower, setMode(DcMotor.RunMode.…), setTargetPosition, getTargetPosition, getCurrentPosition, isBusy, setDirection(DcMotor.Direction.REVERSE). В этом симуляторе положительная мощность крутит каждое колесо вперёд.",
+    "IMU: imu.resetYaw(), imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES). Рыскание положительно против часовой стрелки.",
+    "Ещё: opModeIsActive(), waitForStart(), getRuntime(), telemetry.addData / addLine / update, Math.*, Range.clip, gamepad1.left_stick_y и другие стики, триггеры и кнопки.",
+  ],
+  tryIt: "Попробовать в симуляторе",
+  cardBody: "Пишите код OpMode в стиле Java и смотрите, как робот едет с энкодерами, IMU и телеметрией.",
+};
+
+const kk: Msgs = {
+  title: "FTC робот симуляторы",
+  lead: "OpMode кодын Java стилінде жазып, «Іске қосу» батырмасын басыңыз да, роботтың жаттығу алаңында жүргенін көріңіз. Энкодерлер, IMU және телеметрия 3-деңгей сабақтарындағыдай жұмыс істейді.",
+  honest: "Логиканы жаттықтыруға арналған жеңілдетілген симулятор. Бұл FTC SDK емес: физика идеалдандырылған (аккумулятор кернеуі түспейді, дөңгелек тайғанамайды), ал нақты роботты бәрібір баптау керек. Мұнда жұмыс істейтін кодты өз роботыңызда міндетті түрде тексеріңіз.",
+  lessons: "3-деңгей: бағдарламалау сабақтары", back: "FTC Academy-ге оралу",
+  examplesLabel: "Мысалдан бастау",
+  examples: { "encoder-drive": "Энкодермен 60 см жүру", "imu-turn": "IMU арқылы 90° бұрылу", square: "Шаршы бойымен жүру", "p-turn": "P-реттегішпен бұрылу", "mecanum-strafe": "Меканум: бүйірмен жүру (уақыт бойынша)", "teleop-tank": "TeleOp: аркадалық басқару", "teleop-mecanum": "TeleOp: меканум" },
+  run: "Іске қосу", pause: "Кідірту", resume: "Жалғастыру", reset: "Қайта бастау", speed: "Жылдамдық",
+  mode: "OpMode", auto: "Автономды", teleop: "TeleOp", drive: "Шасси", tank: "Танк (2 мотор)", mecanum: "Меканум (4 мотор)", timeLimit: "Уақыт шегі, с",
+  robot: "Робот", wheel: "Дөңгелек диаметрі, мм", ticks: "Дөңгелектің бір айналымына энкодер тиктері", rpm: "Дөңгелектің ең көп айналымы, айн/мин",
+  editor: "OpMode коды (runOpMode денесі)", editorHint: "Ctrl+Enter кодты іске қосады. Tab екі бос орын қояды; Esc, содан кейін Tab — редактордан шығу.",
+  telemetry: "Телеметрия", telemetryEmpty: "Әзірге бос. addData жолдарын көрсету үшін telemetry.update() шақырыңыз.",
+  state: "Робот күйі", x: "x", y: "y", heading: "Бұрылыс (yaw)", time: "Уақыт", encoders: "Энкодерлер",
+  status: { ready: "Дайын", running: "Жұмыс істеп тұр", paused: "Кідіртілді", done: "Аяқталды", timeup: "Уақыт бітті: OpMode тоқтатылды", error: "Қатемен тоқтады" },
+  field: "Жаттығу алаңы", fieldDesc: "6 × 6 тақтайшалы жаттығу алаңы, жоғарыдан көрініс. Робот төменгі ортадан бастап, жоғары қарап тұрады.",
+  keys: "TeleOp: алаңды басыңыз, содан кейін W/S — сол стик алға/артқа, A/D — оң стик (бұрылу), Q/E — сол стик бүйірге, 1–4 — A/B/X/Y. Қосылған геймпад та жұмыс істейді.",
+  gamepadOn: "Геймпад қосылды",
+  line: "{0}-жол",
+  errors: {
+    unexpected: "Күтпеген «{0}».", expected: "«{0}» күтілді, бірақ «{1}» табылды.", unterminated: "{0} жабылмаған.",
+    notStatement: "Бұл оператор емес: жол әдісті шақыруы, айнымалыға мән беруі немесе оны жариялауы керек.",
+    unknownName: "Белгісіз атау «{0}». Алдымен айнымалыны жариялаңыз немесе жазылуын тексеріңіз.",
+    unknownDevice: "Бұл роботта «{0}» құрылғысы жоқ. Оның құрылғылары: {1}.",
+    redeclared: "«{0}» бұрын жарияланған.", unknownMethod: "Белгісіз әдіс «{0}». Қолдау көрсетілетін әдістер тізімі төменде.",
+    argCount: "{0} аргумент саны: {1}, ал {2} емес.", argType: "{0} әдісінің {1}-аргументі {3} емес, {2} болуы керек.",
+    condition: "Шарт {0} емес, true не false (boolean) болуы керек.",
+    lossy: "{0} түрінен {1} түріне ауыстырғанда дәлдік жоғалуы мүмкін: түрлендіріңіз, мысалы (int) value.",
+    assignType: "{0} мәнін {1} ішінде сақтауға болмайды.", operands: "«{0}» амалын {1} {2} үшін қолдануға болмайды.",
+    voidValue: "Бұл әдіс ештеңе қайтармайды, сондықтан оны мән ретінде қолдануға болмайды.",
+    divZero: "Бүтін санды нөлге бөлу.", stepLimit: "Бағдарлама {0} оператордан көп орындап, тоқтатылды.",
+    breakOutside: "«{0}» тек цикл ішінде қолданылады.",
+  },
+  docsTitle: "Симулятор не түсінеді",
+  docs: [
+    "Айнымалылар: int, double, boolean, String; = += -= *= /= ++ --; түрлендіру, мысалы (int) x. int / int бөлшек бөлігін тастайды, Java-дағыдай.",
+    "Басқару: if / else, while, for, break, continue. Циклдің әр өтуі робот уақытының 10 мс алады; sleep(ms) күтеді.",
+    "Моторлар: leftDrive, rightDrive (танк) немесе frontLeft, frontRight, backLeft, backRight (меканум), не болмаса DcMotor m = hardwareMap.get(DcMotor.class, \"leftDrive\");",
+    "Мотор әдістері: setPower, getPower, setMode(DcMotor.RunMode.…), setTargetPosition, getTargetPosition, getCurrentPosition, isBusy, setDirection(DcMotor.Direction.REVERSE). Бұл симуляторда оң қуат әр дөңгелекті алға айналдырады.",
+    "IMU: imu.resetYaw(), imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES). Yaw сағат тіліне қарсы оң.",
+    "Тағы: opModeIsActive(), waitForStart(), getRuntime(), telemetry.addData / addLine / update, Math.*, Range.clip, gamepad1.left_stick_y және басқа стиктер, триггерлер мен батырмалар.",
+  ],
+  tryIt: "Симуляторда байқап көру",
+  cardBody: "Java стиліндегі OpMode кодын жазып, роботтың энкодер, IMU және телеметриямен жүргенін көріңіз.",
+};
+
+export const simMessages = defineMessages({ en, ru, kk });
