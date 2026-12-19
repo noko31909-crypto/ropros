@@ -3,7 +3,7 @@ import { ChartColumn, Bot, Boxes, CircuitBoard, Calculator, ClipboardList, Compa
 import type { common } from "@/lib/i18n/messages/common";
 
 type T = (typeof common)["en"];
-export type NavLink = { label: string; href: string; description?: string; icon?: LucideIcon };
+export type NavLink = { label: string; href: string; description?: string; icon?: LucideIcon; group?: string };
 export type NavItem =
   | { key: string; label: string; href: string; icon: LucideIcon; badge?: string }
   | { key: string; label: string; icon: LucideIcon; children: NavLink[]; sections?: string[] };
@@ -19,17 +19,17 @@ export function buildNav(t: T): NavItem[] {
       { label: "ESP32", href: "/projects?board=esp32", description: t.nav.esp32Desc, icon: Radio },
     ]},
     { key: "ftc", label: t.nav.ftc, icon: Trophy, sections: ["ftc", "first", "impact", "team"], children: [
-      { label: t.nav.academy, href: "/ftc", description: t.nav.academyDesc, icon: GraduationCap },
-      { label: t.nav.ftcTools, href: "/ftc/tools", description: t.nav.ftcToolsDesc, icon: Calculator },
-      { label: t.nav.simulator, href: "/ftc/simulator", description: t.nav.simulatorDesc, icon: Gamepad2 },
-      { label: t.nav.teamHub, href: "/team-hub", description: t.nav.teamHubDesc, icon: UsersRound },
-      { label: t.nav.first, href: "/first", description: t.nav.firstDesc, icon: Compass },
-      { label: t.nav.kz, href: "/first/kazakhstan", description: t.nav.kzDesc, icon: MapPin },
-      { label: t.nav.clubKit, href: "/first/club-kit", description: t.nav.clubKitDesc, icon: School },
-      { label: t.nav.connect, href: "/connect", description: t.nav.connectDesc, icon: HeartHandshake },
-      { label: t.nav.schools, href: "/schools", description: t.nav.schoolsDesc, icon: School },
-      { label: t.nav.evidence, href: "/evidence", description: t.nav.evidenceDesc, icon: ClipboardList },
-      { label: t.nav.impact, href: "/impact", description: t.nav.impactDesc, icon: ChartColumn },
+      { label: t.nav.academy, href: "/ftc", description: t.nav.academyDesc, icon: GraduationCap, group: t.nav.groupLearn },
+      { label: t.nav.ftcTools, href: "/ftc/tools", description: t.nav.ftcToolsDesc, icon: Calculator, group: t.nav.groupLearn },
+      { label: t.nav.simulator, href: "/ftc/simulator", description: t.nav.simulatorDesc, icon: Gamepad2, group: t.nav.groupLearn },
+      { label: t.nav.teamHub, href: "/team-hub", description: t.nav.teamHubDesc, icon: UsersRound, group: t.nav.groupTeam },
+      { label: t.nav.first, href: "/first", description: t.nav.firstDesc, icon: Compass, group: t.nav.groupTeam },
+      { label: t.nav.kz, href: "/first/kazakhstan", description: t.nav.kzDesc, icon: MapPin, group: t.nav.groupTeam },
+      { label: t.nav.clubKit, href: "/first/club-kit", description: t.nav.clubKitDesc, icon: School, group: t.nav.groupTeam },
+      { label: t.nav.connect, href: "/connect", description: t.nav.connectDesc, icon: HeartHandshake, group: t.nav.groupReach },
+      { label: t.nav.schools, href: "/schools", description: t.nav.schoolsDesc, icon: School, group: t.nav.groupReach },
+      { label: t.nav.evidence, href: "/evidence", description: t.nav.evidenceDesc, icon: ClipboardList, group: t.nav.groupReach },
+      { label: t.nav.impact, href: "/impact", description: t.nav.impactDesc, icon: ChartColumn, group: t.nav.groupReach },
     ]},
     { key: "lab", label: t.nav.lab, href: "/lab", icon: GraduationCap },
     { key: "components", label: t.nav.components, href: "/components", icon: Boxes },
