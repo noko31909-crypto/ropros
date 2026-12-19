@@ -10,6 +10,8 @@ type Msgs = {
   state: string; x: string; y: string; yaw: string; encoders: string; sensor: string; reflection: string;
   status: Record<"ready" | "running" | "paused" | "done" | "timeup" | "error", string>;
   field: string; fieldDesc: string; camera: string; cameras: Record<FllCameraMode, string>; lite: string; viewHint: string;
+  files: { label: string; add: string; name: string; create: string; cancel: string; remove: string; confirmRemove: string; badName: string; exists: string; max: string; note: string; at: string };
+  libs: { title: string; intro: string; own: string; items: Record<"hub" | "motor" | "motor_pair" | "color_sensor" | "color" | "runloop" | "math", string> };
   touch: { keys: string; indent: string; outdent: string; hint: string; controls: string; solved: string };
   clock: string; practice: string; missionsTitle: string; missionsNote: string; kinds: Record<"push" | "arm" | "avoid", string>;
   done: string; open: string; intact: string; touched: string; dock: Record<"farm" | "mine" | "city", string>; omitted: string;
@@ -40,6 +42,8 @@ const en: Msgs = {
   fieldDesc: "A 3D view of a 2362 × 1143 mm table with a 2000 mm mat. The robot starts in the left (red) launch area in the bottom-left corner. Missions 01–12 sit at their rulebook positions, 13–15 on the three docks. The panels next to the view list the same information as text.",
   camera: "Camera", cameras: { broadcast: "Broadcast", driver: "Team view", overhead: "Overhead", follow: "Follow the robot", orbit: "Orbit (drag)" }, lite: "Lite graphics",
   viewHint: "Drag the view to orbit, scroll or pinch to zoom.",
+  files: { label: "Project files", add: "New file", name: "File name", create: "Add", cancel: "Cancel", remove: "Delete {0}", confirmRemove: "Delete {0}? Its code will be lost.", badName: "Use lower-case letters, digits and _, starting with a letter. Not main or a built-in module name.", exists: "There is already a file with this name.", max: "Up to {0} files.", note: "main.py runs first. Put helpers in other files and import them: from drive import drive_cm.", at: "{0}, line {1}" },
+  libs: { title: "Libraries", intro: "These SPIKE App 3 modules work here (a subset of each):", own: "Your own files are libraries too: import drive, or from drive import turn.", items: { hub: "port, motion_sensor (gyro), light_matrix, sound", motor: "one motor: run, run_for_degrees, relative_position", motor_pair: "drive base: pair, move, move_for_degrees, stop", color_sensor: "color, reflection", color: "colour names such as color.BLACK", runloop: "run, sleep_ms, until", math: "sqrt, sin, cos, pi and friends" } },
   touch: { keys: "Code keys", indent: "Indent", outdent: "Outdent", hint: "Use the key row for indents and symbols. Run, Pause and Reset stay in the bar at the bottom.", controls: "Simulator controls", solved: "{0} of {1} done" },
   clock: "Match clock", practice: "Practice points — not official scoring",
   missionsTitle: "Missions",
@@ -56,7 +60,7 @@ const en: Msgs = {
     unexpected: "Unexpected “{0}”.", expected: "Expected “{0}” but found “{1}”.", unterminated: "Unclosed {0}.",
     indent: "Unexpected indentation.", dedent: "This line's indentation does not match any outer block.", expectedIndent: "Expected an indented block after the colon.",
     badTarget: "You can only assign to a name (or names separated by commas).", unsupported: "“{0}” is not supported in this simulator.",
-    unknownName: "Unknown name “{0}”.{1}", unknownModule: "There is no module “{0}” here. Available: hub, motor, motor_pair, color_sensor, color, runloop, math.",
+    unknownName: "Unknown name “{0}”.{1}", unknownModule: "There is no module “{0}” here. Available: hub, motor, motor_pair, color_sensor, color, runloop, math, or one of your own files.",
     unknownAttr: "“{0}” has no “{1}”.", notCallable: "A {0} cannot be called.",
     argCount: "{0}() takes {1} argument(s), not {2}.", argType: "Argument {1} of {0}() must be {2}, not {3}.", kwarg: "{0}() has no argument called “{1}”.",
     noMotor: "There is no motor on port {0}. Motors: A (left wheel), B (right wheel), C (attachment).", noSensor: "There is no colour sensor on port {0}. It is on port E.",
@@ -70,7 +74,7 @@ const en: Msgs = {
   docsTitle: "What the simulator understands",
   docs: [
     "Python: indentation blocks, def / async def / await, return, if / elif / else, while, for … in range(…), break, continue, pass, global, lambda, f-strings, int / float / str / bool / list / tuple, print, abs, min, max, round, len. Each loop pass takes 2 ms of robot time.",
-    "Imports: from hub import port, motion_sensor, light_matrix, sound; import motor, motor_pair, color_sensor, color, runloop, math.",
+    "Imports: from hub import port, motion_sensor, light_matrix, sound; import motor, motor_pair, color_sensor, color, runloop, math или один из ваших файлов.",
     "motor_pair: pair, move(pair, steering, velocity=360), move_for_degrees, move_for_time, move_tank, move_tank_for_degrees, move_tank_for_time, stop. Velocity in degrees per second (up to 1050), steering −100…100.",
     "motor (port C is the attachment): run, stop, run_for_degrees, run_for_time, run_to_relative_position, run_to_absolute_position, relative_position, reset_relative_position, absolute_position, velocity.",
     "motion_sensor.tilt_angles() returns (yaw, pitch, roll) in decidegrees; reset_yaw(0). color_sensor.color(port.E) returns color.BLACK … color.WHITE; reflection(port.E) returns 0–100.",
@@ -99,6 +103,8 @@ const ru: Msgs = {
   fieldDesc: "3D-вид стола 2362 × 1143 мм с ковром 2000 мм. Робот стартует в левой (красной) зоне старта в нижнем левом углу. Миссии 01–12 стоят на своих местах по правилам, 13–15 — на трёх доках. Панели рядом повторяют эту информацию текстом.",
   camera: "Камера", cameras: { broadcast: "Трансляция", driver: "Вид команды", overhead: "Сверху", follow: "За роботом", orbit: "Орбита (перетаскивание)" }, lite: "Облегчённая графика",
   viewHint: "Перетаскивайте вид, чтобы вращать камеру; колесо мыши или щипок — масштаб.",
+  files: { label: "Файлы проекта", add: "Новый файл", name: "Имя файла", create: "Добавить", cancel: "Отмена", remove: "Удалить {0}", confirmRemove: "Удалить {0}? Код в нём пропадёт.", badName: "Строчные латинские буквы, цифры и _, первой — буква. Нельзя main и имена встроенных модулей.", exists: "Файл с таким именем уже есть.", max: "Не больше {0} файлов.", note: "main.py запускается первым. Вспомогательные функции держите в других файлах и импортируйте: from drive import drive_cm.", at: "{0}, строка {1}" },
+  libs: { title: "Библиотеки", intro: "Здесь работают эти модули SPIKE App 3 (основная часть каждого):", own: "Ваши файлы — тоже библиотеки: import drive или from drive import turn.", items: { hub: "port, motion_sensor (гироскоп), light_matrix, sound", motor: "один мотор: run, run_for_degrees, relative_position", motor_pair: "шасси: pair, move, move_for_degrees, stop", color_sensor: "color, reflection", color: "названия цветов, например color.BLACK", runloop: "run, sleep_ms, until", math: "sqrt, sin, cos, pi и другие" } },
   touch: { keys: "Клавиши для кода", indent: "Отступ", outdent: "Убрать отступ", hint: "Ряд клавиш — для отступов и символов. Запуск, пауза и сброс — в панели внизу.", controls: "Управление симулятором", solved: "выполнено {0} из {1}" },
   clock: "Таймер матча", practice: "Тренировочные очки — не официальный подсчёт",
   missionsTitle: "Миссии",
@@ -115,7 +121,7 @@ const ru: Msgs = {
     unexpected: "Неожиданное «{0}».", expected: "Ожидалось «{0}», а найдено «{1}».", unterminated: "Не закрыто: {0}.",
     indent: "Лишний отступ.", dedent: "Отступ этой строки не совпадает ни с одним внешним блоком.", expectedIndent: "После двоеточия нужен блок с отступом.",
     badTarget: "Присваивать можно только имени (или нескольким именам через запятую).", unsupported: "«{0}» в этом симуляторе не поддерживается.",
-    unknownName: "Неизвестное имя «{0}».{1}", unknownModule: "Модуля «{0}» здесь нет. Доступны: hub, motor, motor_pair, color_sensor, color, runloop, math.",
+    unknownName: "Неизвестное имя «{0}».{1}", unknownModule: "Модуля «{0}» здесь нет. Доступны: hub, motor, motor_pair, color_sensor, color, runloop, math немесе өз файлдарыңыздың бірі.",
     unknownAttr: "У «{0}» нет «{1}».", notCallable: "{0} нельзя вызвать.",
     argCount: "{0}() принимает аргументов: {1}, а передано {2}.", argType: "Аргумент {1} функции {0}() должен быть {2}, а не {3}.", kwarg: "У {0}() нет аргумента «{1}».",
     noMotor: "На порту {0} нет мотора. Моторы: A (левое колесо), B (правое колесо), C (насадка).", noSensor: "На порту {0} нет датчика цвета. Он на порту E.",
@@ -158,6 +164,8 @@ const kk: Msgs = {
   fieldDesc: "2000 мм кілемі бар 2362 × 1143 мм үстелдің 3D көрінісі. Робот төменгі сол жақ бұрыштағы сол (қызыл) старт аймағынан бастайды. 01–12 миссиялар ереже бойынша орындарында, 13–15 — үш докта. Қасындағы панельдер осы ақпаратты мәтінмен береді.",
   camera: "Камера", cameras: { broadcast: "Трансляция", driver: "Команда көрінісі", overhead: "Жоғарыдан", follow: "Роботтың артынан", orbit: "Орбита (сүйреу)" }, lite: "Жеңіл графика",
   viewHint: "Камераны айналдыру үшін көріністі сүйреңіз; масштаб — тінтуір дөңгелегі не екі саусақ.",
+  files: { label: "Жоба файлдары", add: "Жаңа файл", name: "Файл аты", create: "Қосу", cancel: "Бас тарту", remove: "{0} жою", confirmRemove: "{0} жойылсын ба? Ондағы код жоғалады.", badName: "Кіші латын әріптері, цифрлар және _, алдымен әріп. main және кірістірілген модуль аттары болмайды.", exists: "Бұл атпен файл бар.", max: "{0} файлдан көп емес.", note: "main.py бірінші іске қосылады. Көмекші функцияларды басқа файлдарда ұстап, импорттаңыз: from drive import drive_cm.", at: "{0}, {1}-жол" },
+  libs: { title: "Кітапханалар", intro: "Мұнда SPIKE App 3-тің мына модульдері жұмыс істейді (әрқайсысының негізгі бөлігі):", own: "Өз файлдарыңыз да кітапхана: import drive немесе from drive import turn.", items: { hub: "port, motion_sensor (гироскоп), light_matrix, sound", motor: "бір мотор: run, run_for_degrees, relative_position", motor_pair: "шасси: pair, move, move_for_degrees, stop", color_sensor: "color, reflection", color: "түс атаулары, мысалы color.BLACK", runloop: "run, sleep_ms, until", math: "sqrt, sin, cos, pi және басқалары" } },
   touch: { keys: "Код пернелері", indent: "Шегініс", outdent: "Шегіністі алу", hint: "Шегініс пен таңбаларға перне қатарын қолданыңыз. Іске қосу, кідірту және қалпына келтіру — төменгі панельде.", controls: "Симулятор басқаруы", solved: "{1} ішінен {0} орындалды" },
   clock: "Матч таймері", practice: "Жаттығу ұпайлары — ресми есеп емес",
   missionsTitle: "Миссиялар",

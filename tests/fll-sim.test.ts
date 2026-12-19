@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parse, tokenize, PyError } from "../lib/fll/sim/py.ts";
-import { compile, FllSim, MATCH_S, STEP_LIMIT } from "../lib/fll/sim/run.ts";
+import { compile, compileProject, FllSim, MATCH_S, STEP_LIMIT, validFileName, type PyFile } from "../lib/fll/sim/run.ts";
 import { FLL_EXAMPLES } from "../lib/fll/sim/examples.ts";
 import { SpikeRobot, START_POSE, WHEEL_D, TRACK } from "../lib/fll/sim/robot.ts";
 import { DOCKS, LAUNCH, LAUNCH_R, LINES, MAT, TABLE, fromFigure, canopyTile, regionAt, sampleAt } from "../lib/fll/sim/field.ts";
@@ -189,7 +189,8 @@ test("an arm mission needs the attachment to turn at the model", () => {
 test("every example finishes and completes its practice mission", () => {
   for (const ex of FLL_EXAMPLES) {
     assert.equal(ex.status, "reviewed");
-    const sim = run(ex.code);
+    const sim = runProject(ex.files);
+    assert.ok(!ex.files.some((f) => /sleep/.test(f.code)), `${ex.id} uses sleep`);
     assert.equal(sim.status, "done", `${ex.id}: ${JSON.stringify(sim.error)}`);
     const done = sim.world.missions.filter((m) => m.done && m.def.kind !== "avoid").map((m) => m.def.id);
     assert.ok(done.length >= 1, ex.id);
@@ -204,4 +205,45 @@ test("the interpreter never uses eval or Function", async () => {
     const src = readFileSync(new URL(`../lib/fll/sim/${f}`, import.meta.url), "utf8");
     assert.ok(!/\beval\s*\(|new Function\s*\(/.test(src), f);
   }
+});
+
+function runProject(files: PyFile[], limitS = MATCH_S) {
+  const c = compileProject(files);
+  if (!c.ok) throw new Error(`${c.error.code} file ${c.error.file} line ${c.error.line}`);
+  const sim = new FllSim(c.program, { timeLimitS: limitS, files: c.files });
+  while (sim.status === "ready" || sim.status === "running") sim.advance(50);
+  return sim;
+}
+
+test("project files import each other, each in its own namespace", () => {
+  const sim = runProject([
+    { name: "main", code: "import helpers\nfrom helpers import twice\nX = 5\nprint(twice(4), helpers.X, X)\n" },
+    { name: "helpers", code: "X = 1\ndef twice(n):\n    return n * 2 + X - 1\n" },
+  ], 5);
+  assert.equal(sim.status, "done", JSON.stringify(sim.error));
+  assert.deepEqual(sim.console, ["8 1 5"]);
+});
+
+test("a module runs once, closures see the enclosing function", () => {
+  const sim = runProject([
+    { name: "main", code: "import a\nimport a\ndef outer(k):\n    f = lambda x: x + k\n    return f(1)\nprint(outer(10))\n" },
+    { name: "a", code: "print('loaded')\n" },
+  ], 5);
+  assert.deepEqual(sim.console, ["loaded", "11"]);
+});
+
+test("errors name the file they come from", () => {
+  const parse = compileProject([{ name: "main", code: "import b\n" }, { name: "b", code: "x = = 1\n" }]);
+  assert.ok(!parse.ok && parse.error.file === 1 && parse.error.line === 1);
+  const rt = runProject([{ name: "main", code: "import b\nb.f()\n" }, { name: "b", code: "def f():\n    return y\n" }], 5);
+  assert.equal(rt.error?.code, "unknownName");
+  assert.equal(rt.error?.file, 1);
+  assert.equal(rt.error?.line, 2);
+  const circ = runProject([{ name: "main", code: "import b\n" }, { name: "b", code: "import c\n" }, { name: "c", code: "import b\n" }], 5);
+  assert.equal(circ.error?.code, "unsupported");
+});
+
+test("file names are identifiers that do not shadow built-in modules", () => {
+  for (const ok of ["drive", "arm_tools", "_x2"]) assert.ok(validFileName(ok), ok);
+  for (const bad of ["main", "motor", "runloop", "2go", "Drive", "a-b", "", "x".repeat(25)]) assert.ok(!validFileName(bad), bad);
 });

@@ -8,7 +8,10 @@ export type PyErrCode =
   | "unknownName" | "unknownModule" | "unknownAttr" | "notCallable" | "argCount" | "argType" | "kwarg"
   | "noMotor" | "noSensor" | "notPaired" | "pairPorts" | "divZero" | "stepLimit" | "recursion" | "awaitOutside"
   | "notAwaitable" | "missingAwait" | "returnOutside" | "loopOutside" | "operands" | "index" | "unpack" | "notIterable";
-export type PyErr = { line: number; code: PyErrCode; args: (string | number)[] };
+export type PyErr = { line: number; code: PyErrCode; args: (string | number)[]; file?: number };
+/** Lines of file k are numbered k * LINE_STRIDE + n, so one AST can span a project; `splitLine` turns them back. */
+export const LINE_STRIDE = 100_000;
+export const splitErr = (e: PyErr): PyErr => (e.line >= LINE_STRIDE ? { ...e, file: Math.floor(e.line / LINE_STRIDE), line: e.line % LINE_STRIDE } : e);
 export class PyError extends Error {
   readonly err: PyErr;
   constructor(err: PyErr) { super(err.code); this.err = err; }
@@ -21,7 +24,7 @@ export type Tok = { k: TokKind; v: string; line: number };
 const OPS = ["**=", "//=", "...", "**", "//", "==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "%=", "->", "(", ")", "[", "]", "{", "}", ",", ":", ".", "=", "<", ">", "+", "-", "*", "/", "%", ";", "@"];
 export const KEYWORDS = new Set(["False", "None", "True", "and", "as", "async", "await", "break", "class", "continue", "def", "del", "elif", "else", "except", "finally", "for", "from", "global", "if", "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while", "with", "yield"]);
 
-export function tokenize(src: string): Tok[] {
+export function tokenize(src: string, base = 0): Tok[] {
   const out: Tok[] = [];
   const indents = [0];
   const lines = src.replace(/\r\n?/g, "\n").split("\n");
@@ -29,7 +32,7 @@ export function tokenize(src: string): Tok[] {
   const opened: number[] = [];
   for (let li = 0; li < lines.length; li++) {
     const raw = lines[li]!.replace(/\t/g, "    ");
-    const line = li + 1;
+    const line = base + li + 1;
     let i = 0;
     if (depth === 0) {
       while (i < raw.length && raw[i] === " ") i++;
@@ -528,6 +531,6 @@ function fparts(src: string, line: number): (string | Expr)[] {
 }
 
 /** Parses a program. Throws PyError with a line number. */
-export function parse(src: string): Stmt[] {
-  return new Parser(tokenize(src)).program();
+export function parse(src: string, base = 0): Stmt[] {
+  return new Parser(tokenize(src, base)).program();
 }

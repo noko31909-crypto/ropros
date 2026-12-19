@@ -5,7 +5,7 @@
  */
 import { COLOR } from "./field.ts";
 import { sensorAt } from "./missions.ts";
-import { PyError, parse, pyFail, type Expr, type Param, type PyErr, type Stmt, type Target } from "./py.ts";
+import { LINE_STRIDE, PyError, parse, pyFail, splitErr, type Expr, type Param, type PyErr, type Stmt, type Target } from "./py.ts";
 import { MOTOR_PORTS, PORTS, SENSOR_PORT, SpikeRobot, clip, type Pose } from "./robot.ts";
 import { FllWorld } from "./world.ts";
 
@@ -23,13 +23,13 @@ type Tuple = { k: "tuple"; items: Val[] };
 type Range = { k: "range"; start: number; stop: number; step: number };
 type Module = { k: "module"; name: string; attrs: Map<string, Val> };
 type Builtin = { k: "builtin"; name: string; call: (args: Val[], kw: Map<string, Val>, line: number) => Val };
-type UserFn = { k: "fn"; name: string; params: Param[]; defaults: (Val | undefined)[]; body: Stmt[] | Expr; async: boolean };
+type UserFn = { k: "fn"; name: string; params: Param[]; defaults: (Val | undefined)[]; body: Stmt[] | Expr; async: boolean; globals: Map<string, Val>; outer: Map<string, Val>[] };
 type Coro = { k: "coro"; fn: UserFn; args: Val[] };
 type Aw = { k: "aw"; name: string } & ({ kind: "sleep"; ms: number } | { kind: "motion"; done: () => boolean } | { kind: "until"; fn: Val; timeout: number });
 type Tasks = { k: "tasks"; coros: Coro[] };
 export type Val = number | PyFloat | string | boolean | null | Val[] | Tuple | Range | Module | Builtin | UserFn | Coro | Aw | Tasks;
 type Flow = "normal" | "break" | "continue" | "return";
-type Frame = { locals: Map<string, Val>; globalNames: Set<string>; module: boolean; ret: Val };
+type Frame = { locals: Map<string, Val>; outer: Map<string, Val>[]; globals: Map<string, Val>; globalNames: Set<string>; module: boolean; ret: Val };
 export type Status = "ready" | "running" | "done" | "timeup" | "error";
 
 const isNum = (v: Val): v is number | PyFloat | boolean => typeof v === "number" || typeof v === "boolean" || v instanceof PyFloat;
@@ -122,12 +122,16 @@ export class FllSim {
   private modules = new Map<string, Module>();
   private pairs = new Map<number, [number, number]>();
   private depth = 0;
+  private userFiles: Map<string, Stmt[]>;
+  private loading = new Set<string>();
 
-  constructor(program: Stmt[], opts: { timeLimitS?: number; start?: Pose } = {}) {
+  /** `files` are the project's other .py files (name without .py), importable from main and from each other. */
+  constructor(program: Stmt[], opts: { timeLimitS?: number; start?: Pose; files?: Map<string, Stmt[]> } = {}) {
+    this.userFiles = opts.files ?? new Map();
     this.robot = new SpikeRobot(opts.start);
     this.timeLimitMs = (opts.timeLimitS ?? MATCH_S) * 1000;
     this.setup();
-    this.gen = this.block(program, { locals: this.globals, globalNames: new Set(), module: true, ret: null }) as Generator<number, unknown, void>;
+    this.gen = this.block(program, { locals: this.globals, outer: [], globals: this.globals, globalNames: new Set(), module: true, ret: null }) as Generator<number, unknown, void>;
     this.trail.push([this.robot.pose.x, this.robot.pose.y]);
   }
 
@@ -174,7 +178,7 @@ export class FllSim {
     for (const p of MOTOR_PORTS) this.robot.stop(p);
     this.world.finish();
   }
-  private fail(err: PyErr) { this.error = err; this.end("error"); }
+  private fail(err: PyErr) { this.error = splitErr(err); this.end("error"); }
 
   private print(s: string) {
     this.console.push(s);
@@ -411,13 +415,14 @@ export class FllSim {
 
   private lookup(name: string, f: Frame, line: number): Val {
     if (!f.module && f.locals.has(name)) return f.locals.get(name)!;
-    if (this.globals.has(name)) return this.globals.get(name)!;
+    for (const o of f.outer) if (o.has(name)) return o.get(name)!;
+    if (f.globals.has(name)) return f.globals.get(name)!;
     if (this.builtins.has(name)) return this.builtins.get(name)!;
     if (["motor_pair", "motor", "color_sensor", "color", "runloop", "port", "motion_sensor", "hub", "math", "light_matrix", "sound"].includes(name)) return pyFail(line, "unknownName", name, "import");
     return pyFail(line, "unknownName", name, "");
   }
   private assign(name: string, v: Val, f: Frame) {
-    if (f.module || f.globalNames.has(name)) this.globals.set(name, v); else f.locals.set(name, v);
+    if (f.module || f.globalNames.has(name)) f.globals.set(name, v); else f.locals.set(name, v);
   }
   private assignTarget(t: Target, v: Val, f: Frame, line: number) {
     if (t.t === "name") { this.assign(t.name, v, f); return; }
@@ -507,13 +512,13 @@ export class FllSim {
       case "def": {
         const defaults: (Val | undefined)[] = [];
         for (const p of s.params) defaults.push(p.def ? yield* this.evaluate(p.def, f) : undefined);
-        this.assign(s.name, { k: "fn", name: s.name, params: s.params, defaults, body: s.body, async: s.async }, f);
+        this.assign(s.name, { k: "fn", name: s.name, params: s.params, defaults, body: s.body, async: s.async, globals: f.globals, outer: f.module ? [] : [f.locals, ...f.outer] }, f);
         return "normal";
       }
       case "return": f.ret = s.e ? yield* this.evaluate(s.e, f) : null; return "return";
       case "global": s.names.forEach((n) => f.globalNames.add(n)); return "normal";
       case "import": {
-        const m = this.modules.get(s.module);
+        const m = this.modules.get(s.module) ?? (yield* this.userModule(s.module, s.line));
         if (!m) pyFail(s.line, "unknownModule", s.module);
         if (s.names === null) { this.assign(s.alias, m!, f); return "normal"; }
         for (const [n, as] of s.names) {
@@ -524,6 +529,20 @@ export class FllSim {
         return "normal";
       }
     }
+  }
+
+  /** Runs one of the project's own files the first time it is imported, in its own namespace (like Python). */
+  private *userModule(name: string, line: number): Generator<number, Module | undefined, void> {
+    const body = this.userFiles.get(name);
+    if (!body) return undefined;
+    if (this.loading.has(name)) pyFail(line, "unsupported", `circular import ${name}`);
+    this.loading.add(name);
+    const g = new Map<string, Val>();
+    const m: Module = { k: "module", name, attrs: g };
+    try { yield* this.block(body, { locals: g, outer: [], globals: g, globalNames: new Set(), module: true, ret: null }); }
+    finally { this.loading.delete(name); }
+    this.modules.set(name, m);
+    return m;
   }
 
   private *evaluate(e: Expr, f: Frame): Generator<number, Val, void> {
@@ -560,7 +579,7 @@ export class FllSim {
       case "lambda": {
         const defaults: (Val | undefined)[] = [];
         for (const p of e.params) defaults.push(p.def ? yield* this.evaluate(p.def, f) : undefined);
-        return { k: "fn", name: "<lambda>", params: e.params, defaults, body: e.body, async: false };
+        return { k: "fn", name: "<lambda>", params: e.params, defaults, body: e.body, async: false, globals: f.globals, outer: f.module ? [] : [f.locals, ...f.outer] };
       }
       case "cond": return truthy(yield* this.evaluate(e.c, f)) ? yield* this.evaluate(e.a, f) : yield* this.evaluate(e.b, f);
       case "unary": {
@@ -632,7 +651,7 @@ export class FllSim {
   private *invoke(fn: UserFn, args: Val[], line: number): Generator<number, Val, void> {
     if (++this.depth > MAX_DEPTH) { this.depth--; pyFail(line, "recursion", MAX_DEPTH); }
     try {
-      const frame: Frame = { locals: new Map(fn.params.map((p, i) => [p.name, args[i]!])), globalNames: new Set(), module: false, ret: null };
+      const frame: Frame = { locals: new Map(fn.params.map((p, i) => [p.name, args[i]!])), outer: fn.outer, globals: fn.globals, globalNames: new Set(), module: false, ret: null };
       if (!Array.isArray(fn.body)) return yield* this.evaluate(fn.body as Expr, frame);
       yield* this.block(fn.body, frame);
       return frame.ret;
@@ -716,4 +735,24 @@ const rangeLen = (r: Range) => Math.max(0, Math.ceil((r.stop - r.start) / r.step
 export function compile(src: string): { ok: true; program: Stmt[] } | { ok: false; error: PyErr } {
   try { return { ok: true, program: parse(src) }; }
   catch (e) { if (e instanceof PyError) return { ok: false, error: e.err }; throw e; }
+}
+
+export type PyFile = { name: string; code: string };
+export const MAX_FILES = 6;
+/** Built-in module names a project file may not shadow. */
+export const RESERVED = ["main", "hub", "motor", "motor_pair", "color_sensor", "color", "runloop", "math", "port", "motion_sensor", "light_matrix", "sound"];
+/** A valid project file name: a Python identifier, lower case, without .py. */
+export const validFileName = (n: string) => /^[a-z_][a-z0-9_]{0,23}$/.test(n) && !RESERVED.includes(n);
+
+/** Parses a project: files[0] is main.py and runs first; the others are modules it can import. Error `file` is the index. */
+export function compileProject(files: PyFile[]): { ok: true; program: Stmt[]; files: Map<string, Stmt[]> } | { ok: false; error: PyErr } {
+  const mods = new Map<string, Stmt[]>();
+  let program: Stmt[] = [];
+  for (let i = 0; i < files.length && i < MAX_FILES; i++) {
+    try {
+      const body = parse(files[i]!.code, i * LINE_STRIDE);
+      if (i === 0) program = body; else mods.set(files[i]!.name, body);
+    } catch (e) { if (e instanceof PyError) return { ok: false, error: splitErr(e.err) }; throw e; }
+  }
+  return { ok: true, program, files: mods };
 }
