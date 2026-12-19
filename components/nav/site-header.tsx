@@ -63,7 +63,7 @@ function NavDropdown({ item, active }: { item: Extract<NavItem, { children: unkn
         <ChevronDown className={clsx("h-4 w-4 transition-transform", open && "rotate-180")} aria-hidden />
       </button>
       {open && (groups.length > 1 ? (
-        <div className="fixed inset-x-4 top-[4.25rem] z-50 mx-auto max-h-[calc(100dvh-5.5rem)] max-w-5xl animate-fade-up overflow-y-auto overscroll-contain rounded-2xl border border-line bg-ink-900/95 p-3 shadow-2xl backdrop-blur-xl">
+        <div className="fixed inset-x-4 top-[4.25rem] z-50 mx-auto max-h-[calc(100dvh-5.5rem)] max-w-5xl animate-fade-up overflow-y-auto overscroll-contain rounded-2xl border border-line bg-ink-900 p-3 shadow-2xl shadow-black/60">
           <div className="grid gap-x-2 gap-y-3 md:grid-cols-3">
             {groups.map(([group, links]) => (
               <div key={group} role="group" aria-label={group}>
@@ -74,7 +74,7 @@ function NavDropdown({ item, active }: { item: Extract<NavItem, { children: unkn
           </div>
         </div>
       ) : (
-        <div className="absolute left-1/2 top-full z-50 mt-3 w-[22rem] -translate-x-1/2 animate-fade-up rounded-2xl border border-line bg-ink-900/95 p-2 shadow-2xl backdrop-blur-xl">
+        <div className="absolute left-1/2 top-full z-50 mt-3 w-[22rem] -translate-x-1/2 animate-fade-up rounded-2xl border border-line bg-ink-900 p-2 shadow-2xl shadow-black/60">
           {item.children.map((l) => <MenuLink key={l.href} {...l} />)}
         </div>
       ))}
