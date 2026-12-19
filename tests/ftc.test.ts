@@ -93,3 +93,33 @@ test("every FTC lesson has a narrated video in every language and a poster", asy
     }
   }
 });
+
+test("every FTC lesson becomes a teacher plan whose steps add up, in every language", async () => {
+  const { buildLessonPlan, planToMarkdown } = await import("../lib/ftc/lesson-plan.ts");
+  const { teachMessages } = await import("../lib/i18n/messages/teach.ts");
+  for (const loc of LOCALES) {
+    for (const l of FTC_LESSONS) {
+      const p = buildLessonPlan(l, loc, teachMessages[loc]);
+      assert.ok(p.objectives.length >= 2 && p.objectives.every((o) => o.trim()), `${l.id}/${loc}: objectives`);
+      assert.ok(p.steps.length >= 3, `${l.id}: needs at least 3 timed steps`);
+      assert.ok(p.steps.every((s) => s.minutes > 0), `${l.id}: every step has time`);
+      assert.equal(p.totalMinutes, p.steps.reduce((s, x) => s + x.minutes, 0));
+      assert.equal(new Set(p.steps.map((s) => s.key)).size, p.steps.length);
+      assert.equal(p.questions.length, l.questions.length);
+      assert.ok(p.questions.every((q) => q.answer), `${l.id}: every question has its answer`);
+      assert.equal(p.materials.includes(teachMessages[loc].material.androidStudio), l.code?.lang === "java");
+      const md = planToMarkdown(p, teachMessages[loc]);
+      assert.ok(md.startsWith(`# ${p.title}`) && md.includes(teachMessages[loc].note));
+    }
+  }
+  const withRelated = buildLessonPlan(FTC_LESSONS[0], "en", teachMessages.en, [{ title: "Motors", href: "/lab/motors" }]);
+  assert.equal(withRelated.steps.at(-1)?.key, "extension");
+});
+
+test("the development timeline is newest first, with unique pull request numbers", async () => {
+  const { TIMELINE } = await import("../content/timeline.ts");
+  assert.ok(TIMELINE.length > 0);
+  assert.equal(new Set(TIMELINE.map((e) => e.number)).size, TIMELINE.length);
+  for (let i = 1; i < TIMELINE.length; i++) assert.ok(TIMELINE[i - 1].date >= TIMELINE[i].date, `timeline order at #${TIMELINE[i].number}`);
+  assert.ok(TIMELINE.every((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.date) && e.title.trim()));
+});

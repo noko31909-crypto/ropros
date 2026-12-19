@@ -50,6 +50,9 @@ export const aboutMessages = defineMessages({
       ],
     } satisfies Block,
     repoLink: "Source code on GitHub",
+    timelineTitle: "Development timeline",
+    timelineLead: "Every change merged into the site, newest first, from the public pull requests on GitHub. Titles are kept as written, in English.",
+    timelineCount: (n: number) => `${n} changes`,
     ai: {
       title: "AI-assisted development",
       body: [
@@ -109,6 +112,9 @@ export const aboutMessages = defineMessages({
       ],
     } satisfies Block,
     repoLink: "Исходный код на GitHub",
+    timelineTitle: "История разработки",
+    timelineLead: "Все изменения сайта, от новых к старым, по открытым pull request на GitHub. Названия оставлены как есть, на английском.",
+    timelineCount: (n: number) => `Изменений: ${n}`,
     ai: {
       title: "Разработка с помощью ИИ",
       body: [
@@ -168,6 +174,9 @@ export const aboutMessages = defineMessages({
       ],
     } satisfies Block,
     repoLink: "GitHub-тағы бастапқы код",
+    timelineTitle: "Әзірлеу тарихы",
+    timelineLead: "Сайттағы барлық өзгерістер, жаңадан ескіге қарай, GitHub-тағы ашық pull request-тер бойынша. Атаулары жазылғандай, ағылшынша қалдырылды.",
+    timelineCount: (n: number) => `${n} өзгеріс`,
     ai: {
       title: "ЖИ көмегімен әзірлеу",
       body: [

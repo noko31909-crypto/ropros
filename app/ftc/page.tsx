@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Award, Calculator, Clock, FlaskConical, Info, ListChecks, PlayCircle, Printer } from "lucide-react";
+import { ArrowRight, Award, Calculator, Clock, FlaskConical, Info, ListChecks, NotebookPen, PlayCircle, Printer } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { AcademyProgress, LessonTick } from "@/components/ftc/lesson-ticks";
 import { SaveOffline } from "@/components/offline/save-offline";
@@ -8,6 +8,7 @@ import { offlineMessages } from "@/lib/i18n/messages/offline";
 import { getLocale } from "@/lib/i18n/server";
 import { ftcMessages } from "@/lib/i18n/messages/ftc";
 import { ftcExtraMessages } from "@/lib/i18n/messages/ftc-extra";
+import { teachMessages } from "@/lib/i18n/messages/teach";
 import { FTC_LESSONS, FTC_LEVELS } from "@/content/ftc";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,6 +21,7 @@ export default async function FtcAcademyPage() {
   const t = ftcMessages[locale];
   const x = ftcExtraMessages[locale];
   const o = offlineMessages[locale];
+  const tt = teachMessages[locale];
   return (
     <>
       <header className="relative overflow-hidden border-b border-line">
@@ -38,7 +40,7 @@ export default async function FtcAcademyPage() {
       </header>
 
       <Container className="py-10 sm:py-14">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Link href="/lab" className="group flex gap-4 rounded-[28px] border border-line bg-ink-850 p-5 hover:border-accent/40">
             <FlaskConical className="h-6 w-6 shrink-0 text-accent" aria-hidden />
             <span><span className="block font-semibold text-fg group-hover:text-accent">{t.labTitle}</span><span className="mt-1 block text-sm text-fg-muted">{t.labBody}</span></span>
@@ -46,6 +48,10 @@ export default async function FtcAcademyPage() {
           <Link href="/ftc/tools" className="group flex gap-4 rounded-[28px] border border-line bg-ink-850 p-5 hover:border-accent/40">
             <Calculator className="h-6 w-6 shrink-0 text-accent" aria-hidden />
             <span><span className="block font-semibold text-fg group-hover:text-accent">{t.toolsTitle}</span><span className="mt-1 block text-sm text-fg-muted">{t.toolsBody}</span></span>
+          </Link>
+          <Link href="/ftc/teach" className="group flex gap-4 rounded-[28px] border border-line bg-ink-850 p-5 hover:border-accent/40">
+            <NotebookPen className="h-6 w-6 shrink-0 text-accent" aria-hidden />
+            <span><span className="block font-semibold text-fg group-hover:text-accent">{tt.cardTitle}</span><span className="mt-1 block text-sm text-fg-muted">{tt.cardBody}</span></span>
           </Link>
         </div>
 
