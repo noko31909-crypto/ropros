@@ -7,6 +7,7 @@ import { Journey } from "@/components/first/journey";
 import { HelpRequest } from "@/components/first/help-request";
 import { getLocale } from "@/lib/i18n/server";
 import { firstMessages } from "@/lib/i18n/messages/first";
+import { fllMessages } from "@/lib/i18n/messages/fll";
 import { OFFICIAL } from "@/lib/ftc/official";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,7 +24,8 @@ function Ext({ href, children }: { href: string; children: string }) {
 }
 
 export default async function FirstJourneyPage() {
-  const t = firstMessages[await getLocale()];
+  const locale = await getLocale();
+  const t = firstMessages[locale], fll = fllMessages[locale];
   return (
     <>
       <header className="relative overflow-hidden border-b border-line">
@@ -52,6 +54,13 @@ export default async function FirstJourneyPage() {
             );
           })}
         </ol>
+        <Link href="/fll/simulator" className="group mt-3 flex flex-col rounded-[28px] border border-line bg-ink-850 p-5 hover:border-accent/40 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+          <span>
+            <span className="text-lg font-semibold text-fg group-hover:text-accent">{fll.firstCard}</span>
+            <span className="mt-1 block text-sm text-fg-muted">{fll.firstCardBody}</span>
+          </span>
+          <span aria-hidden className="mt-3 font-semibold text-accent sm:mt-0">→</span>
+        </Link>
 
         <section aria-labelledby="quiz" className="mt-16">
           <h2 id="quiz" className="text-2xl font-semibold text-fg sm:text-3xl">{t.quizTitle}</h2>

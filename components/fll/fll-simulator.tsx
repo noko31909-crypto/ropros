@@ -1,0 +1,233 @@
+"use client";
+
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { CheckCircle2, Circle, Pause, Play, RotateCcw } from "lucide-react";
+import { useMessages } from "@/components/i18n/locale-provider";
+import { buttonClass } from "@/components/ui/button";
+import { fllMessages, missionName } from "@/lib/i18n/messages/fll";
+import { FllSim, MATCH_S, compile } from "@/lib/fll/sim/run";
+import type { PyErr } from "@/lib/fll/sim/py";
+import { FLL_EXAMPLES } from "@/lib/fll/sim/examples";
+import { sensorAt } from "@/lib/fll/sim/missions";
+import { FLL_CAMERA_MODES, type FllCameraMode } from "@/lib/fll/sim/scene";
+import { PORTS } from "@/lib/fll/sim/robot";
+import { PythonEditor } from "./python-editor";
+import { TableView, type TableState } from "./table-view";
+
+type UiStatus = "ready" | "running" | "paused" | "done" | "timeup" | "error";
+const fill = (tpl: string, args: (string | number)[]) => tpl.replace(/\{(\d)\}/g, (_, i: string) => String(args[Number(i)] ?? ""));
+const clock = (s: number) => { const t = Math.max(0, Math.ceil(s)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
+const blank = () => new FllSim([]);
+
+export function FllSimulator() {
+  const t = useMessages(fllMessages);
+  const ids = { ex: useId(), code: useId(), speed: useId(), cam: useId(), lite: useId() };
+  const first = FLL_EXAMPLES[0]!;
+  const [example, setExample] = useState(first.id);
+  const [code, setCode] = useState(first.code);
+  const [speed, setSpeed] = useState(1);
+  const [status, setStatus] = useState<UiStatus>("ready");
+  const [error, setError] = useState<PyErr | null>(null);
+  const [, setFrame] = useState(0);
+  const [camera, setCamera] = useState<FllCameraMode>("broadcast");
+  const [lite, setLite] = useState(false);
+  const sim = useRef<FllSim>(blank());
+  const raf = useRef<number | null>(null);
+  const last = useRef(0);
+  const lastUi = useRef(0);
+  const draw = useRef<(() => void) | null>(null);
+  const dirty = useRef(true);
+  const speedRef = useRef(1);
+  speedRef.current = speed;
+  const statusRef = useRef<UiStatus>("ready");
+  statusRef.current = status;
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator.hardwareConcurrency ?? 8) <= 2) setLite(true);
+    const id = new URLSearchParams(window.location.search).get("example");
+    const ex = FLL_EXAMPLES.find((e) => e.id === id);
+    if (ex) { setExample(ex.id); setCode(ex.code); }
+  }, []);
+
+  const fresh = useCallback(() => {
+    sim.current = blank();
+    setStatus("ready"); setError(null); setFrame((f) => f + 1); dirty.current = true;
+  }, []);
+
+  // One loop: advances the program while it runs, lets the robot and mission animations settle, redraws on change.
+  useEffect(() => {
+    const loop = (now: number) => {
+      const s = sim.current;
+      const dt = Math.min(50, now - last.current) * speedRef.current;
+      last.current = now;
+      let changed = false;
+      if (statusRef.current !== "paused") {
+        if (s.status === "running") {
+          s.advance(dt);
+          changed = true;
+          if (s.status !== "running") { if (s.status === "error") setError(s.error ?? null); setStatus(s.status); }
+        } else if (s.moving) { s.coast(dt); changed = true; }
+      }
+      if (changed || dirty.current) { draw.current?.(); dirty.current = false; }
+      if (changed && now - lastUi.current > 120) { lastUi.current = now; setFrame((f) => f + 1); }
+      raf.current = requestAnimationFrame(loop);
+    };
+    last.current = performance.now();
+    raf.current = requestAnimationFrame(loop);
+    return () => { if (raf.current !== null) cancelAnimationFrame(raf.current); };
+  }, []);
+
+  useEffect(() => {
+    const away = () => { if (statusRef.current === "running") setStatus("paused"); };
+    const vis = () => { if (document.hidden) away(); };
+    window.addEventListener("blur", away); document.addEventListener("visibilitychange", vis);
+    return () => { window.removeEventListener("blur", away); document.removeEventListener("visibilitychange", vis); };
+  }, []);
+
+  useEffect(() => { dirty.current = true; }, [camera, lite]);
+
+  const run = () => {
+    const c = compile(code);
+    if (!c.ok) { setError(c.error); setStatus("error"); sim.current = blank(); setFrame((f) => f + 1); dirty.current = true; return; }
+    sim.current = new FllSim(c.program);
+    sim.current.advance(0);
+    if (sim.current.status === "error") { setError(sim.current.error ?? null); setStatus("error"); }
+    else if (sim.current.status !== "running") setStatus(sim.current.status);
+    else { setError(null); setStatus("running"); }
+    dirty.current = true;
+    last.current = performance.now();
+  };
+  const pickExample = (id: string) => {
+    const ex = FLL_EXAMPLES.find((e) => e.id === id);
+    if (!ex) return;
+    setExample(id); setCode(ex.code); fresh();
+  };
+
+  const s = sim.current;
+  const w = s.world;
+  const pose = s.robot.pose;
+  const left = MATCH_S - s.timeMs / 1000;
+  const hud = { clock: clock(left), points: s.points, label: t.practice };
+  const hudRef = useRef(hud);
+  hudRef.current = hud;
+  const scene = (): TableState => {
+    const cur = sim.current;
+    return { world: cur.world, pose: cur.robot.pose, motors: cur.robot.motors.map((m) => m.pos), hud: hudRef.current };
+  };
+  const [sx, sy] = s.robot.sensorXY();
+  const reading = sensorAt(sx, sy);
+  const errText = error ? fill(t.errors[error.code], error.code === "unknownName" ? [error.args[0] ?? "", error.args[1] === "import" ? t.importHint : ""] : error.args) : "";
+  const field = "h-11 w-full rounded-xl border border-line bg-ink-900 px-3 text-fg focus:border-accent focus:outline-none";
+  const label = "block text-sm text-fg-muted";
+
+  return (
+    <div className="mt-8">
+      <div className="grid gap-3 rounded-[28px] border border-line bg-ink-850 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
+        <div className="sm:col-span-2">
+          <label htmlFor={ids.ex} className={label}>{t.examplesLabel}</label>
+          <select id={ids.ex} value={example} onChange={(e) => pickExample(e.target.value)} className={`mt-1 ${field}`}>
+            {FLL_EXAMPLES.map((ex) => <option key={ex.id} value={ex.id}>{t.examples[ex.id] ?? ex.id}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor={ids.speed} className={label}>{t.speed}</label>
+          <select id={ids.speed} value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className={`mt-1 ${field}`}>
+            <option value={1}>1×</option><option value={2}>2×</option><option value={4}>4×</option>
+          </select>
+        </div>
+        <div>
+          <label htmlFor={ids.cam} className={label}>{t.camera}</label>
+          <select id={ids.cam} value={camera} onChange={(e) => setCamera(e.target.value as FllCameraMode)} className={`mt-1 ${field}`}>
+            {FLL_CAMERA_MODES.map((m) => <option key={m} value={m}>{t.cameras[m]}</option>)}
+          </select>
+        </div>
+        <p className="text-xs text-fg-subtle sm:col-span-2 lg:col-span-4">{t.reviewed}</p>
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="order-2 lg:order-1">
+          <label htmlFor={ids.code} className="block font-semibold text-fg">{t.editor}</label>
+          <p className="mt-1 text-xs text-fg-subtle">{t.editorHint}</p>
+          <PythonEditor id={ids.code} value={code} onChange={setCode} onRun={run} errorLine={error?.line || undefined} describedBy={error ? `${ids.code}-err` : undefined} />
+          {error && (
+            <p id={`${ids.code}-err`} role="alert" className="mt-2 rounded-2xl border border-accent/50 bg-accent-soft px-4 py-3 font-mono text-sm text-fg">
+              {error.line > 0 && <span className="font-semibold">{fill(t.line, [error.line])}: </span>}{errText}
+            </p>
+          )}
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <section aria-labelledby={`${ids.code}-con`} className="rounded-[20px] border border-line bg-ink-850 p-4">
+              <h3 id={`${ids.code}-con`} className="text-sm font-semibold text-fg">{t.console}</h3>
+              {s.console.length > 0
+                ? <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap font-mono text-xs leading-5 text-signal">{s.console.slice(-40).join("\n")}</pre>
+                : <p className="mt-2 text-xs text-fg-subtle">{t.consoleEmpty}</p>}
+            </section>
+            <section aria-labelledby={`${ids.code}-state`} className="rounded-[20px] border border-line bg-ink-850 p-4">
+              <h3 id={`${ids.code}-state`} className="text-sm font-semibold text-fg">{t.state}</h3>
+              <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-xs text-fg-muted">
+                <dt>{t.x} / {t.y}</dt><dd className="text-fg">{Math.round(pose.x * 1000)} / {Math.round(pose.y * 1000)} mm</dd>
+                <dt>{t.yaw}</dt><dd className="text-fg">{s.robot.yawDeci()}</dd>
+                {s.robot.motors.map((m, i) => (
+                  <div key={i} className="contents"><dt>{t.encoders} {PORTS[i]}</dt><dd className="text-fg">{Math.round(m.pos)}°</dd></div>
+                ))}
+                <dt>{t.sensor}</dt><dd className="text-fg">{t.colors[String(reading.color)]} · {t.reflection} {reading.reflection}</dd>
+              </dl>
+            </section>
+          </div>
+          <section aria-labelledby={`${ids.code}-robot`} className="mt-4 rounded-[20px] border border-line bg-ink-850 p-4">
+            <h3 id={`${ids.code}-robot`} className="text-sm font-semibold text-fg">{t.robotTitle}</h3>
+            <p className="mt-2 text-xs leading-5 text-fg-muted">{t.robotDesc}</p>
+          </section>
+        </div>
+
+        <div className="order-1 lg:order-2">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label htmlFor={ids.lite} className="flex h-11 items-center gap-2 text-sm text-fg-muted">
+              <input id={ids.lite} type="checkbox" checked={lite} onChange={(e) => setLite(e.target.checked)} className="h-4 w-4 accent-[#ff169d]" />
+              {t.lite}
+            </label>
+          </div>
+          <div role="group" aria-label={`${t.field}. ${t.fieldDesc}`} className="relative mt-1 rounded-[24px] border border-line bg-ink-900 p-2">
+            <TableView scene={scene} mode={camera} lite={lite} label={t.fieldDesc} drawRef={draw} onOrbit={() => setCamera("orbit")} />
+            <div aria-hidden className="pointer-events-none absolute left-4 top-4 flex flex-wrap gap-2 font-mono text-xs">
+              <span className="rounded-full bg-ink-950/80 px-3 py-1 text-fg">{clock(left)}</span>
+              <span className="rounded-full bg-ink-950/80 px-3 py-1 text-signal">{s.points}</span>
+            </div>
+          </div>
+          <p className="mt-2 text-xs text-fg-subtle">{t.viewHint}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={run} className={buttonClass("primary")}><Play aria-hidden />{t.run}</button>
+            {status === "running" && <button type="button" onClick={() => setStatus("paused")} className={buttonClass("secondary")}><Pause aria-hidden />{t.pause}</button>}
+            {status === "paused" && <button type="button" onClick={() => { last.current = performance.now(); setStatus("running"); }} className={buttonClass("secondary")}><Play aria-hidden />{t.resume}</button>}
+            <button type="button" onClick={fresh} className={buttonClass("ghost")}><RotateCcw aria-hidden />{t.reset}</button>
+          </div>
+          <p className="mt-3 text-sm text-fg-muted" role="status" aria-live="polite">{t.status[status]}</p>
+
+          <section aria-labelledby={`${ids.code}-m`} className="mt-4 rounded-[20px] border border-line bg-ink-850 p-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 id={`${ids.code}-m`} className="text-sm font-semibold text-fg">{t.missionsTitle}</h3>
+              <p className="font-mono text-xs text-signal">{t.clock} {clock(left)} · {t.practice}: {s.points}</p>
+            </div>
+            <ul className="mt-3 grid gap-1.5 text-xs sm:grid-cols-2">
+              {w.missions.map((m) => {
+                const avoidLive = m.def.kind === "avoid" && !w.finished;
+                return (
+                  <li key={m.def.id} className="flex items-start gap-2">
+                    {m.done ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-signal" aria-hidden /> : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-fg-subtle" aria-hidden />}
+                    <span className="min-w-0">
+                      <span className="font-mono text-fg-subtle">{String(m.def.id).padStart(2, "0")}</span>{" "}
+                      <span className="text-fg">{missionName(m.def.id)}</span>{" "}
+                      <span className="text-fg-muted">— {avoidLive ? (m.touched ? t.touched : t.intact) : m.done ? t.done : t.open}</span>
+                      <span className="block text-fg-subtle">{t.kinds[m.def.kind]}{m.def.dock ? ` · ${t.dock[m.def.dock]}` : ""}</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mt-3 text-xs leading-5 text-fg-subtle">{t.missionsNote}</p>
+            <p className="mt-2 text-xs leading-5 text-fg-subtle">{t.omitted}</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
