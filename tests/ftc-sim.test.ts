@@ -86,7 +86,7 @@ test("a runtime error stops the robot and reports the line", () => {
 
 /* ---------- 3D practice arena ---------- */
 import {
-  Arena, BALL_COUNTS, FIELD_IN, FLIP_THRESHOLD, FLOWER_IN, HIVE_BASE, HIVE_FRAME_IN, IN, LAUNCH_ANGLE_DEG, LAUNCH_HEIGHT_M, START_POSES, TILE_COUNT,
+  Arena, BALL_COUNTS, CELL_IN, FIELD_IN, FLIP_THRESHOLD, FLOWER_IN, HIVE_BASE, HIVE_FRAME_IN, IN, LAUNCH_ANGLE_DEG, LAUNCH_HEIGHT_M, START_POSES, TILE_COUNT,
   analyticRange, cellFrame, launchSpeed, upSide,
 } from "../lib/ftc/sim/arena.ts";
 import { FIELD_M, ROBOT_M } from "../lib/ftc/sim/robot.ts";
@@ -143,8 +143,10 @@ test("a HIVE flips after the threshold number of balls lands in its upper CELL",
   const free = arena.balls.filter((b) => b.state === "free" && b.kind === "pollen").slice(0, FLIP_THRESHOLD);
   for (const [i, b] of free.entries()) {
     const f = cellFrame(red, side);
-    b.p = [f.base[0] + (i - 1) * 0.06, f.base[1] + f.axis[1] * 0.5, f.base[2] + f.axis[2] * 0.5];
-    b.v = [0, 0, 0];
+    // Just outside the opening, moving in through it.
+    const w = CELL_IN.long * IN + 0.05, v = 0.12;
+    b.p = [f.base[0] + (i - 1) * 0.06, f.base[1] + f.axis[1] * w + f.up[1] * v, f.base[2] + f.axis[2] * w + f.up[2] * v];
+    b.v = [0, -f.axis[1] * 1.5, -f.axis[2] * 1.5];
     arena.wake();
     for (let k = 0; k < 400 && b.state === "free"; k++) arena.step(sim, 0.005);
     if (i < FLIP_THRESHOLD - 1) assert.equal(upSide(red), side);
@@ -153,6 +155,31 @@ test("a HIVE flips after the threshold number of balls lands in its upper CELL",
   assert.equal(upSide(red), -side);
   for (let k = 0; k < 400; k++) arena.step(sim, 0.005);
   assert.ok(Math.abs(red.phi - red.target) < 1e-6 && Math.sign(red.phi) === -side);
+});
+
+test("the CELL tipped up sits on the arm and opens outwards, at the manual's heights", () => {
+  const red = new Arena(0).hives[0];
+  const up = cellFrame(red, upSide(red)), down = cellFrame(red, -upSide(red) as 1 | -1);
+  const z = (f: typeof up, v: number, w: number) => (f.base[2] + f.up[2] * v + f.axis[2] * w) / IN;
+  // Figure 9-10: opening from about 53.5 in to 65.6 in above the TILES; lowest point of the HIVE about 30.6 in.
+  assert.ok(Math.abs(z(up, 0, CELL_IN.long * IN) - 53.5) < 1.5, `opening bottom ${z(up, 0, CELL_IN.long * IN)}`);
+  assert.ok(Math.abs(z(up, CELL_IN.tall * IN, CELL_IN.long * IN) - 65.6) < 1.5, `opening top ${z(up, CELL_IN.tall * IN, CELL_IN.long * IN)}`);
+  assert.ok(Math.abs(z(down, 0, CELL_IN.long * IN) - 30.6) < 2, `lowest ${z(down, 0, CELL_IN.long * IN)}`);
+  assert.ok(up.axis[2] > 0.4 && down.axis[2] < -0.4, "upper opening faces up, lower one faces down");
+  // Red starts with its upper CELL towards the audience, where the red robot starts.
+  assert.equal(upSide(red), -1);
+});
+
+test("a ball hitting a CELL from the closed side bounces off and does not score", () => {
+  const arena = new Arena(0);
+  const sim = new Simulation(cfg(), [], 30, { start: START_POSES.auto, world: arena });
+  const red = arena.hives[0], f = cellFrame(red, upSide(red));
+  const b = arena.balls.find((q) => q.state === "free")!;
+  const top = [f.base[0], f.base[1] + f.up[1] * 0.6 + f.axis[1] * 0.15, f.base[2] + f.up[2] * 0.6 + f.axis[2] * 0.15];
+  b.p = [top[0]!, top[1]!, top[2]!]; b.v = [0, 0, -0.5];
+  arena.wake();
+  for (let k = 0; k < 600; k++) arena.step(sim, 0.005);
+  assert.equal(arena.points.hive, 0);
 });
 
 test("intake and launcher bindings compile and the auto-launch example scores", () => {

@@ -1,6 +1,6 @@
 /** Builds the low-poly BIOBUZZ practice arena for the software renderer. All geometry is our own approximation. */
 import {
-  ALLIANCE_AREA_IN, Arena, CELL_IN, FIELD_IN, FLOWER_IN, GARDENS, HIVE_ARM_IN, HIVE_BASE, HIVE_FRAME_IN, IN, LOADING_ZONES,
+  ALLIANCE_AREA_IN, ARM_DROP_IN, Arena, CELL_IN, FIELD_IN, FLOWER_IN, GARDENS, HIVE_ARM_IN, HIVE_BASE, HIVE_FRAME_IN, IN, LOADING_ZONES,
   ROBOT_H_IN, TILE_IN, WALL_H_IN, cellFrame, type Ball, type Hive,
 } from "./arena.ts";
 import { beam, box, disc, meshFaces, ring, type Camera, type Face, type RGB, type Sprite, type V3 } from "./render3d.ts";
@@ -71,24 +71,32 @@ export function flowerFaces(f: { x: number; y: number; wall: [number, number] },
 function hiveFaces(h: Hive): Face[] {
   const out: Face[] = [];
   const col = h.alliance === "red" ? COLORS.red : COLORS.blue;
-  const c = Math.cos(h.phi), s = Math.sin(h.phi), half = (HIVE_ARM_IN / 2) * IN, pz = HIVE_FRAME_IN.pivot * IN;
-  out.push(...beam([h.x, C - half * c, pz - half * s], [h.x, C + half * c, pz + half * s], 2 * IN, COLORS.arm));
+  const c = Math.cos(h.phi), s = Math.sin(h.phi), pz = HIVE_FRAME_IN.pivot * IN;
+  const at = (ly: number, lz: number): V3 => [h.x, C + ly * c - lz * s, pz + ly * s + lz * c];
+  const end = (HIVE_ARM_IN / 2) * IN, knee = 4 * IN, drop = -ARM_DROP_IN * IN;
+  for (const sd of [-1, 1]) {
+    out.push(...beam(at(0, 0), at(sd * knee, drop), 1.6 * IN, COLORS.arm));
+    out.push(...beam(at(sd * knee, drop), at(sd * end, drop), 1.6 * IN, COLORS.arm));
+  }
+  const W = (CELL_IN.wide / 2) * IN, V1 = CELL_IN.wall * IN, V2 = CELL_IN.tall * IN, D = CELL_IN.long * IN;
+  const pent: [number, number][] = [[-W, 0], [W, 0], [W, V1], [0, V2], [-W, V1]];
   for (const cell of h.cells) {
     const fr = cellFrame(h, cell.side);
-    const W = (CELL_IN.wide / 2) * IN, L = (CELL_IN.long / 2) * IN, D = CELL_IN.deep * IN;
-    const P = (u: number, a: number, w: number): V3 => [fr.base[0] + u, fr.base[1] + fr.along[1] * a + fr.axis[1] * w, fr.base[2] + fr.along[2] * a + fr.axis[2] * w];
-    const q = (a: V3, b: V3, d: V3, e: V3, color: RGB, alpha = 0.92): Face => ({ pts: [a, b, d, e], color, alpha, twoSided: true });
-    out.push(q(P(-W, -L, 0), P(W, -L, 0), P(W, L, 0), P(-W, L, 0), col, 1));
-    out.push(q(P(-W, -L, 0), P(W, -L, 0), P(W, -L, D), P(-W, -L, D), col));
-    out.push(q(P(-W, L, 0), P(W, L, 0), P(W, L, D), P(-W, L, D), col));
-    out.push(q(P(-W, -L, 0), P(-W, L, 0), P(-W, L, D), P(-W, -L, D), col, 0.75));
-    out.push(q(P(W, -L, 0), P(W, L, 0), P(W, L, D), P(W, -L, D), col, 0.75));
-    // AprilTag cluster on the underside of the CELL bottom.
-    const tw = 1.6 * IN;
+    const P = (u: number, v: number, w: number): V3 => [fr.base[0] + u, fr.base[1] + fr.up[1] * v + fr.axis[1] * w, fr.base[2] + fr.up[2] * v + fr.axis[2] * w];
+    out.push({ pts: [P(-W, 0, 0), P(W, 0, 0), P(W, 0, D), P(-W, 0, D)], color: [226, 226, 232], twoSided: true });
+    for (let i = 1; i < pent.length; i++) {
+      const [u0, v0] = pent[i]!, [u1, v1] = pent[(i + 1) % pent.length]!;
+      out.push({ pts: [P(u0, v0, 0), P(u1, v1, 0), P(u1, v1, D), P(u0, v0, D)], color: col, alpha: 0.45, twoSided: true });
+    }
+    // Closed inner end (solid pentagon) and the open outer end drawn as a frame only.
+    out.push({ pts: pent.map(([u, v]) => P(u, v, 0)), color: col, alpha: 0.6, twoSided: true });
+    out.push({ pts: pent.map(([u, v]) => P(u, v, D)), color: col, alpha: 0.08, twoSided: true });
+    // AprilTag cluster under the floor.
+    const tw = 1.6 * IN, o = -0.004;
     cell.tags.forEach((_, i) => {
-      const u = (i - 1.5) * 4.4 * IN, o = -0.004;
-      out.push({ pts: [P(u - tw, -tw, o), P(u + tw, -tw, o), P(u + tw, tw, o), P(u - tw, tw, o)], color: COLORS.white, twoSided: true, edge: false });
-      out.push({ pts: [P(u - tw * 0.55, -tw * 0.55, o * 2), P(u + tw * 0.55, -tw * 0.55, o * 2), P(u + tw * 0.55, tw * 0.55, o * 2), P(u - tw * 0.55, tw * 0.55, o * 2)], color: COLORS.black, twoSided: true, edge: false });
+      const u = (i - 1.5) * 4.4 * IN, m = D / 2;
+      out.push({ pts: [P(u - tw, o, m - tw), P(u + tw, o, m - tw), P(u + tw, o, m + tw), P(u - tw, o, m + tw)], color: COLORS.white, twoSided: true, edge: false });
+      out.push({ pts: [P(u - tw * 0.55, o * 2, m - tw * 0.55), P(u + tw * 0.55, o * 2, m - tw * 0.55), P(u + tw * 0.55, o * 2, m + tw * 0.55), P(u - tw * 0.55, o * 2, m + tw * 0.55)], color: COLORS.black, twoSided: true, edge: false });
     });
   }
   return out;
@@ -163,7 +171,7 @@ export function sceneSprites(arena: Arena, pose: Pose, model?: RobotModel | null
   for (const h of arena.hives) {
     const fr = cellFrame(h, h.target >= 0 ? 1 : -1);
     const r = 1.6 * IN;
-    for (let i = 0; i < Math.min(h.count, 3); i++) sprites.push({ p: [fr.base[0] + (i - 1) * 2.2 * r, fr.base[1] + fr.axis[1] * r, fr.base[2] + fr.axis[2] * r], r, color: COLORS.pollen });
+    for (let i = 0; i < Math.min(h.count, 3); i++) sprites.push({ p: [fr.base[0] + (i - 1) * 2.2 * r, fr.base[1] + (fr.axis[1] + fr.up[1]) * r, fr.base[2] + (fr.axis[2] + fr.up[2]) * r], r, color: COLORS.pollen });
   }
   return { sprites, shadows };
 }

@@ -3,7 +3,7 @@
  * (bleachers, driver-station tables, scoreboards, light rigs, banners) and the default robot. No FIRST logos or sponsors.
  */
 import {
-  ALLIANCE_AREA_IN, APRILTAG_IDS, CELL_IN, FIELD_IN, FLOWER_IN, GARDENS, HIVE_ARM_IN, HIVE_BASE, HIVE_FRAME_IN, IN, LOADING_ZONES,
+  ALLIANCE_AREA_IN, APRILTAG_IDS, ARM_DROP_IN, CELL_IN, FIELD_IN, FLOWER_IN, GARDENS, HIVE_ARM_IN, HIVE_BASE, HIVE_FRAME_IN, IN, LOADING_ZONES,
   TILE_IN, WALL_H_IN, cellFrame, type Arena, type Hive,
 } from "../arena.ts";
 import type { RGB, V3 } from "../render3d.ts";
@@ -264,30 +264,47 @@ export function buildHives(arena: Arena, opaque: MeshBuilder, glass: MeshBuilder
 
 function hive(h: Hive, b: MeshBuilder, glass: MeshBuilder) {
   const col = h.alliance === "red" ? PAL.red : PAL.blue;
-  const c = Math.cos(h.phi), s = Math.sin(h.phi), half = (HIVE_ARM_IN / 2) * IN, pz = HIVE_FRAME_IN.pivot * IN;
-  b.beam([h.x, C - half * c, pz - half * s], [h.x, C + half * c, pz + half * s], 2 * IN, PAL.alu, MAT.metal);
-  b.box([h.x, C, pz], [1.4 * IN, 1.4 * IN, 1.4 * IN], PAL.aluDark, MAT.metal);
+  const c = Math.cos(h.phi), s = Math.sin(h.phi), pz = HIVE_FRAME_IN.pivot * IN;
+  const at = (ly: number, lz: number): V3 => [h.x, C + ly * c - lz * s, pz + ly * s + lz * c];
+  // Arm: a raised V at the pivot (Figure 9-9), then a straight bar under each CELL out to its open end.
+  const end = (HIVE_ARM_IN / 2) * IN, knee = 4 * IN, drop = -ARM_DROP_IN * IN;
+  for (const sd of [-1, 1]) {
+    b.beam(at(0, 0), at(sd * knee, drop), 1.6 * IN, PAL.alu, MAT.metal);
+    b.beam(at(sd * knee, drop), at(sd * end, drop), 1.6 * IN, PAL.alu, MAT.metal);
+  }
+  b.box(at(0, 0), [1.4 * IN, 1.4 * IN, 1.4 * IN], PAL.aluDark, MAT.metal);
+  const W = (CELL_IN.wide / 2) * IN, V1 = CELL_IN.wall * IN, V2 = CELL_IN.tall * IN, D = CELL_IN.long * IN;
+  // Pentagon outline (u across, v up), anticlockwise seen from the opening.
+  const pent: [number, number][] = [[-W, 0], [W, 0], [W, V1], [0, V2], [-W, V1]];
   for (const cell of h.cells) {
     const fr = cellFrame(h, cell.side);
-    const W = (CELL_IN.wide / 2) * IN, L = (CELL_IN.long / 2) * IN, D = CELL_IN.deep * IN;
-    const P = (u: number, a: number, w: number): V3 => [fr.base[0] + u, fr.base[1] + fr.along[1] * a + fr.axis[1] * w, fr.base[2] + fr.along[2] * a + fr.axis[2] * w];
-    const tint: Color = [col[0], col[1], col[2], 0.5];
-    b.quad(P(-W, -L, 0), P(W, -L, 0), P(W, L, 0), P(-W, L, 0), col, MAT.plastic);
-    b.quad(P(-W, L, -0.006), P(W, L, -0.006), P(W, -L, -0.006), P(-W, -L, -0.006), [40, 40, 46], MAT.plastic);
-    glass.quad(P(-W, -L, 0), P(W, -L, 0), P(W, -L, D), P(-W, -L, D), tint, MAT.poly);
-    glass.quad(P(-W, L, 0), P(W, L, 0), P(W, L, D), P(-W, L, D), tint, MAT.poly);
-    glass.quad(P(-W, -L, 0), P(-W, L, 0), P(-W, L, D), P(-W, -L, D), [col[0], col[1], col[2], 0.38], MAT.poly);
-    glass.quad(P(W, -L, 0), P(W, L, 0), P(W, L, D), P(W, -L, D), [col[0], col[1], col[2], 0.38], MAT.poly);
-    const rim = 0.5 * IN;
-    b.beam(P(-W, -L, D), P(W, -L, D), rim, col, MAT.plastic); b.beam(P(-W, L, D), P(W, L, D), rim, col, MAT.plastic);
-    b.beam(P(-W, -L, D), P(-W, L, D), rim, col, MAT.plastic); b.beam(P(W, -L, D), P(W, L, D), rim, col, MAT.plastic);
-    // Illustrative AprilTag decals on the underside, readable from below.
+    const P = (u: number, v: number, w: number): V3 => [fr.base[0] + u, fr.base[1] + fr.up[1] * v + fr.axis[1] * w, fr.base[2] + fr.up[2] * v + fr.axis[2] * w];
+    const tint: Color = [col[0], col[1], col[2], 0.42];
+    // Floor: light top, dark underside carrying the tags.
+    b.quad(P(-W, 0, 0), P(W, 0, 0), P(W, 0, D), P(-W, 0, D), [226, 226, 232], MAT.plastic);
+    b.quad(P(-W, -0.006, D), P(W, -0.006, D), P(W, -0.006, 0), P(-W, -0.006, 0), [40, 40, 46], MAT.plastic);
+    // Clear side walls and roof along the tube.
+    for (let i = 1; i < pent.length; i++) {
+      const [u0, v0] = pent[i]!, [u1, v1] = pent[(i + 1) % pent.length]!;
+      glass.quad(P(u0, v0, 0), P(u1, v1, 0), P(u1, v1, D), P(u0, v0, D), tint, MAT.poly);
+    }
+    // Closed inner end; the outer end is the opening.
+    glass.quad(P(-W, 0, 0), P(W, 0, 0), P(W, V1, 0), P(-W, V1, 0), tint, MAT.poly);
+    glass.tri(P(-W, V1, 0), P(W, V1, 0), P(0, V2, 0), tint, MAT.poly);
+    // Alliance-coloured pentagon frames at both ends, as in Figure 9-11.
+    const rim = 0.7 * IN;
+    for (const w of [0, D]) for (let i = 0; i < pent.length; i++) {
+      const [u0, v0] = pent[i]!, [u1, v1] = pent[(i + 1) % pent.length]!;
+      b.beam(P(u0, v0, w), P(u1, v1, w), rim, col, MAT.plastic);
+    }
+    for (const [u, v] of pent) b.beam(P(u, v, 0), P(u, v, D), 0.35 * IN, col, MAT.plastic);
+    // Illustrative AprilTag decals under the floor, readable from below.
     const tw = 1.7 * IN;
-    const right = cross(fr.axis, fr.along), up = fr.along;
+    const right = cross(fr.axis, fr.up);
     cell.tags.forEach((id, i) => {
       const u = (i - 1.5) * 4.6 * IN;
-      const ctr = P(u, 0, -0.008);
-      facingQuad(b, [ctr[0] + 0, ctr[1] - fr.axis[1] * 0.001, ctr[2] - fr.axis[2] * 0.001], right, up, tw * 2, tw * 2, PAL.white, MAT.tag, atlasRect(Math.max(0, APRILTAG_IDS.indexOf(id))));
+      const ctr = P(u, -0.008, D / 2);
+      facingQuad(b, ctr, right, fr.axis, tw * 2, tw * 2, PAL.white, MAT.tag, atlasRect(Math.max(0, APRILTAG_IDS.indexOf(id))));
     });
   }
 }

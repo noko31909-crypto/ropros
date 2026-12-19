@@ -133,14 +133,14 @@ waitForStart();
 imu.resetYaw();
 left.setPower(-0.3);
 right.setPower(0.3);
-while (opModeIsActive() && imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES) < 54) {
+while (opModeIsActive() && imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES) < 40) {
   idle();
 }
 left.setPower(0);
 right.setPower(0);
 sleep(500);
 
-launcher.setPower(0.45);
+launcher.setPower(0.4);
 launcher.fire();
 sleep(800);
 launcher.fire();
