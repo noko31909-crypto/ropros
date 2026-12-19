@@ -67,7 +67,7 @@ export default async function HomePage() {
         <div className="pointer-events-none absolute inset-0 bg-grid [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
         <div className="pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[900px] -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" />
         <Container>
-          <div className="relative grid items-center gap-10 py-10 sm:gap-14 sm:py-32 lg:grid-cols-[1.15fr_1fr]">
+          <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-10 py-10 sm:gap-14 sm:py-32 lg:grid-cols-[1.15fr_1fr]">
             <div className="animate-fade-up">
               <p className="inline-flex items-center gap-2 rounded-full border border-line bg-ink-900 px-3 py-1 font-mono text-xs text-fg-muted">
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" />{t.eyebrow(CATALOG_COUNTS.builds, CATALOG_COUNTS.robotics)}

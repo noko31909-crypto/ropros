@@ -11,6 +11,7 @@ type Msgs = {
   state: string; x: string; y: string; heading: string; time: string; encoders: string;
   status: Record<"ready" | "running" | "paused" | "done" | "timeup" | "error", string>;
   field: string; fieldDesc: string; keys: string; gamepadOn: string;
+  touch: { title: string; hint: string; drive: string; turn: string; launch: string; intake: string };
   trademark: string; camera: string; cameras: Record<"driverRed" | "driverBlue" | "overhead" | "follow" | "orbit" | "broadcast", string>;
   lite: string; matchAuto: string; phase: Record<"auto" | "teleop", string>; clock: string; viewHint: string;
   fieldState: string; practice: string; held: string; intake: string; on: string; off: string; launcher: string;
@@ -36,6 +37,7 @@ const en: Msgs = {
   field: "3D practice arena", fieldDesc: "A 3D view of a 144 × 144 in field (6 × 6 tiles) with the HIVE in the centre, four FLOWERS at the walls and the red and blue loading zones. The red robot starts on the red (left) side. The panels next to the view list the same information as text.",
   keys: "TeleOp: click the field, then W/S or ↑/↓ = drive, A/D or ←/→ = strafe (turn on a tank robot), Q/E = rotate, Space = launch (right trigger), F = intake on/off (A button), 1–4 = A/B/X/Y. A gamepad also works: left stick drive, right stick turn, RT launch, A intake.",
   gamepadOn: "Gamepad connected",
+  touch: { title: "Touch gamepad", hint: "Left stick drives, right stick turns. Hold Launch to shoot; A switches the intake.", drive: "Left stick: drive", turn: "Right stick: turn", launch: "Launch", intake: "A: intake" },
   trademark: "Unofficial practice simulator. BIOBUZZ™ and FIRST® are trademarks of FIRST; field elements are approximations from the public Competition Manual (TU14), used with permission. Physics are simplified. ropros is not affiliated with FIRST.",
   camera: "Camera", cameras: { driverRed: "Red driver station", driverBlue: "Blue driver station", overhead: "Overhead", follow: "Follow the robot", orbit: "Orbit (drag)", broadcast: "Broadcast" },
   lite: "Lite graphics", matchAuto: "Start with a 0:30 autonomous period (hands off), then 2:00 TeleOp", phase: { auto: "Autonomous", teleop: "TeleOp" }, clock: "Clock",
@@ -89,6 +91,7 @@ const ru: Msgs = {
   field: "3D-арена для тренировки", fieldDesc: "3D-вид поля 144 × 144 дюйма (6 × 6 плиток): HIVE в центре, четыре FLOWERS у стен, красная и синяя зоны загрузки. Красный робот стартует с красной (левой) стороны. Панели рядом повторяют то же самое текстом.",
   keys: "TeleOp: нажмите на поле, затем W/S или ↑/↓ — ехать, A/D или ←/→ — вбок (на танковом шасси — поворот), Q/E — разворот, Пробел — выстрел (правый триггер), F — захват вкл/выкл (кнопка A), 1–4 — A/B/X/Y. Геймпад тоже работает: левый стик — езда, правый — поворот, RT — выстрел, A — захват.",
   gamepadOn: "Геймпад подключён",
+  touch: { title: "Сенсорный геймпад", hint: "Левый стик — езда, правый — поворот. Держите «Выстрел», чтобы стрелять; A включает захват.", drive: "Левый стик: езда", turn: "Правый стик: поворот", launch: "Выстрел", intake: "A: захват" },
   trademark: "Неофициальный тренировочный симулятор. BIOBUZZ™ и FIRST® — товарные знаки FIRST; элементы поля — приближения по открытому Competition Manual (TU14), используются с разрешения. Физика упрощена. ropros не связан с FIRST.",
   camera: "Камера", cameras: { driverRed: "Красная станция пилота", driverBlue: "Синяя станция пилота", overhead: "Сверху", follow: "За роботом", orbit: "Облёт (перетаскивание)", broadcast: "Трансляция" },
   lite: "Облегчённая графика", matchAuto: "Начать с автономного периода 0:30 (руки прочь), затем TeleOp 2:00", phase: { auto: "Автономный период", teleop: "TeleOp" }, clock: "Время",
@@ -142,6 +145,7 @@ const kk: Msgs = {
   field: "Жаттығуға арналған 3D арена", fieldDesc: "144 × 144 дюйм алаңның 3D көрінісі (6 × 6 тақтайша): ортада HIVE, қабырғаларда төрт FLOWERS, қызыл және көк жүктеу аймақтары. Қызыл робот қызыл (сол) жақтан бастайды. Жанындағы панельдер дәл осыны мәтінмен көрсетеді.",
   keys: "TeleOp: алаңды басыңыз, содан кейін W/S немесе ↑/↓ — жүру, A/D немесе ←/→ — бүйірге (танкте — бұрылу), Q/E — айналу, Бос орын — ату (оң триггер), F — қармауышты қосу/өшіру (A батырмасы), 1–4 — A/B/X/Y. Геймпад та жұмыс істейді: сол стик — жүру, оң стик — бұрылу, RT — ату, A — қармауыш.",
   gamepadOn: "Геймпад қосылды",
+  touch: { title: "Сенсорлы геймпад", hint: "Сол стик — жүру, оң стик — бұрылу. Ату үшін «Ату» батырмасын басып тұрыңыз; A қармауышты қосады.", drive: "Сол стик: жүру", turn: "Оң стик: бұрылу", launch: "Ату", intake: "A: қармауыш" },
   trademark: "Ресми емес жаттығу симуляторы. BIOBUZZ™ және FIRST® — FIRST тауар белгілері; алаң элементтері ашық Competition Manual (TU14) бойынша жуықтаулар, рұқсатпен пайдаланылады. Физика жеңілдетілген. ropros FIRST-пен байланысты емес.",
   camera: "Камера", cameras: { driverRed: "Қызыл жүргізуші орны", driverBlue: "Көк жүргізуші орны", overhead: "Жоғарыдан", follow: "Роботтың артынан", orbit: "Айналу (сүйреу)", broadcast: "Трансляция" },
   lite: "Жеңіл графика", matchAuto: "0:30 автономды кезеңнен бастау (қол тигізбей), содан кейін 2:00 TeleOp", phase: { auto: "Автономды кезең", teleop: "TeleOp" }, clock: "Уақыт",

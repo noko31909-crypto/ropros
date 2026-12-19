@@ -1,5 +1,6 @@
 "use client";
 
+import { TouchPad, emptyTouch, type TouchState } from "./touch-pad";
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Gamepad2, Pause, Play, RotateCcw } from "lucide-react";
 import { useMessages } from "@/components/i18n/locale-provider";
@@ -55,6 +56,7 @@ export function FtcSimulator() {
   const last = useRef(0);
   const lastUi = useRef(0);
   const keys = useRef(new Set<string>());
+  const touch = useRef<TouchState>(emptyTouch());
   const tabEscape = useRef(false);
   const draw = useRef<(() => void) | null>(null);
   const dirty = useRef(true);
@@ -112,6 +114,10 @@ export function FtcSimulator() {
       const axis = KEY_AXES[k]; if (axis) g[axis[0]] = clip(((g[axis[0]] as number | undefined) ?? 0) + axis[1], -1, 1);
       const b = KEY_BUTTONS[k]; if (b) g[b] = true;
     }
+    const tp = touch.current;
+    (["left_stick_x", "left_stick_y", "right_stick_x"] as const).forEach((k) => { if (tp[k] !== 0) g[k] = clip(((g[k] as number | undefined) ?? 0) + tp[k], -1, 1); });
+    if (tp.right_trigger > 0) g.right_trigger = tp.right_trigger;
+    if (tp.a) g.a = true;
     const pad = navigator.getGamepads?.().find((p) => p);
     if (pad) {
       PAD_AXES.forEach((name, i) => { const v = pad.axes[i] ?? 0; if (Math.abs(v) > 0.05) g[name] = v; });
@@ -148,7 +154,7 @@ export function FtcSimulator() {
 
   // Pause when the page loses focus, so the robot never drives on unattended.
   useEffect(() => {
-    const away = () => { if (statusRef.current === "running") { setStatus("paused"); keys.current.clear(); } };
+    const away = () => { if (statusRef.current === "running") { setStatus("paused"); keys.current.clear(); touch.current = emptyTouch(); } };
     const vis = () => { if (document.hidden) away(); };
     window.addEventListener("blur", away); document.addEventListener("visibilitychange", vis);
     return () => { window.removeEventListener("blur", away); document.removeEventListener("visibilitychange", vis); };
@@ -322,6 +328,7 @@ export function FtcSimulator() {
               <span className="rounded-full bg-ink-950/80 px-3 py-1 text-signal">{a.total}</span>
             </div>
           </div>
+          {teleop && <div className="hidden pointer-coarse:block"><TouchPad state={touch} labels={t.touch} /></div>}
           <p className="mt-2 text-xs text-fg-subtle">{t.viewHint}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" onClick={run} className={buttonClass("primary")}><Play aria-hidden />{t.run}</button>

@@ -46,13 +46,19 @@
 
 @layer base {
   :root { color-scheme: dark; }
-  html { background: var(--color-ink-950); }
+  html { background: var(--color-ink-950); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  /* Phones: nothing may widen the page; long words, URLs and code wrap instead. */
+  html, body { overflow-x: clip; }
   body {
     @apply bg-ink-950 font-sans text-fg antialiased;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
     font-feature-settings: "ss01", "cv11";
   }
   :root:lang(ru), :root:lang(kk) { --font-headline: var(--font-serif-cyr), Georgia, serif; }
-  h1, h2, h3 { text-wrap: balance; }
+  h1, h2, h3 { text-wrap: balance; hyphens: auto; }
+  a, code, kbd { overflow-wrap: anywhere; }
+  input, select, textarea { min-width: 0; }
   p, li { text-wrap: pretty; }
   ::selection { background: var(--color-accent); color: #fff9ff; }
   :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 6px; }
@@ -86,6 +92,7 @@
   justify-content: center;
   gap: 0.5rem;
   min-height: 2.75rem;
+  max-width: 100%;
   padding: 0 1.25rem;
   border-radius: 9999px;
   border: 1px solid transparent;
@@ -163,4 +170,16 @@ html[data-lite] *, html[data-lite] *::before, html[data-lite] *::after { animati
   [data-print-pack], [data-print-pack] * { color: #000 !important; background: transparent !important; border-color: #999 !important; box-shadow: none !important; }
   [data-print-pack] pre { font-size: 9pt; }
   [data-print-pack] article { break-before: page; }
+}
+
+/* Phones (unlayered, so it wins over utilities). */
+@media (max-width: 639px) {
+  /* Long button labels wrap instead of pushing the page sideways. */
+  .btn { white-space: normal; text-align: center; padding-block: 0.5rem; }
+  /* 16px text in fields stops iOS from zooming in on focus. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea { font-size: 16px; }
+}
+@media (pointer: coarse) {
+  /* Bigger checkboxes and radios for fingers. */
+  input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
 }
