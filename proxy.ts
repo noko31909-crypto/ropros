@@ -22,6 +22,8 @@ function contentSecurityPolicy(nonce: string, supabaseUrl: string): string {
     `img-src 'self' data: blob: ${supabaseUrl} ${COVER_CDN} https://images.unsplash.com`,
     "font-src 'self'",
     `connect-src 'self' ${supabaseUrl} ${supabaseUrl.replace(/^https:/, "wss:")}`,
+    "worker-src 'self'",
+    "manifest-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

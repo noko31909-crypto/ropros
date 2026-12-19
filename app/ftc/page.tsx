@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Award, Calculator, Clock, FlaskConical, Info, ListChecks, PlayCircle } from "lucide-react";
+import { ArrowRight, Award, Calculator, Clock, FlaskConical, Info, ListChecks, PlayCircle, Printer } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { AcademyProgress, LessonTick } from "@/components/ftc/lesson-ticks";
+import { SaveOffline } from "@/components/offline/save-offline";
+import { offlineMessages } from "@/lib/i18n/messages/offline";
 import { getLocale } from "@/lib/i18n/server";
 import { ftcMessages } from "@/lib/i18n/messages/ftc";
 import { ftcExtraMessages } from "@/lib/i18n/messages/ftc-extra";
@@ -17,6 +19,7 @@ export default async function FtcAcademyPage() {
   const locale = await getLocale();
   const t = ftcMessages[locale];
   const x = ftcExtraMessages[locale];
+  const o = offlineMessages[locale];
   return (
     <>
       <header className="relative overflow-hidden border-b border-line">
@@ -71,6 +74,10 @@ export default async function FtcAcademyPage() {
             <Link href={`/ftc/check/${level.n}`} className="btn btn-secondary mt-4">
               <ListChecks className="h-4 w-4 text-accent" aria-hidden />{x.check.cta}
             </Link>
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
+              <Link href={`/ftc/print/${level.n}`} className="btn btn-ghost btn-sm"><Printer className="text-accent" aria-hidden />{o.printLevel}</Link>
+              <SaveOffline level items={level.lessons.map((l) => ({ path: `/ftc/${l.id}`, title: l.title[locale], posters: [`/ftc/videos/${l.id}.jpg`], videos: [`/ftc/videos/${l.id}.${locale}.mp4`] }))} />
+            </div>
           </section>
         ))}
       </Container>
