@@ -68,7 +68,10 @@ export default async function FirstJourneyPage() {
             <Ext href={OFFICIAL.getStarted}>{t.findStart}</Ext>
             <Ext href={OFFICIAL.volunteer}>{t.findVolunteer}</Ext>
           </div>
-          <Link href="/first/club-kit" className="mt-5 inline-flex font-semibold text-accent hover:text-accent-hover">{t.rec.clubKit.title} →</Link>
+          <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:gap-6">
+            <Link href="/first/kazakhstan" className="inline-flex font-semibold text-accent hover:text-accent-hover">{t.findKz} →</Link>
+            <Link href="/first/club-kit" className="inline-flex font-semibold text-accent hover:text-accent-hover">{t.rec.clubKit.title} →</Link>
+          </div>
         </section>
 
         <section id="journey" aria-labelledby="journey-title" className="mt-16 scroll-mt-24">

@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { ChartColumn, Bot, Boxes, CircuitBoard, Calculator, ClipboardList, Compass, GraduationCap, HeartHandshake, School, Trophy, UsersRound, Cpu, Layers, PackageSearch, Radio, Route, ShoppingCart, Usb, Users, Wrench } from "lucide-react";
+import { ChartColumn, Bot, Boxes, CircuitBoard, Calculator, ClipboardList, Compass, GraduationCap, HeartHandshake, MapPin, School, Trophy, UsersRound, Cpu, Layers, PackageSearch, Radio, Route, ShoppingCart, Usb, Users, Wrench } from "lucide-react";
 import type { common } from "@/lib/i18n/messages/common";
 
 type T = (typeof common)["en"];
@@ -23,6 +23,7 @@ export function buildNav(t: T): NavItem[] {
       { label: t.nav.ftcTools, href: "/ftc/tools", description: t.nav.ftcToolsDesc, icon: Calculator },
       { label: t.nav.teamHub, href: "/team-hub", description: t.nav.teamHubDesc, icon: UsersRound },
       { label: t.nav.first, href: "/first", description: t.nav.firstDesc, icon: Compass },
+      { label: t.nav.kz, href: "/first/kazakhstan", description: t.nav.kzDesc, icon: MapPin },
       { label: t.nav.clubKit, href: "/first/club-kit", description: t.nav.clubKitDesc, icon: School },
       { label: t.nav.connect, href: "/connect", description: t.nav.connectDesc, icon: HeartHandshake },
       { label: t.nav.schools, href: "/schools", description: t.nav.schoolsDesc, icon: School },
@@ -58,6 +59,7 @@ export function buildFooter(t: T): { title: string; links: NavLink[] }[] {
       { label: t.nav.evidence, href: "/evidence" },
       { label: t.nav.schools, href: "/schools" },
       { label: t.nav.connect, href: "/connect" },
+      { label: t.nav.kz, href: "/first/kazakhstan" },
       { label: t.nav.clubKit, href: "/first/club-kit" },
     ]},
     { title: t.nav.tools, links: [
