@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
-/* ropros design tokens: Switch palette (Quattuor FTC #24881). Dark plum surfaces, hot pink accent, lilac brand. */
+/* ropros design tokens: calm graphite surfaces, soft violet accents, lilac brand (Switch, Quattuor FTC #24881). */
 @theme {
-  --color-ink-950: #140a1d;   /* page background */
-  --color-ink-900: #1b0e28;   /* raised background */
-  --color-ink-850: #241132;   /* cards */
-  --color-ink-800: #2e1742;   /* hover / inputs */
-  --color-ink-700: #432066;   /* strong borders */
-  --color-line: #351a4f;      /* hairlines */
-  --color-fg: #fff9ff;        /* primary text */
-  --color-fg-muted: #c4abd9;  /* secondary text */
-  --color-fg-subtle: #a88dc2; /* tertiary text (≥4.5:1 on cards) */
+  --color-ink-950: #0f0f12;   /* page background */
+  --color-ink-900: #15151a;   /* raised background */
+  --color-ink-850: #1b1b21;   /* cards */
+  --color-ink-800: #23232b;   /* hover / inputs */
+  --color-ink-700: #34343f;   /* strong borders */
+  --color-line: #26262e;      /* hairlines */
+  --color-fg: #f4f4f6;        /* primary text */
+  --color-fg-muted: #b4b4bf;  /* secondary text */
+  --color-fg-subtle: #8f8f9c; /* tertiary text (≥4.5:1 on cards) */
 
-  --color-accent: #ff169d;        /* Switch pink: primary actions */
-  --color-accent-hover: #ff4fb5;
-  --color-accent-soft: #ff169d1f;
+  --color-accent: #a78bfa;        /* soft violet: primary actions, links, focus */
+  --color-accent-hover: #c4b5fd;
+  --color-accent-soft: #a78bfa1f;
   --color-signal: #2ee6c9;        /* electric teal: live states + the Arduino pill only */
   --color-signal-soft: #2ee6c91a;
 
@@ -41,7 +41,7 @@
   @keyframes scan { 0% { transform: translateX(-100%); } 100% { transform: translateX(400%); } }
   @keyframes tag-in { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
   @keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-  --shadow-glow: 0 0 0 1px #ff169d33, 0 12px 40px -12px #ff169d55;
+  --shadow-glow: 0 0 0 1px #a78bfa2a, 0 12px 32px -14px #a78bfa40;
 }
 
 @layer base {
@@ -60,7 +60,7 @@
   a, code, kbd { overflow-wrap: anywhere; }
   input, select, textarea { min-width: 0; }
   p, li { text-wrap: pretty; }
-  ::selection { background: var(--color-accent); color: #fff9ff; }
+  ::selection { background: var(--color-accent); color: var(--color-ink-950); }
   :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 6px; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
@@ -83,7 +83,7 @@
 }
 
 /* Buttons. One system for every action: btn + a variant (+ btn-sm / btn-icon).
-   Primary text is ink on pink: white on #ff169d is only 3.5:1, ink is 5.1:1 (WCAG AA). */
+   Primary text is ink on violet: white on #a78bfa is only 2.7:1, ink is about 7:1 (WCAG AA). */
 @utility btn {
   position: relative;
   isolation: isolate;
@@ -112,18 +112,18 @@
 }
 @utility btn-primary {
   color: var(--color-ink-950);
-  background-image: linear-gradient(180deg, #ff4fb5 0%, var(--color-accent) 55%, #e0007f 100%);
+  background-image: linear-gradient(180deg, #b7a0fb 0%, var(--color-accent) 100%);
   background-color: var(--color-accent);
-  border-color: #ff7cc6;
-  box-shadow: inset 0 1px 0 #ffffff55, 0 1px 0 #00000040, 0 8px 24px -10px #ff169d99;
-  &:hover:not(:disabled) { background-image: linear-gradient(180deg, #ff7cc6 0%, var(--color-accent-hover) 55%, var(--color-accent) 100%); box-shadow: inset 0 1px 0 #ffffff66, 0 0 0 4px #ff169d26, 0 12px 32px -10px #ff169dcc; }
+  border-color: #b7a0fb;
+  box-shadow: inset 0 1px 0 #ffffff40, 0 1px 0 #00000040;
+  &:hover:not(:disabled) { background-image: linear-gradient(180deg, #cdbdfd 0%, var(--color-accent-hover) 100%); box-shadow: inset 0 1px 0 #ffffff55, 0 0 0 4px #a78bfa22; }
 }
 @utility btn-secondary {
   color: var(--color-fg);
   background-color: var(--color-ink-850);
   border-color: var(--color-ink-700);
   box-shadow: inset 0 1px 0 #ffffff0d;
-  &:hover:not(:disabled) { background-color: var(--color-ink-800); border-color: #ff169d80; color: #fff; }
+  &:hover:not(:disabled) { background-color: var(--color-ink-800); border-color: #a78bfa80; color: #fff; }
 }
 @utility btn-ghost {
   color: var(--color-fg-muted);

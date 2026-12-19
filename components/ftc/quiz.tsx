@@ -57,7 +57,7 @@ export function FtcQuiz({ lesson, questions, pre }: { lesson: string; questions:
                 <label key={oi} className={clsx("block cursor-pointer rounded-2xl border p-3 transition-colors",
                   show && o.ok ? "border-signal/60 bg-signal/5" : show && isPicked ? "border-accent/60 bg-accent-soft" : isPicked ? "border-accent/50" : "border-line hover:border-fg-subtle")}>
                   <span className="flex items-start gap-3">
-                    <input type="radio" name={q.id} className="mt-1 accent-[#ff169d]" checked={isPicked} disabled={checked}
+                    <input type="radio" name={q.id} className="mt-1 accent-[#a78bfa]" checked={isPicked} disabled={checked}
                       onChange={() => setPicked((p) => ({ ...p, [q.id]: oi }))} />
                     <span className="text-fg">{o.text}</span>
                   </span>

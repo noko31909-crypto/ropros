@@ -134,10 +134,10 @@ function drawBoard(c: HTMLCanvasElement, hud?: FllHud) {
   const x = c.getContext("2d");
   if (!x) return;
   x.fillStyle = "#0d0714"; x.fillRect(0, 0, 512, 256);
-  x.fillStyle = "#241132"; x.fillRect(0, 0, 512, 52);
+  x.fillStyle = "#1b1b21"; x.fillRect(0, 0, 512, 52);
   x.fillStyle = "#d993ff"; x.textBaseline = "middle"; x.textAlign = "left";
   x.font = `700 30px ${FONT}`; x.fillText("ropros", 20, 27);
-  x.fillStyle = "#fff9ff"; x.textAlign = "right"; x.font = `500 20px ${FONT}`;
+  x.fillStyle = "#f4f4f6"; x.textAlign = "right"; x.font = `500 20px ${FONT}`;
   x.fillText("FLL practice", 492, 27);
   x.textAlign = "center"; x.font = `700 96px ${MONO}`;
   x.fillText(hud?.clock ?? "2:30", 256, 128);

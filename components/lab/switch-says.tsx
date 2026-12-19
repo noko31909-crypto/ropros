@@ -10,7 +10,7 @@ export function SwitchSays({ pose, alt, children, className, size = "md" }: { po
   return (
     <div className={clsx("flex items-end gap-3", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- small static mascot art */}
-      <img src={`/switch/${pose}.webp`} alt={alt} className={clsx(w, "h-auto shrink-0 drop-shadow-[0_10px_24px_rgba(255,22,157,.3)]", px && "[image-rendering:pixelated]")} />
+      <img src={`/switch/${pose}.webp`} alt={alt} className={clsx(w, "h-auto shrink-0 drop-shadow-[0_10px_24px_rgba(167,139,250,.3)]", px && "[image-rendering:pixelated]")} />
       {children && (
         <div className="relative mb-3 rounded-2xl rounded-bl-sm border border-accent/30 bg-ink-850 px-4 py-3 text-sm leading-relaxed text-fg">
           {children}

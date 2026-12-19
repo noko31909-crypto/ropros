@@ -76,7 +76,7 @@ export function HelpRequest() {
           <p id={ids.hint} className="mt-1 text-xs text-fg-subtle">{t.helpMessageHint} {message.trim().length}/1000</p>
         </div>
         <label className="flex items-start gap-2 text-sm text-fg-muted">
-          <input type="checkbox" checked={contactOk} onChange={(e) => setContactOk(e.target.checked)} className="mt-1 accent-[#ff169d]" />{t.helpContact}
+          <input type="checkbox" checked={contactOk} onChange={(e) => setContactOk(e.target.checked)} className="mt-1 accent-[#a78bfa]" />{t.helpContact}
         </label>
         <p className="text-xs text-fg-subtle">{t.helpMinor} {t.helpLimit}</p>
         <button type="submit" disabled={!parsed.success || state === "sending"}

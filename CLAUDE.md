@@ -15,8 +15,9 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
 ## Design system (do not drift)
 - Brand: Switch, the keycap mascot of Quattuor FTC #24881 (`public/switch.webp`, keycap mark in `components/brand/logo.tsx`).
   Keep the digits 24881 only on the socket; never mirror them.
-- Dark by default. Tokens live in `app/globals.css` (@theme): ink-950…700 plum surfaces (Switch Ink #241132), `line` hairlines,
-  `accent` #FF169D Switch pink = primary actions, `signal` #2EE6C9 electric teal = live states and the Arduino pill only.
+- Dark by default, calm palette (owner request 2026-12): `app/globals.css` (@theme) ink-950…700 neutral graphite surfaces (#0f0f12…#34343f),
+  `line` hairlines, `accent` #A78BFA soft violet = primary actions, links and focus (purple only as small accents, no glows),
+  `signal` #2EE6C9 electric teal = live states and the Arduino pill only. The Switch mascot art and logo keep their own colours.
 - Logo gradient (#D993FF lilac → #A43ADE violet) only for the wordmark and one display phrase per page.
 - Type: IBM Plex Sans (UI), JetBrains Mono (pins, code), Gloock (display). Respect prefers-reduced-motion.
 - Cards: Pinterest-style masonry (`columns-*`, `break-inside-avoid`), rounded-[28px], image on top, neon platform pill

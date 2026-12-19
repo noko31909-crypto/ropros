@@ -26,9 +26,9 @@ export function SkillBoard({ skills }: { skills: BoardSkill[] }) {
           <li key={s.id} className="relative">
             <Link href={`/lab/${s.id}`}
               className={clsx("group flex h-full items-start gap-4 rounded-[28px] border bg-ink-850 p-4 transition-colors hover:border-accent/50 sm:flex-col sm:p-6",
-                lit ? "border-accent/50 shadow-[0_0_30px_-8px_rgba(255,22,157,.45)]" : "border-line")}>
+                lit ? "border-accent/50 shadow-[0_0_30px_-8px_rgba(167,139,250,.45)]" : "border-line")}>
               <span className="relative inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full"
-                style={{ background: `conic-gradient(#ff169d ${deg}deg, #351a4f ${deg}deg)` }} aria-hidden>
+                style={{ background: `conic-gradient(#a78bfa ${deg}deg, #26262e ${deg}deg)` }} aria-hidden>
                 <span className={clsx("inline-flex h-11 w-11 items-center justify-center rounded-full font-mono text-sm font-semibold",
                   lit ? "bg-accent text-ink-950" : "bg-ink-900 text-fg")}>
                   {lit ? <Check className="h-5 w-5" /> : String(i + 1).padStart(2, "0")}

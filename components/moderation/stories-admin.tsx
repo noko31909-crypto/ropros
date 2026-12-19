@@ -88,7 +88,7 @@ function CaseEditor({ school, current, onSave }: { school: School; current?: Cas
       <label htmlFor={`${id}-o`} className="mt-3 block text-fg-muted">{t.outcomes}</label>
       <textarea id={`${id}-o`} value={outcomes} maxLength={1000} rows={3} onChange={(e) => setOutcomes(e.target.value)} className={field} />
       <div className="mt-3 flex flex-wrap items-center gap-4">
-        <label className="flex items-center gap-2 text-fg"><input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} className="h-4 w-4 accent-[#ff169d]" />{t.published}</label>
+        <label className="flex items-center gap-2 text-fg"><input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} className="h-4 w-4 accent-[#a78bfa]" />{t.published}</label>
         <button type="button" disabled={!p.success} className={buttonClass("primary", "sm")}
           onClick={() => { if (p.success) void onSave("admin_save_case_study", { p_id: school.id, p_summary: p.data.summary, p_outcomes: p.data.outcomes, p_published: p.data.published }); }}>
           {t.save}
@@ -140,8 +140,8 @@ function CollabEditor({ initial, onSave, onDone }: { initial?: Collab; onSave: S
       <label htmlFor={`${id}-a`} className="mt-3 block text-fg-muted">{t.admin.activity}</label>
       <textarea id={`${id}-a`} value={activity} maxLength={1000} rows={3} onChange={(e) => setActivity(e.target.value)} className={field} />
       <div className="mt-3 flex flex-wrap items-center gap-4">
-        <label className="flex items-center gap-2 text-fg"><input type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); if (!e.target.checked) setPublished(false); }} className="h-4 w-4 accent-[#ff169d]" />{t.admin.consent}</label>
-        <label className="flex items-center gap-2 text-fg"><input type="checkbox" checked={published} disabled={!consent} onChange={(e) => setPublished(e.target.checked)} className="h-4 w-4 accent-[#ff169d]" />{t.admin.published}</label>
+        <label className="flex items-center gap-2 text-fg"><input type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); if (!e.target.checked) setPublished(false); }} className="h-4 w-4 accent-[#a78bfa]" />{t.admin.consent}</label>
+        <label className="flex items-center gap-2 text-fg"><input type="checkbox" checked={published} disabled={!consent} onChange={(e) => setPublished(e.target.checked)} className="h-4 w-4 accent-[#a78bfa]" />{t.admin.published}</label>
         <button type="button" disabled={!p.success} onClick={() => void submit()} className={buttonClass("primary", "sm")}>{initial ? t.admin.save : t.admin.add}</button>
         {onDone && <button type="button" onClick={onDone} className={buttonClass("ghost", "sm")}>{t.admin.cancel}</button>}
       </div>

@@ -23,7 +23,7 @@ export const PAL = {
   hallFloor: [24, 16, 32] as RGB, surround: [34, 31, 40] as RGB, hallWall: [36, 22, 52] as RGB, ceiling: [16, 10, 24] as RGB,
   foam: [128, 128, 134] as RGB, alu: [178, 182, 192] as RGB, aluDark: [92, 96, 108] as RGB, poly: [205, 220, 240] as RGB,
   red: [214, 44, 62] as RGB, blue: [40, 104, 226] as RGB, gold: [228, 180, 56] as RGB, green: [64, 160, 84] as RGB, black: [28, 28, 32] as RGB,
-  white: [240, 240, 244] as RGB, chassis: [52, 26, 74] as RGB, accent: [255, 22, 157] as RGB, signal: [46, 230, 201] as RGB,
+  white: [240, 240, 244] as RGB, chassis: [52, 26, 74] as RGB, accent: [167, 139, 250] as RGB, signal: [46, 230, 201] as RGB,
   rubber: [30, 30, 34] as RGB, bleacher: [58, 50, 70] as RGB, table: [44, 40, 50] as RGB, truss: [60, 62, 70] as RGB,
 };
 

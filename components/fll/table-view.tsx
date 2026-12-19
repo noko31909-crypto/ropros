@@ -44,7 +44,7 @@ export function TableView({ scene, mode, lite, label, drawRef, onOrbit }: {
     const s = scene();
     const view = makeView(fllCamera(modeRef.current, s.pose, orbit.current, 0, true), w, h, zoom.current);
     const dyn = primFaces([...s.world.missions.flatMap(missionPrims), ...robotPrims(s.pose, s.motors[2] ?? 0, wheelsOf(s.motors))]);
-    render(ctx, view, statics.concat(dyn), [], { background: "#140a1d", edges: !lite, lite });
+    render(ctx, view, statics.concat(dyn), [], { background: "#0f0f12", edges: !lite, lite });
   };
   drawRef.current = useGL ? () => { dirty.current = true; } : drawSoft;
 

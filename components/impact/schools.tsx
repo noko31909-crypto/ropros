@@ -109,7 +109,7 @@ function Form() {
     if (error) { setState(stateOf(error.code)); return; }
     setState("sent"); setMessage("");
   };
-  const check = "mt-1 accent-[#ff169d]";
+  const check = "mt-1 accent-[#a78bfa]";
 
   return (
     <form onSubmit={send} className="max-w-2xl space-y-4" noValidate>

@@ -11,7 +11,7 @@ function Slider({ label, value, min, max, step, unit, onChange }: { label: strin
     <label htmlFor={id} className="block">
       <span className="flex justify-between text-sm text-fg-muted"><span>{label}</span><span className="font-mono text-fg">{value} {unit}</span></span>
       <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))}
-        className="mt-2 w-full accent-[#ff169d]" />
+        className="mt-2 w-full accent-[#a78bfa]" />
     </label>
   );
 }
@@ -19,8 +19,8 @@ function Slider({ label, value, min, max, step, unit, onChange }: { label: strin
 function Led({ level }: { level: number }) {
   const a = Math.max(0.08, Math.min(1, level));
   return (
-    <span aria-hidden className="inline-block h-10 w-10 rounded-full border-2 border-[#ff169d]/50"
-      style={{ background: `rgba(255,22,157,${a})`, boxShadow: `0 0 ${Math.round(a * 40)}px rgba(255,22,157,${a})` }} />
+    <span aria-hidden className="inline-block h-10 w-10 rounded-full border-2 border-[#a78bfa]/50"
+      style={{ background: `rgba(167,139,250,${a})`, boxShadow: `0 0 ${Math.round(a * 40)}px rgba(167,139,250,${a})` }} />
   );
 }
 
