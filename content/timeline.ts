@@ -3,6 +3,7 @@
 export type TimelineEntry = { date: string; number: number; title: string };
 
 export const TIMELINE: readonly TimelineEntry[] = [
+  { date: "2026-12-19", number: 53, title: "Offline lessons, lite mode and printable level packs" },
   { date: "2026-12-18", number: 52, title: "FTC Academy: video explanation for every lesson" },
   { date: "2026-12-18", number: 51, title: "Footer: FTC links in the FTC column" },
   { date: "2026-12-18", number: 50, title: "Button system: one consistent, accessible style" },
