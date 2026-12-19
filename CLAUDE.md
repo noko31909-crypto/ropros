@@ -82,7 +82,7 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
   change resets the check. Coaches edit details with `update_team()` (10 a day per team). `/teams` (`public_teams()`) shows
   "on ropros" only for verified teams whose coach chose to be listed. Never call the list or the check official FIRST records.
 - FLL simulator (`/fll/simulator`, BIOGLOW 2026–27 table): pure engine in `lib/fll/sim/*` (field and missions at rulebook positions, SPIKE-style robot,
-  safe Python subset for the SPIKE App 3 API: own tokenizer/parser/interpreter with a step limit, no eval), UI `components/fll/*`, strings
+  safe Python subset for the SPIKE App 3 API: own tokenizer/parser/interpreter with a step limit, no eval; a project is main.py plus up to 5 own modules, `compileProject()`; examples use a drive.py helper library and no fixed sleeps), UI `components/fll/*`, strings
   `lib/i18n/messages/fll.ts`, tests `tests/fll-sim.test.ts`. Mission models are simplified, practice points only (never official scoring);
   examples are "reviewed", never tested on a real hub. BIOGLOW/FIRST used with permission; LEGO/SPIKE are plain trademark notices only.
 - Team Hub (`/team-hub`, 0009, `components/team/team-hub.tsx`, strings `lib/i18n/messages/team.ts`): private team workspaces joined by

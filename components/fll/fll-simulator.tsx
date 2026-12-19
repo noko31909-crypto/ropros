@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { CheckCircle2, Circle, Pause, Play, RotateCcw } from "lucide-react";
+import { CheckCircle2, Circle, FilePlus2, Pause, Play, RotateCcw, X } from "lucide-react";
 import { useMessages } from "@/components/i18n/locale-provider";
 import { buttonClass } from "@/components/ui/button";
 import { fllMessages, missionName } from "@/lib/i18n/messages/fll";
-import { FllSim, MATCH_S, compile } from "@/lib/fll/sim/run";
+import { FllSim, MATCH_S, MAX_FILES, compileProject, validFileName, type PyFile } from "@/lib/fll/sim/run";
 import type { PyErr } from "@/lib/fll/sim/py";
 import { FLL_EXAMPLES } from "@/lib/fll/sim/examples";
 import { sensorAt } from "@/lib/fll/sim/missions";
@@ -21,10 +21,16 @@ const blank = () => new FllSim([]);
 
 export function FllSimulator() {
   const t = useMessages(fllMessages);
-  const ids = { ex: useId(), code: useId(), speed: useId(), cam: useId(), lite: useId() };
+  const ids = { ex: useId(), code: useId(), speed: useId(), cam: useId(), lite: useId(), file: useId() };
   const first = FLL_EXAMPLES[0]!;
   const [example, setExample] = useState(first.id);
-  const [code, setCode] = useState(first.code);
+  const [files, setFiles] = useState<PyFile[]>(first.files);
+  const [active, setActive] = useState(0);
+  const [adding, setAdding] = useState<string | null>(null);
+  const [fileErr, setFileErr] = useState("");
+  const cur = Math.min(active, files.length - 1);
+  const code = files[cur]!.code;
+  const setCode = (v: string) => setFiles((fs) => fs.map((f, i) => (i === cur ? { ...f, code: v } : f)));
   const [speed, setSpeed] = useState(1);
   const [status, setStatus] = useState<UiStatus>("ready");
   const [error, setError] = useState<PyErr | null>(null);
@@ -46,7 +52,7 @@ export function FllSimulator() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator.hardwareConcurrency ?? 8) <= 2) setLite(true);
     const id = new URLSearchParams(window.location.search).get("example");
     const ex = FLL_EXAMPLES.find((e) => e.id === id);
-    if (ex) { setExample(ex.id); setCode(ex.code); }
+    if (ex) { setExample(ex.id); setFiles(ex.files); setActive(0); }
   }, []);
 
   const fresh = useCallback(() => {
@@ -65,7 +71,7 @@ export function FllSimulator() {
         if (s.status === "running") {
           s.advance(dt);
           changed = true;
-          if (s.status !== "running") { if (s.status === "error") setError(s.error ?? null); setStatus(s.status); }
+          if (s.status !== "running") { if (s.status === "error") { setError(s.error ?? null); setActive(s.error?.file ?? 0); } setStatus(s.status); }
         } else if (s.moving) { s.coast(dt); changed = true; }
       }
       if (changed || dirty.current) { draw.current?.(); dirty.current = false; }
@@ -94,11 +100,11 @@ export function FllSimulator() {
   }, []);
 
   const run = () => {
-    const c = compile(code);
-    if (!c.ok) { setError(c.error); setStatus("error"); sim.current = blank(); setFrame((f) => f + 1); dirty.current = true; return; }
-    sim.current = new FllSim(c.program);
+    const c = compileProject(files);
+    if (!c.ok) { setError(c.error); setActive(c.error.file ?? 0); setStatus("error"); sim.current = blank(); setFrame((f) => f + 1); dirty.current = true; return; }
+    sim.current = new FllSim(c.program, { files: c.files });
     sim.current.advance(0);
-    if (sim.current.status === "error") { setError(sim.current.error ?? null); setStatus("error"); }
+    if (sim.current.status === "error") { setError(sim.current.error ?? null); setActive(sim.current.error?.file ?? 0); setStatus("error"); }
     else if (sim.current.status !== "running") setStatus(sim.current.status);
     else { setError(null); setStatus("running"); }
     dirty.current = true;
@@ -112,8 +118,21 @@ export function FllSimulator() {
   const pickExample = (id: string) => {
     const ex = FLL_EXAMPLES.find((e) => e.id === id);
     if (!ex) return;
-    setExample(id); setCode(ex.code); fresh();
+    setExample(id); setFiles(ex.files); setActive(0); setAdding(null); setFileErr(""); fresh();
   };
+
+  const addFile = () => {
+    const name = (adding ?? "").trim().replace(/\.py$/, "");
+    if (files.length >= MAX_FILES) return setFileErr(fill(t.files.max, [MAX_FILES]));
+    if (!validFileName(name)) return setFileErr(t.files.badName);
+    if (files.some((f) => f.name === name)) return setFileErr(t.files.exists);
+    setFiles((fs) => [...fs, { name, code: "" }]); setActive(files.length); setAdding(null); setFileErr("");
+  };
+  const removeFile = (i: number) => {
+    if (i === 0 || !window.confirm(fill(t.files.confirmRemove, [`${files[i]!.name}.py`]))) return;
+    setFiles((fs) => fs.filter((_, j) => j !== i)); setActive(0); setError(null);
+  };
+  const errFile = error?.file ?? 0;
 
   const s = sim.current;
   const w = s.world;
@@ -170,11 +189,41 @@ export function FllSimulator() {
           <label htmlFor={ids.code} className="block font-semibold text-fg">{t.editor}</label>
           <p className="mt-1 text-xs text-fg-subtle pointer-coarse:hidden">{t.editorHint}</p>
           <p className="mt-1 hidden text-xs text-fg-subtle pointer-coarse:block">{t.touch.hint}</p>
-          <PythonEditor id={ids.code} value={code} onChange={setCode} onRun={run} errorLine={error?.line || undefined} describedBy={error ? `${ids.code}-err` : undefined}
+          <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label={t.files.label}>
+            {files.map((f, i) => (
+              <span key={f.name} className={`flex items-center rounded-xl border ${i === cur ? "border-accent bg-accent-soft text-fg" : "border-line bg-ink-900 text-fg-muted"}`}>
+                <button type="button" aria-pressed={i === cur} onClick={() => setActive(i)}
+                  className={`h-11 touch-manipulation px-3 font-mono text-sm ${error && errFile === i ? "text-accent underline decoration-wavy" : ""}`}>{f.name}.py</button>
+                {i > 0 && i === cur && (
+                  <button type="button" onClick={() => removeFile(i)} aria-label={fill(t.files.remove, [`${f.name}.py`])}
+                    className="flex h-11 w-9 items-center justify-center text-fg-subtle hover:text-fg"><X className="h-4 w-4" aria-hidden /></button>
+                )}
+              </span>
+            ))}
+            {adding === null && files.length < MAX_FILES && (
+              <button type="button" onClick={() => { setAdding(""); setFileErr(""); }} className={`${buttonClass("ghost")} touch-manipulation`}><FilePlus2 aria-hidden />{t.files.add}</button>
+            )}
+          </div>
+          {adding !== null && (
+            <form className="mt-2 flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); addFile(); }}>
+              <label htmlFor={ids.file} className="sr-only">{t.files.name}</label>
+              <span className="flex min-w-0 flex-1 items-center rounded-xl border border-line bg-ink-900 pr-3 focus-within:border-accent">
+                <input id={ids.file} autoFocus value={adding} onChange={(e) => setAdding(e.target.value)} placeholder="arm" maxLength={27}
+                  autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-describedby={fileErr ? `${ids.file}-e` : undefined}
+                  className="h-11 min-w-0 flex-1 bg-transparent px-3 font-mono text-fg outline-none" />
+                <span className="font-mono text-fg-subtle">.py</span>
+              </span>
+              <button type="submit" className={buttonClass("secondary")}>{t.files.create}</button>
+              <button type="button" onClick={() => { setAdding(null); setFileErr(""); }} className={buttonClass("ghost")}>{t.files.cancel}</button>
+              {fileErr && <p id={`${ids.file}-e`} role="alert" className="w-full text-xs text-accent">{fileErr}</p>}
+            </form>
+          )}
+          {files.length > 1 && <p className="mt-2 text-xs text-fg-subtle">{t.files.note}</p>}
+          <PythonEditor key={files[cur]!.name} id={ids.code} value={code} onChange={setCode} onRun={run} errorLine={error && errFile === cur ? error.line || undefined : undefined} describedBy={error ? `${ids.code}-err` : undefined}
             keys={{ label: t.touch.keys, indent: t.touch.indent, outdent: t.touch.outdent }} />
           {error && (
             <p id={`${ids.code}-err`} role="alert" className="mt-2 rounded-2xl border border-accent/50 bg-accent-soft px-4 py-3 font-mono text-sm text-fg">
-              {error.line > 0 && <span className="font-semibold">{fill(t.line, [error.line])}: </span>}{errText}
+              {error.line > 0 && <span className="font-semibold">{files.length > 1 ? fill(t.files.at, [`${files[errFile]?.name ?? "main"}.py`, error.line]) : fill(t.line, [error.line])}: </span>}{errText}
             </p>
           )}
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -199,6 +248,18 @@ export function FllSimulator() {
           <details ref={(el) => { folds.current[1] = el; }} className={`mt-4 ${fold}`}>
             <summary className={summary}>{t.robotTitle}{chevron}</summary>
             <p className="px-4 pb-4 text-xs leading-5 text-fg-muted">{t.robotDesc}</p>
+          </details>
+          <details ref={(el) => { folds.current[3] = el; }} className={`mt-4 ${fold}`}>
+            <summary className={summary}>{t.libs.title}{chevron}</summary>
+            <div className="px-4 pb-4 text-xs leading-5 text-fg-muted">
+              <p>{t.libs.intro}</p>
+              <dl className="mt-2 grid gap-1">
+                {(Object.keys(t.libs.items) as (keyof typeof t.libs.items)[]).map((k) => (
+                  <div key={k} className="flex flex-wrap gap-x-2"><dt className="font-mono text-fg">{k}</dt><dd>{t.libs.items[k]}</dd></div>
+                ))}
+              </dl>
+              <p className="mt-2">{t.libs.own}</p>
+            </div>
           </details>
         </div>
 
