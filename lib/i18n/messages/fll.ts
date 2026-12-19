@@ -10,6 +10,7 @@ type Msgs = {
   state: string; x: string; y: string; yaw: string; encoders: string; sensor: string; reflection: string;
   status: Record<"ready" | "running" | "paused" | "done" | "timeup" | "error", string>;
   field: string; fieldDesc: string; camera: string; cameras: Record<FllCameraMode, string>; lite: string; viewHint: string;
+  touch: { keys: string; indent: string; outdent: string; hint: string; controls: string; solved: string };
   clock: string; practice: string; missionsTitle: string; missionsNote: string; kinds: Record<"push" | "arm" | "avoid", string>;
   done: string; open: string; intact: string; touched: string; dock: Record<"farm" | "mine" | "city", string>; omitted: string;
   robotTitle: string; robotDesc: string; colors: Record<string, string>;
@@ -39,6 +40,7 @@ const en: Msgs = {
   fieldDesc: "A 3D view of a 2362 × 1143 mm table with a 2000 mm mat. The robot starts in the left (red) launch area in the bottom-left corner. Missions 01–12 sit at their rulebook positions, 13–15 on the three docks. The panels next to the view list the same information as text.",
   camera: "Camera", cameras: { broadcast: "Broadcast", driver: "Team view", overhead: "Overhead", follow: "Follow the robot", orbit: "Orbit (drag)" }, lite: "Lite graphics",
   viewHint: "Drag the view to orbit, scroll or pinch to zoom.",
+  touch: { keys: "Code keys", indent: "Indent", outdent: "Outdent", hint: "Use the key row for indents and symbols. Run, Pause and Reset stay in the bar at the bottom.", controls: "Simulator controls", solved: "{0} of {1} done" },
   clock: "Match clock", practice: "Practice points — not official scoring",
   missionsTitle: "Missions",
   missionsNote: "One practice point per completed mission. Positions are read from the mission map in the Robot Game Rulebook, so they are approximate. Bonuses, precision tokens, the equipment bonus and the official point values are not modelled.",
@@ -97,6 +99,7 @@ const ru: Msgs = {
   fieldDesc: "3D-вид стола 2362 × 1143 мм с ковром 2000 мм. Робот стартует в левой (красной) зоне старта в нижнем левом углу. Миссии 01–12 стоят на своих местах по правилам, 13–15 — на трёх доках. Панели рядом повторяют эту информацию текстом.",
   camera: "Камера", cameras: { broadcast: "Трансляция", driver: "Вид команды", overhead: "Сверху", follow: "За роботом", orbit: "Орбита (перетаскивание)" }, lite: "Облегчённая графика",
   viewHint: "Перетаскивайте вид, чтобы вращать камеру; колесо мыши или щипок — масштаб.",
+  touch: { keys: "Клавиши для кода", indent: "Отступ", outdent: "Убрать отступ", hint: "Ряд клавиш — для отступов и символов. Запуск, пауза и сброс — в панели внизу.", controls: "Управление симулятором", solved: "выполнено {0} из {1}" },
   clock: "Таймер матча", practice: "Тренировочные очки — не официальный подсчёт",
   missionsTitle: "Миссии",
   missionsNote: "Одно тренировочное очко за каждую выполненную миссию. Позиции сняты с карты миссий в Robot Game Rulebook, поэтому приблизительны. Бонусы, precision tokens, бонус за оборудование и официальные очки не моделируются.",
@@ -155,6 +158,7 @@ const kk: Msgs = {
   fieldDesc: "2000 мм кілемі бар 2362 × 1143 мм үстелдің 3D көрінісі. Робот төменгі сол жақ бұрыштағы сол (қызыл) старт аймағынан бастайды. 01–12 миссиялар ереже бойынша орындарында, 13–15 — үш докта. Қасындағы панельдер осы ақпаратты мәтінмен береді.",
   camera: "Камера", cameras: { broadcast: "Трансляция", driver: "Команда көрінісі", overhead: "Жоғарыдан", follow: "Роботтың артынан", orbit: "Орбита (сүйреу)" }, lite: "Жеңіл графика",
   viewHint: "Камераны айналдыру үшін көріністі сүйреңіз; масштаб — тінтуір дөңгелегі не екі саусақ.",
+  touch: { keys: "Код пернелері", indent: "Шегініс", outdent: "Шегіністі алу", hint: "Шегініс пен таңбаларға перне қатарын қолданыңыз. Іске қосу, кідірту және қалпына келтіру — төменгі панельде.", controls: "Симулятор басқаруы", solved: "{1} ішінен {0} орындалды" },
   clock: "Матч таймері", practice: "Жаттығу ұпайлары — ресми есеп емес",
   missionsTitle: "Миссиялар",
   missionsNote: "Әр орындалған миссияға бір жаттығу ұпайы. Орындар Robot Game Rulebook-тағы миссия картасынан алынған, сондықтан жуық. Бонустар, precision tokens, жабдық бонусы және ресми ұпайлар модельденбейді.",

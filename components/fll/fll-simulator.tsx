@@ -86,6 +86,13 @@ export function FllSimulator() {
 
   useEffect(() => { dirty.current = true; }, [camera, lite]);
 
+  // Phones: long panels start folded so the table and the code stay close together.
+  const folds = useRef<(HTMLDetailsElement | null)[]>([]);
+  const fieldBox = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (window.matchMedia("(min-width: 1024px)").matches) folds.current.forEach((d) => { if (d) d.open = true; });
+  }, []);
+
   const run = () => {
     const c = compile(code);
     if (!c.ok) { setError(c.error); setStatus("error"); sim.current = blank(); setFrame((f) => f + 1); dirty.current = true; return; }
@@ -96,6 +103,11 @@ export function FllSimulator() {
     else { setError(null); setStatus("running"); }
     dirty.current = true;
     last.current = performance.now();
+    // When Run is pressed from the editor on a phone, bring the table back into view.
+    const box = fieldBox.current?.getBoundingClientRect();
+    if (box && (box.bottom < 80 || box.top > window.innerHeight - 80)) {
+      fieldBox.current?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
   };
   const pickExample = (id: string) => {
     const ex = FLL_EXAMPLES.find((e) => e.id === id);
@@ -119,11 +131,20 @@ export function FllSimulator() {
   const errText = error ? fill(t.errors[error.code], error.code === "unknownName" ? [error.args[0] ?? "", error.args[1] === "import" ? t.importHint : ""] : error.args) : "";
   const field = "h-11 w-full rounded-xl border border-line bg-ink-900 px-3 text-fg focus:border-accent focus:outline-none";
   const label = "block text-sm text-fg-muted";
+  const solved = w.missions.filter((m) => m.done).length;
+  const fold = "group rounded-[20px] border border-line bg-ink-850 [&_summary::-webkit-details-marker]:hidden";
+  const summary = "flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 py-2 text-sm font-semibold text-fg";
+  const chevron = <span aria-hidden className="text-fg-subtle transition-transform group-open:rotate-90">›</span>;
+  const pauseBtn = status === "running"
+    ? <button type="button" onClick={() => setStatus("paused")} className={buttonClass("secondary")}><Pause aria-hidden />{t.pause}</button>
+    : status === "paused"
+      ? <button type="button" onClick={() => { last.current = performance.now(); setStatus("running"); }} className={buttonClass("secondary")}><Play aria-hidden />{t.resume}</button>
+      : null;
 
   return (
     <div className="mt-8">
-      <div className="grid gap-3 rounded-[28px] border border-line bg-ink-850 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
-        <div className="sm:col-span-2">
+      <div className="grid grid-cols-2 gap-3 rounded-[28px] border border-line bg-ink-850 p-4 sm:p-5 lg:grid-cols-4">
+        <div className="col-span-2">
           <label htmlFor={ids.ex} className={label}>{t.examplesLabel}</label>
           <select id={ids.ex} value={example} onChange={(e) => pickExample(e.target.value)} className={`mt-1 ${field}`}>
             {FLL_EXAMPLES.map((ex) => <option key={ex.id} value={ex.id}>{t.examples[ex.id] ?? ex.id}</option>)}
@@ -141,14 +162,16 @@ export function FllSimulator() {
             {FLL_CAMERA_MODES.map((m) => <option key={m} value={m}>{t.cameras[m]}</option>)}
           </select>
         </div>
-        <p className="text-xs text-fg-subtle sm:col-span-2 lg:col-span-4">{t.reviewed}</p>
+        <p className="col-span-2 text-xs text-fg-subtle lg:col-span-4">{t.reviewed}</p>
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="order-2 lg:order-1">
           <label htmlFor={ids.code} className="block font-semibold text-fg">{t.editor}</label>
-          <p className="mt-1 text-xs text-fg-subtle">{t.editorHint}</p>
-          <PythonEditor id={ids.code} value={code} onChange={setCode} onRun={run} errorLine={error?.line || undefined} describedBy={error ? `${ids.code}-err` : undefined} />
+          <p className="mt-1 text-xs text-fg-subtle pointer-coarse:hidden">{t.editorHint}</p>
+          <p className="mt-1 hidden text-xs text-fg-subtle pointer-coarse:block">{t.touch.hint}</p>
+          <PythonEditor id={ids.code} value={code} onChange={setCode} onRun={run} errorLine={error?.line || undefined} describedBy={error ? `${ids.code}-err` : undefined}
+            keys={{ label: t.touch.keys, indent: t.touch.indent, outdent: t.touch.outdent }} />
           {error && (
             <p id={`${ids.code}-err`} role="alert" className="mt-2 rounded-2xl border border-accent/50 bg-accent-soft px-4 py-3 font-mono text-sm text-fg">
               {error.line > 0 && <span className="font-semibold">{fill(t.line, [error.line])}: </span>}{errText}
@@ -161,9 +184,9 @@ export function FllSimulator() {
                 ? <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap font-mono text-xs leading-5 text-signal">{s.console.slice(-40).join("\n")}</pre>
                 : <p className="mt-2 text-xs text-fg-subtle">{t.consoleEmpty}</p>}
             </section>
-            <section aria-labelledby={`${ids.code}-state`} className="rounded-[20px] border border-line bg-ink-850 p-4">
-              <h3 id={`${ids.code}-state`} className="text-sm font-semibold text-fg">{t.state}</h3>
-              <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-xs text-fg-muted">
+            <details ref={(el) => { folds.current[0] = el; }} className={fold}>
+              <summary className={summary}>{t.state}{chevron}</summary>
+              <dl className="grid px-4 pb-4 grid-cols-2 gap-x-3 gap-y-1 font-mono text-xs text-fg-muted">
                 <dt>{t.x} / {t.y}</dt><dd className="text-fg">{Math.round(pose.x * 1000)} / {Math.round(pose.y * 1000)} mm</dd>
                 <dt>{t.yaw}</dt><dd className="text-fg">{s.robot.yawDeci()}</dd>
                 {s.robot.motors.map((m, i) => (
@@ -171,12 +194,12 @@ export function FllSimulator() {
                 ))}
                 <dt>{t.sensor}</dt><dd className="text-fg">{t.colors[String(reading.color)]} · {t.reflection} {reading.reflection}</dd>
               </dl>
-            </section>
+            </details>
           </div>
-          <section aria-labelledby={`${ids.code}-robot`} className="mt-4 rounded-[20px] border border-line bg-ink-850 p-4">
-            <h3 id={`${ids.code}-robot`} className="text-sm font-semibold text-fg">{t.robotTitle}</h3>
-            <p className="mt-2 text-xs leading-5 text-fg-muted">{t.robotDesc}</p>
-          </section>
+          <details ref={(el) => { folds.current[1] = el; }} className={`mt-4 ${fold}`}>
+            <summary className={summary}>{t.robotTitle}{chevron}</summary>
+            <p className="px-4 pb-4 text-xs leading-5 text-fg-muted">{t.robotDesc}</p>
+          </details>
         </div>
 
         <div className="order-1 lg:order-2">
@@ -186,7 +209,7 @@ export function FllSimulator() {
               {t.lite}
             </label>
           </div>
-          <div role="group" aria-label={`${t.field}. ${t.fieldDesc}`} className="relative mt-1 rounded-[24px] border border-line bg-ink-900 p-2">
+          <div ref={fieldBox} role="group" aria-label={`${t.field}. ${t.fieldDesc}`} className="relative mt-1 scroll-mt-20 rounded-[24px] border border-line bg-ink-900 p-2">
             <TableView scene={scene} mode={camera} lite={lite} label={t.fieldDesc} drawRef={draw} onOrbit={() => setCamera("orbit")} />
             <div aria-hidden className="pointer-events-none absolute left-4 top-4 flex flex-wrap gap-2 font-mono text-xs">
               <span className="rounded-full bg-ink-950/80 px-3 py-1 text-fg">{clock(left)}</span>
@@ -194,20 +217,23 @@ export function FllSimulator() {
             </div>
           </div>
           <p className="mt-2 text-xs text-fg-subtle">{t.viewHint}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-3 hidden flex-wrap gap-2 lg:flex">
             <button type="button" onClick={run} className={buttonClass("primary")}><Play aria-hidden />{t.run}</button>
-            {status === "running" && <button type="button" onClick={() => setStatus("paused")} className={buttonClass("secondary")}><Pause aria-hidden />{t.pause}</button>}
-            {status === "paused" && <button type="button" onClick={() => { last.current = performance.now(); setStatus("running"); }} className={buttonClass("secondary")}><Play aria-hidden />{t.resume}</button>}
+            {pauseBtn}
             <button type="button" onClick={fresh} className={buttonClass("ghost")}><RotateCcw aria-hidden />{t.reset}</button>
           </div>
           <p className="mt-3 text-sm text-fg-muted" role="status" aria-live="polite">{t.status[status]}</p>
 
-          <section aria-labelledby={`${ids.code}-m`} className="mt-4 rounded-[20px] border border-line bg-ink-850 p-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 id={`${ids.code}-m`} className="text-sm font-semibold text-fg">{t.missionsTitle}</h3>
-              <p className="font-mono text-xs text-signal">{t.clock} {clock(left)} · {t.practice}: {s.points}</p>
-            </div>
-            <ul className="mt-3 grid gap-1.5 text-xs sm:grid-cols-2">
+          <details ref={(el) => { folds.current[2] = el; }} className={`mt-4 ${fold}`}>
+            <summary className={summary}>
+              <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+                {t.missionsTitle}
+                <span className="font-mono text-xs font-normal text-signal">{fill(t.touch.solved, [solved, w.missions.length])} · {t.practice}: {s.points}</span>
+              </span>
+              {chevron}
+            </summary>
+            <div className="px-4 pb-4">
+            <ul className="grid gap-1.5 text-xs sm:grid-cols-2">
               {w.missions.map((m) => {
                 const avoidLive = m.def.kind === "avoid" && !w.finished;
                 return (
@@ -225,8 +251,20 @@ export function FllSimulator() {
             </ul>
             <p className="mt-3 text-xs leading-5 text-fg-subtle">{t.missionsNote}</p>
             <p className="mt-2 text-xs leading-5 text-fg-subtle">{t.omitted}</p>
-          </section>
+            </div>
+          </details>
         </div>
+      </div>
+
+      {/* Phones and tablets: the run controls stay at the bottom of the screen while the code is edited. */}
+      <div role="group" aria-label={t.touch.controls}
+        className="sticky bottom-0 z-30 mt-6 flex items-center gap-2 rounded-t-2xl border border-b-0 border-line bg-ink-950/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+        <button type="button" onClick={run} className={`${buttonClass("primary")} touch-manipulation`}><Play aria-hidden />{t.run}</button>
+        {pauseBtn}
+        <button type="button" onClick={fresh} aria-label={t.reset} className={`${buttonClass("ghost")} touch-manipulation`}><RotateCcw aria-hidden /><span className="hidden sm:inline">{t.reset}</span></button>
+        <span aria-hidden className="ml-auto shrink-0 text-right font-mono text-xs leading-4">
+          <span className="block text-fg">{clock(left)}</span><span className="block text-signal">{s.points}</span>
+        </span>
       </div>
     </div>
   );
