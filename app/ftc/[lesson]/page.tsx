@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarClock, ChevronLeft, ChevronRight, Clock, ExternalLink, ShieldCheck, TriangleAlert } from "lucide-react";
+import { CalendarClock, ChevronLeft, ChevronRight, Clock, ExternalLink, Gamepad2, ShieldCheck, TriangleAlert } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { FtcQuiz } from "@/components/ftc/quiz";
 import { FtcCalculator } from "@/components/ftc/calculators";
@@ -13,6 +13,9 @@ import { labMessages } from "@/lib/i18n/messages/lab";
 import { FTC_LESSONS, FTC_LEVELS, ftcLesson } from "@/content/ftc";
 import { labSkill } from "@/content/lab/skills";
 import { getProject } from "@/lib/projects";
+import { simExampleFor } from "@/lib/ftc/sim/examples";
+import { simMessages } from "@/lib/i18n/messages/sim";
+import { buttonClass } from "@/components/ui/button";
 
 type Props = { params: Promise<{ lesson: string }> };
 
@@ -89,6 +92,10 @@ export default async function FtcLessonPage({ params }: Props) {
             <p className="mt-2 flex items-start gap-2 text-sm text-fg-muted"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-signal" aria-hidden />{t.codeStatus(lesson.code.sdk)}</p>
             <div className="mt-3"><FtcCodeBlock source={lesson.code.source} lang={lesson.code.lang} /></div>
           </section>
+        )}
+
+        {simExampleFor(lesson.id) && (
+          <p className="mt-6"><Link href={`/ftc/simulator?example=${simExampleFor(lesson.id)}`} className={buttonClass("secondary")}><Gamepad2 aria-hidden />{simMessages[locale].tryIt}</Link></p>
         )}
 
         {lesson.tool && (

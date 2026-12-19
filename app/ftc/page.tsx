@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Award, Calculator, Clock, FlaskConical, Info, ListChecks, NotebookPen, PlayCircle, Printer } from "lucide-react";
+import { ArrowRight, Award, Calculator, Clock, FlaskConical, Gamepad2, Info, ListChecks, NotebookPen, PlayCircle, Printer } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { AcademyProgress, LessonTick } from "@/components/ftc/lesson-ticks";
 import { SaveOffline } from "@/components/offline/save-offline";
@@ -10,6 +10,7 @@ import { ftcMessages } from "@/lib/i18n/messages/ftc";
 import { ftcExtraMessages } from "@/lib/i18n/messages/ftc-extra";
 import { teachMessages } from "@/lib/i18n/messages/teach";
 import { FTC_LESSONS, FTC_LEVELS } from "@/content/ftc";
+import { simMessages } from "@/lib/i18n/messages/sim";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = ftcMessages[await getLocale()];
@@ -19,6 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function FtcAcademyPage() {
   const locale = await getLocale();
   const t = ftcMessages[locale];
+  const sim = simMessages[locale];
   const x = ftcExtraMessages[locale];
   const o = offlineMessages[locale];
   const tt = teachMessages[locale];
@@ -52,6 +54,10 @@ export default async function FtcAcademyPage() {
           <Link href="/ftc/teach" className="group flex gap-4 rounded-[28px] border border-line bg-ink-850 p-5 hover:border-accent/40">
             <NotebookPen className="h-6 w-6 shrink-0 text-accent" aria-hidden />
             <span><span className="block font-semibold text-fg group-hover:text-accent">{tt.cardTitle}</span><span className="mt-1 block text-sm text-fg-muted">{tt.cardBody}</span></span>
+          </Link>
+          <Link href="/ftc/simulator" className="group flex gap-4 rounded-[28px] border border-line bg-ink-850 p-5 hover:border-accent/40">
+            <Gamepad2 className="h-6 w-6 shrink-0 text-accent" aria-hidden />
+            <span><span className="block font-semibold text-fg group-hover:text-accent">{sim.title}</span><span className="mt-1 block text-sm text-fg-muted">{sim.cardBody}</span></span>
           </Link>
         </div>
 
