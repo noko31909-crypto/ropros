@@ -6,8 +6,9 @@ import { FLOWER_SPOTS } from "@/lib/ftc/sim/arena";
 import { makeView, render } from "@/lib/ftc/sim/render3d";
 import { cameraFor, dynamicScene, flowerFaces, staticFaces, type CameraMode, type Orbit } from "@/lib/ftc/sim/scene";
 import type { DriveKind, Pose } from "@/lib/ftc/sim/robot";
+import type { RobotModel } from "@/lib/ftc/sim/robot-model";
 
-export type SceneState = { arena: Arena; pose: Pose; drive: DriveKind; intakeOn: boolean };
+export type SceneState = { arena: Arena; pose: Pose; drive: DriveKind; intakeOn: boolean; model?: RobotModel | null };
 
 /** The 3D arena on a canvas. The simulator calls `drawRef.current()` whenever something changed. */
 export function ArenaView({ scene, mode, lite, label, drawRef, onOrbit }: {
@@ -34,7 +35,7 @@ export function ArenaView({ scene, mode, lite, label, drawRef, onOrbit }: {
     const s = scene();
     if (s.intakeOn) spin.current += 0.6;
     const view = makeView(cameraFor(modeRef.current, s.pose, orbit.current), w, h, zoom.current);
-    const dyn = dynamicScene(s.arena, s.pose, s.drive, "red", s.intakeOn, spin.current, lite);
+    const dyn = dynamicScene(s.arena, s.pose, s.drive, "red", s.intakeOn, spin.current, lite, s.model);
     render(ctx, view, statics.concat(dyn.faces), dyn.sprites, { background: "#140a1d", edges: !lite, lite });
   };
   drawRef.current = draw;

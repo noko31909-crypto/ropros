@@ -174,3 +174,49 @@ test("the intake picks up a ball in front of the robot, up to its capacity", () 
   sim.runToEnd();
   assert.equal(arena.held.length, 3);
 });
+
+/* ---------- imported robot bodies (meshes) ---------- */
+import { clusterDecimate, meshFaces, triangleCount, type Mesh } from "../lib/ftc/sim/render3d.ts";
+import { prepareRobotModel } from "../lib/ftc/sim/robot-model.ts";
+
+function grid(n: number, w: number, d: number, h: number): Mesh {
+  // A closed-ish box surface made of an n×n grid on top and bottom, enough triangles to test the budget.
+  const positions: number[] = [], indices: number[] = [];
+  for (const z of [0, h]) {
+    const base = positions.length / 3;
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) positions.push((i / n) * w, (j / n) * d, z);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const a = base + i * (n + 1) + j, b = a + 1, c = a + n + 1, e = c + 1;
+      indices.push(a, c, b, b, c, e);
+    }
+  }
+  return { positions, indices, color: [200, 200, 200] };
+}
+
+test("an imported mesh gets metres, z up, a centred footprint and fits the triangle budget", () => {
+  // 350 mm long (z, front), 300 mm wide (x), 400 mm tall (y): exported Y-up, glTF style.
+  const src = grid(40, 300, 350, 400);
+  for (let i = 0; i < src.positions.length; i += 3) { const p = src.positions as number[]; [p[i + 1], p[i + 2]] = [p[i + 2]!, p[i + 1]!]; }
+  const m = prepareRobotModel(src, { units: "mm", up: "y", rotationDeg: 0, offset: [0, 0, 0] }, 1000);
+  assert.ok(Math.abs(m.footprint.halfX - 0.175) < 1e-9 && Math.abs(m.footprint.halfY - 0.15) < 1e-9 && Math.abs(m.footprint.height - 0.4) < 1e-9);
+  assert.ok(m.decimated && m.triangles <= 1000 && m.triangles > 0);
+  const turned = prepareRobotModel(grid(4, 16, 12, 10), { units: "in", up: "z", rotationDeg: 90, offset: [5, 5, 5] });
+  assert.ok(Math.abs(turned.footprint.halfX - 6 * 0.0254) < 1e-9 && Math.abs(turned.footprint.halfY - 8 * 0.0254) < 1e-9);
+  assert.equal(meshFaces(m.mesh, (p) => p).length, m.triangles);
+  assert.ok(triangleCount(clusterDecimate(grid(30, 1, 1, 1), 200)) <= 200);
+});
+
+test("a bigger robot body collides earlier with the walls and the HIVE", () => {
+  const body = prepareRobotModel(grid(2, 700, 500, 450)).footprint; // 0.7 × 0.5 m
+  const go = "waitForStart();\nleftDrive.setPower(1);\nrightDrive.setPower(1);\nsleep(6000);";
+  const c = compile(go, "tank");
+  if (!c.ok) throw new Error(c.error.code);
+  const end = (b?: typeof body) => {
+    const arena = new Arena(0, b);
+    const sim = new Simulation(cfg(), c.program, 30, { start: { x: 0.45, y: 1.83, theta: 0 }, world: arena });
+    sim.runToEnd();
+    return sim.robot.pose.x;
+  };
+  assert.ok(end(body) < end() - 0.05);
+  assert.ok(end(body) < HIVE_BASE.x0 - 1.1 * 0.35 + 1e-6);
+});

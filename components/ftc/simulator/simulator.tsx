@@ -10,6 +10,7 @@ import { Simulation, fmt, type Gamepad } from "@/lib/ftc/sim/vm";
 import { DEFAULT_CONFIG, clip, type DriveKind, type RobotConfig } from "@/lib/ftc/sim/robot";
 import { Arena, FLIP_THRESHOLD, INTAKE_CAPACITY, START_POSES, upSide } from "@/lib/ftc/sim/arena";
 import { CAMERA_MODES, type CameraMode } from "@/lib/ftc/sim/scene";
+import type { RobotModel } from "@/lib/ftc/sim/robot-model";
 import { SIM_EXAMPLES } from "@/lib/ftc/sim/examples";
 import { ArenaView, type SceneState } from "./arena-view";
 
@@ -47,6 +48,8 @@ export function FtcSimulator() {
   const [matchAuto, setMatchAuto] = useState(false);
   const sim = useRef<Simulation | null>(null);
   const arena = useRef<Arena>(new Arena());
+  // A team's imported robot body; its footprint sets the collision size. Loading one is not built yet.
+  const robotModel = useRef<RobotModel | null>(null);
   const raf = useRef<number | null>(null);
   const last = useRef(0);
   const lastUi = useRef(0);
@@ -72,7 +75,7 @@ export function FtcSimulator() {
   }, [cfg]);
 
   const newSim = useCallback((d: DriveKind, program: Stmt[], tel: boolean, lim: number) => {
-    arena.current = new Arena();
+    arena.current = new Arena(2, robotModel.current?.footprint);
     return new Simulation(robotConfig(d), program, lim, { start: tel ? START_POSES.teleop : START_POSES.auto, world: arena.current });
   }, [robotConfig]);
 
@@ -187,7 +190,7 @@ export function FtcSimulator() {
   const s = sim.current;
   const a = arena.current;
   const pose = s?.robot.pose ?? START_POSES.auto;
-  const scene = (): SceneState => ({ arena: arena.current, pose: sim.current?.robot.pose ?? START_POSES.auto, drive: sim.current?.robot.cfg.drive ?? drive, intakeOn: (sim.current?.intakePower ?? 0) > 0.1 });
+  const scene = (): SceneState => ({ arena: arena.current, pose: sim.current?.robot.pose ?? START_POSES.auto, drive: sim.current?.robot.cfg.drive ?? drive, intakeOn: (sim.current?.intakePower ?? 0) > 0.1, model: robotModel.current });
   const lines = code.split("\n").length;
   const timeS = (s?.timeMs ?? 0) / 1000;
   const inAuto = teleop && matchAuto && timeS < AUTO_S;

@@ -35,8 +35,9 @@ export const GRAVITY = 9.81;
 
 const F = FIELD_IN * IN;
 const C = F / 2;
-const H = ROBOT_M / 2;
-const ROBOT_R = 0.25;                  // collision circle of the chassis against the HIVE and the FLOWERS
+/** The robot body's size on the field: half length (x, forward), half width (y) and height, in metres. */
+export type Footprint = { halfX: number; halfY: number; height: number };
+export const DEFAULT_FOOTPRINT: Footprint = { halfX: ROBOT_M / 2, halfY: ROBOT_M / 2, height: ROBOT_H_IN * IN };
 const FLOWER_R = 3 * IN;
 const STACK = 5;
 
@@ -101,7 +102,14 @@ export class Arena implements WorldHook {
   private settle = 0;
 
   /** `preload`: POLLEN the red robot starts holding, taken from the red loading zone. */
-  constructor(preload = 2) {
+  readonly body: Footprint;
+  private readonly radius: number;     // collision circle of the body against the HIVE and the FLOWERS
+  private readonly reach: number;      // circle that keeps every corner inside the walls
+
+  constructor(preload = 2, body: Footprint = DEFAULT_FOOTPRINT) {
+    this.body = body;
+    this.radius = 1.1 * Math.max(body.halfX, body.halfY);
+    this.reach = Math.max(body.halfX, body.halfY);
     const t = (HIVE_TILT_DEG * Math.PI) / 180;
     const half = (HIVE_SPACING_IN / 2) * IN;
     this.hives = [
@@ -149,7 +157,7 @@ export class Arena implements WorldHook {
     const speed = launchSpeed(sim.launcherPower);
     const a = (LAUNCH_ANGLE_DEG * Math.PI) / 180;
     const fx = Math.cos(theta), fy = Math.sin(theta);
-    b.p = [x + fx * (H - 0.04), y + fy * (H - 0.04), LAUNCH_HEIGHT_M];
+    b.p = [x + fx * (this.body.halfX - 0.04), y + fy * (this.body.halfX - 0.04), Math.min(LAUNCH_HEIGHT_M, this.body.height)];
     b.v = [fx * speed * Math.cos(a) + this.robotV[0], fy * speed * Math.cos(a) + this.robotV[1], speed * Math.sin(a)];
     b.state = "free";
     this.cooldown = 0.3;
@@ -183,7 +191,7 @@ export class Arena implements WorldHook {
   /** Pushes the chassis out of the HIVE base and the FLOWERS. */
   blockRobot(robot: { pose: Pose; bumped: boolean }): void {
     let { x, y } = robot.pose;
-    const b = HIVE_BASE;
+    const b = HIVE_BASE, ROBOT_R = this.radius, H = this.reach;
     const nx = clip(x, b.x0, b.x1), ny = clip(y, b.y0, b.y1);
     const dx = x - nx, dy = y - ny, d = Math.hypot(dx, dy);
     if (d < ROBOT_R) {
@@ -213,7 +221,7 @@ export class Arena implements WorldHook {
   private retrievePollen(sim: Simulation) {
     if (sim.intakePower <= 0.1 || this.held.length >= INTAKE_CAPACITY || this.pickCooldown > 0) return;
     const { x, y, theta } = sim.robot.pose;
-    const ix = x + Math.cos(theta) * H, iy = y + Math.sin(theta) * H;
+    const ix = x + Math.cos(theta) * this.body.halfX, iy = y + Math.sin(theta) * this.body.halfX;
     for (const f of this.flowers) {
       if (f.stack <= 0 || Math.hypot(ix - f.x, iy - f.y) > 0.2) continue;
       const b = this.balls.find((q) => q.state === "gone" && q.kind === "pollen" && q.p[2] < 0);
@@ -293,20 +301,20 @@ export class Arena implements WorldHook {
   }
 
   private robotContact(b: Ball, sim: Simulation) {
-    if (b.p[2] - b.r > ROBOT_H_IN * IN) return;
+    if (b.p[2] - b.r > this.body.height) return;
     const { x, y, theta } = sim.robot.pose;
     const c = Math.cos(theta), s = Math.sin(theta);
     const dx = b.p[0] - x, dy = b.p[1] - y;
     const lx = dx * c + dy * s, ly = -dx * s + dy * c;
-    const e = H + b.r;
-    if (Math.abs(lx) >= e || Math.abs(ly) >= e) return;
-    if (lx > 0 && Math.abs(ly) < 0.17 && sim.intakePower > 0.1 && this.held.length < INTAKE_CAPACITY) {
+    const ex = this.body.halfX + b.r, ey = this.body.halfY + b.r;
+    if (Math.abs(lx) >= ex || Math.abs(ly) >= ey) return;
+    if (lx > 0 && Math.abs(ly) < Math.min(0.17, this.body.halfY * 0.8) && sim.intakePower > 0.1 && this.held.length < INTAKE_CAPACITY) {
       b.state = "held"; b.v = [0, 0, 0]; this.held.push(b.id);
       return;
     }
-    const px = e - Math.abs(lx), py = e - Math.abs(ly);
+    const px = ex - Math.abs(lx), py = ey - Math.abs(ly);
     let nlx = lx, nly = ly;
-    if (px < py) nlx = Math.sign(lx || 1) * e; else nly = Math.sign(ly || 1) * e;
+    if (px < py) nlx = Math.sign(lx || 1) * ex; else nly = Math.sign(ly || 1) * ey;
     b.p[0] = x + nlx * c - nly * s; b.p[1] = y + nlx * s + nly * c;
     const nx = px < py ? Math.sign(lx || 1) * c : -Math.sign(ly || 1) * s;
     const ny = px < py ? Math.sign(lx || 1) * s : Math.sign(ly || 1) * c;

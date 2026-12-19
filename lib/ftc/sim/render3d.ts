@@ -167,3 +167,71 @@ export function ring(c: V3, r0: number, r1: number, n: number, color: RGB, extra
 export function disc(c: V3, r: number, n: number, color: RGB, extra: Partial<Face> = {}): Face {
   return { pts: Array.from({ length: n }, (_, i) => [c[0] + r * Math.cos((i / n) * Math.PI * 2), c[1] + r * Math.sin((i / n) * Math.PI * 2), c[2]] as V3), color, ...extra };
 }
+
+/* ---------- triangle meshes (for robot bodies imported from CAD) ---------- */
+
+/** A triangle mesh: xyz triples, three indices per triangle, and a colour per triangle or one for the whole mesh. */
+export type Mesh = { positions: ArrayLike<number>; indices: ArrayLike<number>; colors?: RGB[]; color: RGB };
+export const MESH_TRIANGLE_BUDGET = 1500;
+
+export const triangleCount = (m: Mesh) => Math.floor(m.indices.length / 3);
+
+/** Axis-aligned bounds of a mesh. */
+export function bounds(m: Mesh): { min: V3; max: V3 } {
+  const min: V3 = [Infinity, Infinity, Infinity], max: V3 = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i + 2 < m.positions.length; i += 3) {
+    for (let k = 0; k < 3; k++) { const v = m.positions[i + k]!; if (v < min[k]!) min[k] = v; if (v > max[k]!) max[k] = v; }
+  }
+  return { min, max };
+}
+
+/** A decimation step: returns a mesh with at most `target` triangles. Swappable, so a better simplifier can replace it. */
+export type Decimator = (m: Mesh, target: number) => Mesh;
+
+/** Vertex clustering: snaps vertices to a grid, drops collapsed triangles, and coarsens the grid until the mesh fits. */
+export const clusterDecimate: Decimator = (m, target) => {
+  if (triangleCount(m) <= target) return m;
+  const { min, max } = bounds(m);
+  const size = Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2]) || 1;
+  for (let cells = 64; cells >= 2; cells = Math.floor(cells * 0.75)) {
+    const step = size / cells;
+    const map = new Map<string, number>();
+    const pos: number[] = [], sums: number[] = [], counts: number[] = [];
+    const remap: number[] = [];
+    for (let i = 0; i * 3 + 2 < m.positions.length; i++) {
+      const x = m.positions[i * 3]!, y = m.positions[i * 3 + 1]!, z = m.positions[i * 3 + 2]!;
+      const key = `${Math.floor((x - min[0]) / step)},${Math.floor((y - min[1]) / step)},${Math.floor((z - min[2]) / step)}`;
+      let id = map.get(key);
+      if (id === undefined) { id = counts.length; map.set(key, id); sums.push(0, 0, 0); counts.push(0); }
+      sums[id * 3]! += x; sums[id * 3 + 1]! += y; sums[id * 3 + 2]! += z; counts[id]! += 1;
+      remap.push(id);
+    }
+    for (let id = 0; id < counts.length; id++) pos.push(sums[id * 3]! / counts[id]!, sums[id * 3 + 1]! / counts[id]!, sums[id * 3 + 2]! / counts[id]!);
+    const idx: number[] = [], cols: RGB[] = [], seen = new Set<string>();
+    for (let t = 0; t < triangleCount(m); t++) {
+      const a = remap[m.indices[t * 3]!]!, b = remap[m.indices[t * 3 + 1]!]!, c = remap[m.indices[t * 3 + 2]!]!;
+      if (a === b || b === c || a === c) continue;
+      const key = [a, b, c].sort((p, q) => p - q).join(",");
+      if (seen.has(key)) continue;
+      seen.add(key);
+      idx.push(a, b, c);
+      if (m.colors) cols.push(m.colors[t] ?? m.color);
+    }
+    if (idx.length / 3 <= target) return { positions: pos, indices: idx, colors: m.colors ? cols : undefined, color: m.color };
+  }
+  return { positions: [], indices: [], color: m.color };
+};
+
+/** Mesh triangles as faces, moved by `place` (model → world), within the triangle budget. */
+export function meshFaces(m: Mesh, place: (p: V3) => V3, budget = MESH_TRIANGLE_BUDGET, decimate: Decimator = clusterDecimate, extra: Partial<Face> = {}): Face[] {
+  const mesh = triangleCount(m) > budget ? decimate(m, budget) : m;
+  const world: V3[] = [];
+  for (let i = 0; i * 3 + 2 < mesh.positions.length; i++) world.push(place([mesh.positions[i * 3]!, mesh.positions[i * 3 + 1]!, mesh.positions[i * 3 + 2]!]));
+  const faces: Face[] = [];
+  for (let t = 0; t < triangleCount(mesh); t++) {
+    const a = world[mesh.indices[t * 3]!], b = world[mesh.indices[t * 3 + 1]!], c = world[mesh.indices[t * 3 + 2]!];
+    if (!a || !b || !c) continue;
+    faces.push({ pts: [a, b, c], color: mesh.colors?.[t] ?? mesh.color, twoSided: true, edge: false, ...extra });
+  }
+  return faces;
+}
