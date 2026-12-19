@@ -43,7 +43,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
         <Suspense fallback={null}><HubSearch /></Suspense>
       </PageHeader>
       <Container>
-        <div className="grid gap-6 py-6 sm:py-12 lg:grid-cols-[260px_1fr] lg:gap-10">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 py-6 sm:py-12 lg:grid-cols-[260px_1fr] lg:gap-10">
           <Suspense fallback={null}><HubFilters /></Suspense>
           <div>
             <p className="mb-6 text-sm text-fg-muted"><span className="font-semibold text-fg">{t.results(all.length)}</span></p>

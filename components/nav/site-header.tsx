@@ -122,7 +122,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-ink-950/80 backdrop-blur-xl">
       <Container className="flex h-16 items-center gap-6">
-        <Logo />
+        <Logo className="py-2.5" />
         <nav aria-label={t.nav.main} className="ml-4 hidden items-center gap-1 lg:flex">
           {nav.map((item) =>
             "href" in item ? (

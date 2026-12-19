@@ -231,6 +231,6 @@ export function ArenaView({ scene, mode, lite, label, drawRef, onOrbit }: {
   return (
     <canvas key={useGL ? "gl" : "2d"} ref={canvas} role="img" aria-label={label} data-renderer={useGL ? "webgl" : "canvas"}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
-      className="block aspect-[16/10] w-full touch-none rounded-[20px] bg-ink-950" />
+      className="block aspect-[4/3] w-full touch-none sm:aspect-[16/10] rounded-[20px] bg-ink-950" />
   );
 }

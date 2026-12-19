@@ -32,8 +32,8 @@ export function ComponentLibrary() {
           <Search className="h-5 w-5 shrink-0 text-fg-subtle" aria-hidden />
           <span className="sr-only">{t.searchLabel}</span>
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value.slice(0, 80))} placeholder={t.searchPlaceholder}
-            className="h-full flex-1 bg-transparent text-base text-fg placeholder:text-fg-subtle focus:outline-none" />
-          <span className="font-mono text-xs text-fg-subtle">{t.count(filtered.length)}</span>
+            className="h-full min-w-0 flex-1 bg-transparent text-base text-fg placeholder:text-fg-subtle focus:outline-none" />
+          <span className="shrink-0 whitespace-nowrap font-mono text-xs text-fg-subtle">{t.count(filtered.length)}</span>
         </label>
         {/* The chip row scrolls edge to edge on phones (the page gutter moves inside the scroller). */}
         <div role="group" aria-label={t.filterLabel} className="-mx-5 flex scroll-px-5 gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
