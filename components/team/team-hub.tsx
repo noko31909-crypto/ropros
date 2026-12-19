@@ -13,6 +13,7 @@ import { teamMessages } from "@/lib/i18n/messages/team";
 import { portfolioMessages } from "@/lib/i18n/messages/portfolio";
 import { buttonClass } from "@/components/ui/button";
 import { RobotsTab } from "./robots-tab";
+import { TeamDetails } from "./team-details";
 import {
   CreateTeamSchema, GOAL_AREAS, GOAL_STATUS, GoalSchema, JoinSchema, MeetingSchema, MyTeamRow, OverviewSchema, PLAN_KEYS,
   PlanText, SKILL_LINKS, TEAM_ROLES, TEAM_SKILLS, type MyTeam, type Overview, type PlanKey, type TeamRole,
@@ -264,6 +265,7 @@ function OverviewTab({ team, data, userId, run, onChanged, onLeft }: { team: MyT
   return (
     <div className="space-y-6">
       <p className="flex items-start gap-2 text-sm text-fg-subtle"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-signal" aria-hidden />{t.privacy}</p>
+      <TeamDetails key={`${data.team.name}|${data.team.ftc_number}|${data.team.region}|${data.team.list_publicly}`} team={data.team} isCoach={isCoach} run={run} onSaved={onChanged} />
       {code && (
         <section className={card}>
           <h3 className="font-semibold text-fg">{t.inviteCode}</h3>
