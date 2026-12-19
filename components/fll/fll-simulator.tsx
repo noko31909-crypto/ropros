@@ -256,9 +256,9 @@ export function FllSimulator() {
         </div>
       </div>
 
-      {/* Phones and tablets: the run controls stay at the bottom of the screen while the code is edited. */}
+      {/* Phones and tablets: the run controls stay just above the tab bar (h-16 + border) while the code is edited. */}
       <div role="group" aria-label={t.touch.controls}
-        className="sticky bottom-0 z-30 mt-6 flex items-center gap-2 rounded-t-2xl border border-b-0 border-line bg-ink-950/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+        className="sticky bottom-[calc(4rem+1px+env(safe-area-inset-bottom,0px))] z-30 mt-6 mb-2 flex items-center gap-2 rounded-2xl border border-line bg-ink-950/95 px-3 py-2 shadow-lg shadow-black/40 backdrop-blur lg:hidden">
         <button type="button" onClick={run} className={`${buttonClass("primary")} touch-manipulation`}><Play aria-hidden />{t.run}</button>
         {pauseBtn}
         <button type="button" onClick={fresh} aria-label={t.reset} className={`${buttonClass("ghost")} touch-manipulation`}><RotateCcw aria-hidden /><span className="hidden sm:inline">{t.reset}</span></button>
