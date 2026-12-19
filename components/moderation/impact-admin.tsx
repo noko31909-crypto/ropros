@@ -10,6 +10,7 @@ import { LOCALE_NAME, LOCALE_TAG, isLocale } from "@/lib/i18n/config";
 import { impactMessages } from "@/lib/i18n/messages/impact";
 import { AdminEvent, AdminMentor, AdminMentorship, AdminQueue, AdminSchool, parseRows } from "@/lib/impact/schemas";
 import { buttonClass } from "@/components/ui/button";
+import { StoriesAdmin } from "./stories-admin";
 
 type Queue = z.infer<typeof AdminQueue>;
 const REQ_STATUSES = ["new", "matched", "done", "declined"] as const;
@@ -159,6 +160,7 @@ export function ImpactAdmin() {
           )}
         </section>
       </div>
+      <StoriesAdmin />
     </div>
   );
 }

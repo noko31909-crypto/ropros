@@ -5,11 +5,14 @@ import { getSupabaseBrowserClient } from "@/lib/supabaseClient";
 import { useLocale, useMessages } from "@/components/i18n/locale-provider";
 import { LOCALE_TAG } from "@/lib/i18n/config";
 import { impactMessages } from "@/lib/i18n/messages/impact";
-import { ImpactStats, type ImpactStatsData } from "@/lib/impact/schemas";
+import { assessMessages } from "@/lib/i18n/messages/assess";
+import { CollaborationRow, ImpactStats, parseRows, type ImpactStatsData } from "@/lib/impact/schemas";
+import type { z } from "zod";
 
 const ZERO: ImpactStatsData = {
   learners: 0, lessons_passed: 0, milestones_verified: 0, events_verified: 0, people_reached: 0, new_to_first: 0,
-  schools_approved: 0, mentors_approved: 0, mentorship_matched: 0, help_done: 0, months: [],
+  schools_approved: 0, mentors_approved: 0, mentorship_matched: 0, help_done: 0,
+  assessments: { pairs: 0, avg_pre: 0, avg_post: 0 }, months: [],
 };
 
 function lastMonths(count: number): string[] {
@@ -25,15 +28,20 @@ function lastMonths(count: number): string[] {
 /** Live counts from impact_stats() (0008). Zero until there is verified data; never estimated. */
 export function ImpactDashboard() {
   const t = useMessages(impactMessages).impact;
+  const a = useMessages(assessMessages);
   const { locale } = useLocale();
   const [s, setS] = useState<ImpactStatsData>(ZERO);
+  const [collabs, setCollabs] = useState<z.infer<typeof CollaborationRow>[]>([]);
   useEffect(() => {
     let off = false;
     void (async () => {
       try {
-        const { data } = await getSupabaseBrowserClient().rpc("impact_stats");
-        const p = ImpactStats.safeParse(data);
-        if (!off && p.success) setS(p.data);
+        const supabase = getSupabaseBrowserClient();
+        const [stats, list] = await Promise.all([supabase.rpc("impact_stats"), supabase.rpc("public_collaborations")]);
+        const p = ImpactStats.safeParse(stats.data);
+        if (off) return;
+        if (p.success) setS(p.data);
+        setCollabs(parseRows(CollaborationRow, list.data));
       } catch { /* keep zeros */ }
     })();
     return () => { off = true; };
@@ -67,6 +75,20 @@ export function ImpactDashboard() {
         </section>
       ))}
 
+      <section aria-labelledby="impact-assess">
+        <h2 id="impact-assess" className="text-xl font-semibold text-fg">{a.impact.title}</h2>
+        <p className="mt-1 text-sm text-fg-muted">{a.impact.body}</p>
+        <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {([[a.impact.pairs, n(s.assessments.pairs)], [a.impact.avgPre, `${s.assessments.avg_pre}%`], [a.impact.avgPost, `${s.assessments.avg_post}%`]] as const).map(([lbl, v]) => (
+            <div key={lbl} className="rounded-[28px] border border-line bg-ink-850 p-5">
+              <dt className="text-sm text-fg-muted">{lbl}</dt>
+              <dd className="mt-2 font-mono text-3xl font-semibold text-fg">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-3 max-w-3xl text-sm text-fg-subtle">{a.impact.note}</p>
+      </section>
+
       <section aria-labelledby="impact-chart" className="rounded-[28px] border border-line bg-ink-850 p-5 sm:p-6">
         <h2 id="impact-chart" className="text-xl font-semibold text-fg">{t.chartTitle}</h2>
         <div className="mt-6 flex h-48 items-end gap-1.5 sm:gap-3" aria-hidden>
@@ -87,6 +109,24 @@ export function ImpactDashboard() {
             </tbody>
           </table>
         </details>
+      </section>
+
+      <section aria-labelledby="impact-collab">
+        <h2 id="impact-collab" className="text-xl font-semibold text-fg">{a.collab.title}</h2>
+        <p className="mt-1 text-sm text-fg-muted">{a.collab.body}</p>
+        {collabs.length === 0 ? (
+          <p className="mt-4 rounded-[28px] border border-dashed border-line p-5 text-sm text-fg-muted">{a.collab.empty}</p>
+        ) : (
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {collabs.map((c) => (
+              <li key={`${c.partner_name}-${c.held_on}`} className="rounded-[28px] border border-line bg-ink-850 p-5">
+                <p className="font-semibold text-fg">{c.partner_name}</p>
+                <p className="mt-0.5 text-xs text-fg-subtle">{a.collab.kinds[c.partner_kind] ?? c.partner_kind} · {new Date(`${c.held_on.slice(0, 10)}T00:00:00Z`).toLocaleDateString(LOCALE_TAG[locale], { dateStyle: "medium", timeZone: "UTC" })}</p>
+                <p className="mt-2 whitespace-pre-line text-sm text-fg-muted">{c.activity}</p>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section aria-labelledby="impact-notes">

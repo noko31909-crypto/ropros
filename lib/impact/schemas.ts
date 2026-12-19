@@ -55,6 +55,8 @@ export const MentorRow = z.object({ maker: z.string(), expertise: z.array(z.stri
 export const ImpactStats = z.object({
   learners: n, lessons_passed: n, milestones_verified: n, events_verified: n, people_reached: n, new_to_first: n,
   schools_approved: n, mentors_approved: n, mentorship_matched: n, help_done: n,
+  // 0010: before and after level checks. Older databases return no such key, so it defaults to zeros.
+  assessments: z.object({ pairs: n, avg_pre: n.max(100), avg_post: n.max(100) }).default({ pairs: 0, avg_pre: 0, avg_post: 0 }),
   months: z.array(z.object({ month: z.string().regex(/^\d{4}-\d{2}$/), events: n, reached: n })),
 });
 export type ImpactStatsData = z.infer<typeof ImpactStats>;
@@ -75,6 +77,33 @@ export const AdminMentor = z.object({
 export const AdminMentorship = z.object({
   id: z.number(), maker: z.string(), topic: z.string(), language: z.string(), message: z.string(), status: z.string(),
   mentor: z.string().nullable(), created_at: z.string(),
+});
+
+export const PARTNER_KINDS = ["engineer", "scientist", "company", "university", "nonprofit", "other"] as const;
+export const CollaborationRow = z.object({ partner_name: z.string(), partner_kind: z.string(), activity: z.string(), held_on: date });
+export const CaseStudyRow = z.object({
+  school_name: z.string(), city: z.string(), country: z.string(), case_summary: z.string(), outcomes: z.string(), case_updated_at: z.string(),
+});
+export const AdminCollaboration = CollaborationRow.extend({ id: z.number(), consent_to_list: z.boolean(), published: z.boolean(), created_at: z.string() });
+export const AdminCaseStudy = z.object({
+  partner_id: z.number(), school_name: z.string(), case_summary: z.string(), outcomes: z.string(), published: z.boolean(), updated_at: z.string(),
+});
+
+/** Same limits as admin_save_collaboration() (0010); the database checks them again. */
+export const CollaborationSchema = z.object({
+  partner: z.string().trim().min(2).max(120),
+  kind: z.enum(PARTNER_KINDS),
+  activity: z.string().trim().min(10).max(1000),
+  heldOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((d) => d >= "2020-01-01" && d <= new Date().toISOString().slice(0, 10)),
+  consent: z.boolean(),
+  published: z.boolean(),
+}).refine((v) => !v.published || v.consent, { path: ["published"] });
+
+/** Same limits as admin_save_case_study() (0010). */
+export const CaseStudySchema = z.object({
+  summary: z.string().trim().min(20).max(1500),
+  outcomes: z.string().trim().max(1000),
+  published: z.boolean(),
 });
 
 /** Parses an RPC array result row by row; rows that do not match are dropped. */

@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/container";
 import { AcademyProgress, LessonTick } from "@/components/ftc/lesson-ticks";
 import { SaveOffline } from "@/components/offline/save-offline";
 import { offlineMessages } from "@/lib/i18n/messages/offline";
+import { BeforeAfter } from "@/components/ftc/before-after";
 import { getLocale } from "@/lib/i18n/server";
 import { ftcMessages } from "@/lib/i18n/messages/ftc";
 import { ftcExtraMessages } from "@/lib/i18n/messages/ftc-extra";
@@ -77,9 +78,12 @@ export default async function FtcAcademyPage() {
                 </li>
               ))}
             </ol>
-            <Link href={`/ftc/check/${level.n}`} className="btn btn-secondary mt-4">
-              <ListChecks className="h-4 w-4 text-accent" aria-hidden />{x.check.cta}
-            </Link>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <Link href={`/ftc/check/${level.n}`} className="btn btn-secondary">
+                <ListChecks className="h-4 w-4 text-accent" aria-hidden />{x.check.cta}
+              </Link>
+              <BeforeAfter level={level.n} />
+            </div>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
               <Link href={`/ftc/print/${level.n}`} className="btn btn-ghost btn-sm"><Printer className="text-accent" aria-hidden />{o.printLevel}</Link>
               <SaveOffline level items={level.lessons.map((l) => ({ path: `/ftc/${l.id}`, title: l.title[locale], posters: [`/ftc/videos/${l.id}.jpg`], videos: [`/ftc/videos/${l.id}.${locale}.mp4`] }))} />

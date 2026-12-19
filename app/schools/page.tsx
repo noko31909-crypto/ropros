@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/impact/page-header";
-import { PartnerSchools, SchoolApplication } from "@/components/impact/schools";
+import { CaseStudies, PartnerSchools, SchoolApplication } from "@/components/impact/schools";
+import { assessMessages } from "@/lib/i18n/messages/assess";
 import { getLocale } from "@/lib/i18n/server";
 import { impactMessages } from "@/lib/i18n/messages/impact";
 
@@ -14,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SchoolsPage() {
   const m = impactMessages[await getLocale()];
   const t = m.schools;
+  const c = assessMessages[await getLocale()].cases;
   return (
     <>
       <PageHeader title={t.title} lead={t.lead} note={m.independent} />
@@ -39,6 +41,11 @@ export default async function SchoolsPage() {
         <section aria-labelledby="partners-title" className="mt-16">
           <h2 id="partners-title" className="text-2xl font-semibold text-fg sm:text-3xl">{t.partnersTitle}</h2>
           <div className="mt-6"><PartnerSchools /></div>
+        </section>
+        <section aria-labelledby="cases-title" className="mt-16">
+          <h2 id="cases-title" className="text-2xl font-semibold text-fg sm:text-3xl">{c.title}</h2>
+          <p className="mt-2 max-w-2xl text-fg-muted">{c.body}</p>
+          <div className="mt-6"><CaseStudies /></div>
         </section>
       </Container>
     </>
