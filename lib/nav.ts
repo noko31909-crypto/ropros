@@ -22,6 +22,7 @@ export function buildNav(t: T): NavItem[] {
       { label: t.nav.academy, href: "/ftc", description: t.nav.academyDesc, icon: GraduationCap, group: t.nav.groupLearn },
       { label: t.nav.ftcTools, href: "/ftc/tools", description: t.nav.ftcToolsDesc, icon: Calculator, group: t.nav.groupLearn },
       { label: t.nav.simulator, href: "/ftc/simulator", description: t.nav.simulatorDesc, icon: Gamepad2, group: t.nav.groupLearn },
+      { label: t.nav.fllSim, href: "/fll/simulator", description: t.nav.fllSimDesc, icon: Bot, group: t.nav.groupLearn },
       { label: t.nav.teamHub, href: "/team-hub", description: t.nav.teamHubDesc, icon: UsersRound, group: t.nav.groupTeam },
       { label: t.nav.first, href: "/first", description: t.nav.firstDesc, icon: Compass, group: t.nav.groupTeam },
       { label: t.nav.kz, href: "/first/kazakhstan", description: t.nav.kzDesc, icon: MapPin, group: t.nav.groupTeam },
@@ -58,6 +59,7 @@ export function buildFooter(t: T): { title: string; links: NavLink[] }[] {
       { label: t.nav.teamHub, href: "/team-hub" },
       { label: t.nav.ftcTools, href: "/ftc/tools" },
       { label: t.nav.simulator, href: "/ftc/simulator" },
+      { label: t.nav.fllSim, href: "/fll/simulator" },
       { label: t.nav.impact, href: "/impact" },
       { label: t.nav.evidence, href: "/evidence" },
       { label: t.nav.schools, href: "/schools" },
@@ -85,7 +87,7 @@ export function sectionOf(pathname: string): string {
   if (pathname.startsWith("/profile")) return "profile";
   if (pathname.startsWith("/projects") || pathname.startsWith("/tracks")) return "projects";
   if (pathname.startsWith("/lab")) return "lab";
-  if (pathname.startsWith("/ftc")) return "ftc";
+  if (pathname.startsWith("/ftc") || pathname.startsWith("/fll")) return "ftc";
   if (pathname.startsWith("/first")) return "first";
   if (pathname === "/team-hub" || pathname.startsWith("/team-hub/") || pathname === "/teams") return "team";
   if (["/impact", "/evidence", "/schools", "/connect"].some((p) => pathname === p || pathname.startsWith(`${p}/`))) return "impact";
