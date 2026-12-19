@@ -1,7 +1,7 @@
 #!/bin/bash
 # Attack tests for the database rules, run against a throwaway local PostgreSQL (16+) set up like Supabase.
 #   PGHOST=/tmp PGPORT=5432 PGUSER=postgres supabase/tests/run.sh [after|before]
-# after (default) = 0001 + 0002 + 0003 + 0004 + 0005 + 0006 + 0007 + 0008 + 0009 + 0010, before = 0001 only. Each check states the secure expectation, so a FAIL line
+# after (default) = 0001 + 0002 + 0003 + 0004 + 0005 + 0006 + 0007 + 0008 + 0009 + 0010 + 0011, before = 0001 only. Each check states the secure expectation, so a FAIL line
 # is a weakness. The parallel checks at the end fire requests at the same instant, so every limit is proven
 # under concurrency. In "after" mode the script exits non-zero if any check fails, which is what CI relies on.
 # It drops and recreates $TEST_DB (default ropros_test): never point it at production.
@@ -25,6 +25,7 @@ $P -f "$R/migrations/0001_init.sql"
 [ "$MODE" = after ] && $P -f "$R/migrations/0008_impact_hub.sql"
 [ "$MODE" = after ] && $P -f "$R/migrations/0009_team_hub.sql"
 [ "$MODE" = after ] && $P -f "$R/migrations/0010_assessments_stories.sql"
+[ "$MODE" = after ] && $P -f "$R/migrations/0011_team_robots.sql"
 $P -f "$R/seed.sql"
 $P -f "$D/01_qa.sql"
 $P -f "$D/02_attacks.sql" >/dev/null
@@ -37,6 +38,7 @@ $P -f "$D/02_attacks.sql" >/dev/null
 [ "$MODE" = after ] && $P -f "$D/09_impact.sql" >/dev/null
 [ "$MODE" = after ] && $P -f "$D/10_team_hub.sql" >/dev/null
 [ "$MODE" = after ] && $P -f "$D/11_assessments.sql" >/dev/null
+[ "$MODE" = after ] && $P -f "$D/12_team_robots.sql" >/dev/null
 $P -c "select case when pass then 'PASS' else 'FAIL' end as result, name, left(detail, 70) as detail from qa.results order by n"
 FAILED=$($P -tA -c "select count(*) from qa.results where not pass")
 $P -tA -c "select count(*) filter (where pass) || ' passed, ' || count(*) filter (where not pass) || ' failed' from qa.results"
@@ -161,6 +163,17 @@ if [ "$MODE" = after ]; then
   $P -c "insert into auth.users (id, email) values ('$PA', 'pa@example.com')"
   for i in $(seq 1 20); do $P -c "$(as $PA) select public.save_ftc_pre(3, $i);" >/dev/null 2>&1 & done; wait
   expect "20 simultaneous pre assessments of one level, stored" "$($P -tA -c "select count(*) from public.ftc_progress where user_id = '$PA' and lesson = 'l3-pre'")" 1
+  # Team robots: 5 registrations per maker a day and 10 robots per team, under parallel requests.
+  RR=99999999-0000-4000-8000-000000000030
+  $P -c "insert into auth.users (id, email) values ('$RR', 'rr@example.com')"
+  $P -c "insert into public.teams (id, name, invite_code) values ('$RR', 'Race robots', 'RRRRRRR4')"
+  $P -c "insert into public.team_members (team_id, user_id, role) values ('$RR', '$RR', 'coach')"
+  for i in $(seq 1 20); do $P -c "$(as $RR) select * from public.register_team_robot('$RR', 'Race bot $i', 'stl', 'mm', 'z', 0, 100);" >/dev/null 2>&1 & done; wait
+  expect "20 simultaneous robot uploads (limit 5 a day), registered" "$($P -tA -c "select count(*) from public.team_robots where uploaded_by = '$RR'")" 5
+  $P -c "insert into auth.users (id, email) select ('99999999-0000-4000-8000-2' || lpad(g::text, 11, '0'))::uuid, 'rs' || g || '@example.com' from generate_series(1, 10) g"
+  $P -c "insert into public.team_members (team_id, user_id) select '$RR', ('99999999-0000-4000-8000-2' || lpad(g::text, 11, '0'))::uuid from generate_series(1, 10) g"
+  for g in $(seq 1 10); do U=99999999-0000-4000-8000-2$(printf '%011d' $g); $P -c "$(as $U) select * from public.register_team_robot('$RR', 'Seat bot', 'stl', 'mm', 'z', 0, 100);" >/dev/null 2>&1 & done; wait
+  expect "10 simultaneous robots onto 5 (limit 10 per team), stored" "$($P -tA -c "select count(*) from public.team_robots where team_id = '$RR'")" 10
   [ "$FAILED" = 0 ] || problems+=("$FAILED attack check(s) failed")
   if [ ${#problems[@]} -gt 0 ]; then printf 'FAILED: %s\n' "${problems[@]}" >&2; exit 1; fi
   echo "All database checks hold."

@@ -13,6 +13,7 @@ import { CAMERA_MODES, type CameraMode } from "@/lib/ftc/sim/scene";
 import type { RobotModel } from "@/lib/ftc/sim/robot-model";
 import { SIM_EXAMPLES } from "@/lib/ftc/sim/examples";
 import { ArenaView, type SceneState } from "./arena-view";
+import { RobotLoader } from "./robot-loader";
 
 type UiStatus = "ready" | "running" | "paused" | "done" | "timeup" | "error";
 const KEY_AXES: Record<string, [string, number]> = {
@@ -48,7 +49,7 @@ export function FtcSimulator() {
   const [matchAuto, setMatchAuto] = useState(false);
   const sim = useRef<Simulation | null>(null);
   const arena = useRef<Arena>(new Arena());
-  // A team's imported robot body; its footprint sets the collision size. Loading one is not built yet.
+  // A team's imported robot body; its footprint sets the collision size. RobotLoader sets it.
   const robotModel = useRef<RobotModel | null>(null);
   const raf = useRef<number | null>(null);
   const last = useRef(0);
@@ -85,6 +86,13 @@ export function FtcSimulator() {
     sim.current = newSim(d, [], tel, effLimit);
     setStatus("ready"); setError(null); setFrame((f) => f + 1); dirty.current = true;
   }, [drive, teleop, effLimit, newSim]);
+
+  const freshRef = useRef<() => void>(() => {});
+  freshRef.current = () => fresh();
+  const applyModel = useCallback((m: RobotModel | null) => {
+    robotModel.current = m;
+    freshRef.current();
+  }, []);
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("example");
@@ -320,6 +328,7 @@ export function FtcSimulator() {
             <button type="button" onClick={() => fresh()} className={buttonClass("ghost")}><RotateCcw aria-hidden />{t.reset}</button>
           </div>
           <p className="mt-3 text-sm text-fg-muted" role="status" aria-live="polite">{t.status[status]}</p>
+          <RobotLoader apply={applyModel} />
           <p className="mt-2 flex items-start gap-2 text-xs text-fg-subtle">
             <Gamepad2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
             <span>{t.keys}{padOn && <strong className="ml-1 text-signal">{t.gamepadOn}</strong>}</span>
