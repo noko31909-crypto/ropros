@@ -52,7 +52,7 @@ export function ArenaView({ scene, mode, lite, label, drawRef, onOrbit }: {
     if (s.intakeOn) spin.current += 0.6;
     const view = makeView(cameraFor(modeRef.current, s.pose, orbit.current, 0, true), w, h, zoom.current);
     const dyn = dynamicScene(s.arena, s.pose, s.drive, "red", s.intakeOn, spin.current, lite, s.model);
-    render(ctx, view, statics.concat(dyn.faces), dyn.sprites, { background: "#140a1d", edges: !lite, lite });
+    render(ctx, view, statics.concat(dyn.faces), dyn.sprites, { background: "#0f0f12", edges: !lite, lite });
   };
   drawRef.current = useGL ? () => { dirty.current = true; } : drawSoft;
 

@@ -6,13 +6,13 @@ export const SHARE_SIZE = { width: 1200, height: 630 } as const;
 
 export type ShareChip = { label: string; color?: string };
 
-const INK = "#140a1d", FG = "#FFF9FF", MUTED = "#C4ABD9", ACCENT = "#FF169D", BRAND = "#D993FF";
+const INK = "#0f0f12", FG = "#F4F4F6", MUTED = "#B4B4BF", ACCENT = "#A78BFA", BRAND = "#D993FF";
 
 export function ShareCard({ eyebrow, title, subtitle, chips }: { eyebrow: string; title: string; subtitle: string; chips: ShareChip[] }) {
   const clipped = subtitle.length > 150 ? `${subtitle.slice(0, 147).trimEnd()}…` : subtitle;
   return (
     <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "60px 72px", position: "relative",
-      backgroundColor: INK, backgroundImage: "radial-gradient(circle at 88% 8%, rgba(255,22,157,0.24), rgba(20,10,29,0) 48%)" }}>
+      backgroundColor: INK, backgroundImage: "radial-gradient(circle at 88% 8%, rgba(167,139,250,0.24), rgba(20,10,29,0) 48%)" }}>
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 8, display: "flex", backgroundImage: `linear-gradient(90deg, ${BRAND}, #A5A57A)` }} />
       <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
         <div style={{ fontSize: 44, fontWeight: 700, color: BRAND, letterSpacing: -1 }}>ropros</div>

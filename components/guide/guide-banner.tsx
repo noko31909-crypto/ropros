@@ -17,7 +17,7 @@ export function GuideBanner({ guide, welcome, steps, parts }: { guide: Localized
       <div className="absolute inset-0 -z-20 scale-105"><Cover id={guide.cover} image={coverImage(guide.slug)} priority /></div>
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-transparent via-ink-950/30 to-ink-950" />
       <div className="absolute inset-x-0 bottom-0 -z-10 h-[58%] backdrop-blur-xl [mask-image:linear-gradient(to_bottom,transparent,black_45%)]" />
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(255,22,157,.18),transparent_60%)]" />
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(167,139,250,.18),transparent_60%)]" />
       <span className={clsx("absolute left-5 top-5 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] font-medium backdrop-blur-md", PLATFORM_TONE[guide.platform])}>
         <span className="h-1.5 w-1.5 rounded-full bg-current" />{guide.board}
       </span>

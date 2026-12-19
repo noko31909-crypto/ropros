@@ -13,7 +13,7 @@ export const COLORS = {
   tileA: [84, 82, 92] as RGB, tileB: [92, 90, 100] as RGB, wall: [190, 205, 230] as RGB, rail: [150, 150, 165] as RGB,
   red: [226, 54, 72] as RGB, blue: [48, 120, 236] as RGB, redDeep: [92, 28, 44] as RGB, blueDeep: [26, 46, 96] as RGB,
   frame: [70, 72, 84] as RGB, arm: [130, 132, 146] as RGB, gold: [222, 176, 60] as RGB, green: [70, 170, 90] as RGB, black: [30, 30, 34] as RGB,
-  pollen: [250, 214, 60] as RGB, white: [236, 236, 240] as RGB, chassis: [46, 23, 66] as RGB, accent: [255, 22, 157] as RGB, signal: [46, 230, 201] as RGB,
+  pollen: [250, 214, 60] as RGB, white: [236, 236, 240] as RGB, chassis: [46, 23, 66] as RGB, accent: [167, 139, 250] as RGB, signal: [46, 230, 201] as RGB,
   wheel: [24, 24, 28] as RGB, ground: [20, 10, 29] as RGB,
 };
 

@@ -133,7 +133,7 @@ function ProfileForm() {
         <textarea id={ids.bio} value={bio} maxLength={500} rows={4} aria-describedby={ids.hint} onChange={(e) => setBio(e.target.value)} className={`${field} py-2`} />
         <p id={ids.hint} className="mt-1 text-xs text-fg-subtle">{t.fBioHint} {bio.trim().length}/500</p>
       </div>
-      <label className="flex items-start gap-2 text-sm text-fg-muted"><input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-1 accent-[#ff169d]" />{t.fAdult}</label>
+      <label className="flex items-start gap-2 text-sm text-fg-muted"><input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-1 accent-[#a78bfa]" />{t.fAdult}</label>
       <button type="submit" disabled={!parsed.success || state === "sending"} className={primaryBtn}>{t.saveProfile}</button>
       <SendStatus state={state} sent={t.saved} />
     </form>

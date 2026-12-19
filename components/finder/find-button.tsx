@@ -28,7 +28,7 @@ export function FindButton({ loading, disabled, onClick }: { loading: boolean; d
         "group relative isolate inline-flex h-14 min-w-[17rem] items-center justify-center gap-3 overflow-hidden rounded-2xl px-7 text-base font-semibold transition-all duration-300",
         disabled && !loading
           ? "cursor-not-allowed bg-accent/35 text-ink-950/70"
-          : "bg-accent text-ink-950 shadow-[0_0_0_1px_rgba(255,22,157,.5),0_18px_50px_-12px_rgba(255,22,157,.7)] hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_rgba(255,79,181,.8),0_24px_60px_-10px_rgba(255,22,157,.85)] active:translate-y-0 motion-reduce:hover:translate-y-0",
+          : "bg-accent text-ink-950 shadow-[0_0_0_1px_rgba(167,139,250,.5),0_18px_50px_-12px_rgba(167,139,250,.7)] hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_rgba(255,79,181,.8),0_24px_60px_-10px_rgba(167,139,250,.85)] active:translate-y-0 motion-reduce:hover:translate-y-0",
         loading && "cursor-wait",
       )}
     >
@@ -37,7 +37,7 @@ export function FindButton({ loading, disabled, onClick }: { loading: boolean; d
       {/* animated border gradient while loading */}
       {loading && (
         <>
-          <span aria-hidden className="absolute inset-0 -z-20 bg-[conic-gradient(from_0deg,#ff169d,#d993ff,#2ee6c9,#ff169d)] opacity-90" />
+          <span aria-hidden className="absolute inset-0 -z-20 bg-[conic-gradient(from_0deg,#a78bfa,#d993ff,#2ee6c9,#a78bfa)] opacity-90" />
           <span aria-hidden className="absolute inset-[2px] -z-10 rounded-[14px] bg-ink-900" />
           <span aria-hidden className="absolute inset-x-[2px] bottom-[2px] h-[3px] overflow-hidden rounded-b-[14px]">
             <span className="block h-full w-1/4 animate-scan bg-gradient-to-r from-transparent via-accent to-transparent" />

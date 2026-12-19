@@ -407,9 +407,9 @@ function drawBanner(c: HTMLCanvasElement, img: HTMLImageElement | null): HTMLCan
   const x = c.getContext("2d");
   if (!x) return c;
   const g = x.createLinearGradient(0, 0, 1024, 256);
-  g.addColorStop(0, "#241132"); g.addColorStop(1, "#140a1d");
+  g.addColorStop(0, "#1b1b21"); g.addColorStop(1, "#0f0f12");
   x.fillStyle = g; x.fillRect(0, 0, 1024, 256);
-  x.fillStyle = "#ff169d"; x.fillRect(0, 244, 1024, 12);
+  x.fillStyle = "#a78bfa"; x.fillRect(0, 244, 1024, 12);
   if (img && img.naturalWidth > 0) {
     const h = 220, w = (img.naturalWidth / img.naturalHeight) * h;
     x.drawImage(img, 40, 18, w, h);
@@ -418,7 +418,7 @@ function drawBanner(c: HTMLCanvasElement, img: HTMLImageElement | null): HTMLCan
   tg.addColorStop(0, "#d993ff"); tg.addColorStop(1, "#a43ade");
   x.fillStyle = tg; x.textBaseline = "middle";
   x.font = `700 120px ${FONT}`; x.fillText("ropros", 300, 112);
-  x.fillStyle = "#fff9ff"; x.font = `500 34px ${FONT}`; x.fillText("practice arena", 306, 196);
+  x.fillStyle = "#f4f4f6"; x.font = `500 34px ${FONT}`; x.fillText("practice arena", 306, 196);
   return c;
 }
 
@@ -426,12 +426,12 @@ function drawBoard(c: HTMLCanvasElement, hud?: Hud) {
   const x = c.getContext("2d");
   if (!x) return;
   x.fillStyle = "#0d0714"; x.fillRect(0, 0, 512, 256);
-  x.fillStyle = "#241132"; x.fillRect(0, 0, 512, 52);
+  x.fillStyle = "#1b1b21"; x.fillRect(0, 0, 512, 52);
   x.fillStyle = "#d993ff"; x.textBaseline = "middle"; x.textAlign = "left";
   x.font = `700 30px ${FONT}`; x.fillText("ropros", 20, 27);
-  x.fillStyle = "#fff9ff"; x.textAlign = "right"; x.font = `500 20px ${FONT}`;
+  x.fillStyle = "#f4f4f6"; x.textAlign = "right"; x.font = `500 20px ${FONT}`;
   x.fillText(hud?.phase ?? "", 492, 27);
-  x.textAlign = "center"; x.fillStyle = "#fff9ff"; x.font = `700 96px ${MONO}`;
+  x.textAlign = "center"; x.fillStyle = "#f4f4f6"; x.font = `700 96px ${MONO}`;
   x.fillText(hud?.clock ?? "0:00", 256, 128);
   x.fillStyle = "#2ee6c9"; x.font = `700 40px ${MONO}`;
   x.fillText(String(hud?.points ?? 0), 256, 206);

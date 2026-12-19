@@ -182,7 +182,7 @@ export function FllSimulator() {
         <div className="order-1 lg:order-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <label htmlFor={ids.lite} className="flex h-11 items-center gap-2 text-sm text-fg-muted">
-              <input id={ids.lite} type="checkbox" checked={lite} onChange={(e) => setLite(e.target.checked)} className="h-4 w-4 accent-[#ff169d]" />
+              <input id={ids.lite} type="checkbox" checked={lite} onChange={(e) => setLite(e.target.checked)} className="h-4 w-4 accent-[#a78bfa]" />
               {t.lite}
             </label>
           </div>

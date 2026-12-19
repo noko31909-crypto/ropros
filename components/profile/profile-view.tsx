@@ -42,7 +42,7 @@ const ACHIEVEMENTS: { id: string; icon: LucideIcon; tone: Tone; test: (s: Stats,
   { id: "level4", icon: Crown, tone: "accent", test: (_s, level) => level >= 4 },
 ];
 const TONE: Record<Tone, string> = {
-  accent: "border-accent/40 bg-accent-soft text-accent shadow-[0_0_24px_-4px_rgba(255,22,157,.45)]",
+  accent: "border-accent/40 bg-accent-soft text-accent shadow-[0_0_24px_-4px_rgba(167,139,250,.45)]",
   signal: "border-signal/40 bg-signal-soft text-signal shadow-[0_0_24px_-4px_rgba(46,230,201,.45)]",
 };
 

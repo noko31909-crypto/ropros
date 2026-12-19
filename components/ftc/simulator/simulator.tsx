@@ -252,7 +252,7 @@ export function FtcSimulator() {
         </div>
         {teleop && (
           <label htmlFor={ids.match} className="flex items-center gap-2 text-sm text-fg-muted sm:col-span-2 lg:col-span-5">
-            <input id={ids.match} type="checkbox" checked={matchAuto} onChange={(e) => setMatchAuto(e.target.checked)} className="h-4 w-4 accent-[#ff169d]" />
+            <input id={ids.match} type="checkbox" checked={matchAuto} onChange={(e) => setMatchAuto(e.target.checked)} className="h-4 w-4 accent-[#a78bfa]" />
             {t.matchAuto}
           </label>
         )}
@@ -315,7 +315,7 @@ export function FtcSimulator() {
               </select>
             </div>
             <label htmlFor={ids.lite} className="flex h-11 items-center gap-2 text-sm text-fg-muted">
-              <input id={ids.lite} type="checkbox" checked={lite} onChange={(e) => setLite(e.target.checked)} className="h-4 w-4 accent-[#ff169d]" />
+              <input id={ids.lite} type="checkbox" checked={lite} onChange={(e) => setLite(e.target.checked)} className="h-4 w-4 accent-[#a78bfa]" />
               {t.lite}
             </label>
           </div>
