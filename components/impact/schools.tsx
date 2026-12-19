@@ -6,9 +6,47 @@ import { getSupabaseBrowserClient } from "@/lib/supabaseClient";
 import { useLocale, useMessages } from "@/components/i18n/locale-provider";
 import { LOCALE_TAG } from "@/lib/i18n/config";
 import { impactMessages } from "@/lib/i18n/messages/impact";
-import { parseRows, SCHOOL_ROLES, SchoolRow, SchoolSchema } from "@/lib/impact/schemas";
+import { CaseStudyRow, parseRows, SCHOOL_ROLES, SchoolRow, SchoolSchema } from "@/lib/impact/schemas";
+import { assessMessages } from "@/lib/i18n/messages/assess";
 import { field, Label, primaryBtn, SendStatus, SignedIn, stateOf, type SendState } from "@/components/impact/ui";
 import type { z } from "zod";
+
+/** Published case studies (public_case_studies, 0010): written by moderators, only with the school's agreement. */
+export function CaseStudies() {
+  const t = useMessages(assessMessages).cases;
+  const { locale } = useLocale();
+  const [rows, setRows] = useState<z.infer<typeof CaseStudyRow>[]>([]);
+  useEffect(() => {
+    let off = false;
+    void (async () => {
+      try {
+        const { data } = await getSupabaseBrowserClient().rpc("public_case_studies");
+        if (!off) setRows(parseRows(CaseStudyRow, data));
+      } catch { /* empty list */ }
+    })();
+    return () => { off = true; };
+  }, []);
+  if (rows.length === 0) return <p className="rounded-[28px] border border-dashed border-line p-5 text-sm text-fg-muted">{t.empty}</p>;
+  return (
+    <ul className="grid gap-4 lg:grid-cols-2">
+      {rows.map((r) => (
+        <li key={`${r.school_name}:${r.city}`}>
+          <article className="h-full rounded-[28px] border border-line bg-ink-850 p-5 sm:p-6">
+            <h3 className="break-words text-lg font-semibold text-fg">{r.school_name}</h3>
+            <p className="text-sm text-fg-subtle">{r.city}, {r.country} · {t.updated} {new Date(r.case_updated_at).toLocaleDateString(LOCALE_TAG[locale], { month: "long", year: "numeric" })}</p>
+            <p className="mt-3 whitespace-pre-line text-fg-muted">{r.case_summary}</p>
+            {r.outcomes && (
+              <>
+                <h4 className="mt-4 text-sm font-semibold text-fg">{t.outcomes}</h4>
+                <p className="mt-1 whitespace-pre-line text-sm text-fg-muted">{r.outcomes}</p>
+              </>
+            )}
+          </article>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function PartnerSchools() {
   const t = useMessages(impactMessages).schools;

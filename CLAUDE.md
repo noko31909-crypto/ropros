@@ -8,7 +8,7 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
 ## Stack
 - Next.js (App Router) + TypeScript (strict) + Tailwind CSS v4 + lucide-react
 - Supabase (Postgres + Auth + Storage). Schema: `supabase/migrations/0001_init.sql` + `0002_security_hardening.sql`
-  + `0003_workbench_comments.sql` + `0004_moderation_notifications.sql` + `0005_tracks_and_makers.sql` + `0006_lab_mastery.sql` + `0007_first_pathway.sql` + `0008_impact_hub.sql` + `0009_team_hub.sql` (dashboard copies in `supabase/dashboard/` (6a–6e, 7a–7b, 8a–8g, 9a, 10a–10e, 11a, 12a–12e, 13a–13i, 14a–14j, run in order; max 2 functions per file, unique dollar tags — the SQL editor mis-parses bigger scripts); keep their comments free of quotes and semicolons for the SQL editor).
+  + `0003_workbench_comments.sql` + `0004_moderation_notifications.sql` + `0005_tracks_and_makers.sql` + `0006_lab_mastery.sql` + `0007_first_pathway.sql` + `0008_impact_hub.sql` + `0009_team_hub.sql` + `0010_assessments_stories.sql` (dashboard copies in `supabase/dashboard/` (6a–6e, 7a–7b, 8a–8g, 9a, 10a–10e, 11a, 12a–12e, 13a–13i, 14a–14j, 15a–15f, run in order; max 2 functions per file, unique dollar tags — the SQL editor mis-parses bigger scripts); keep their comments free of quotes and semicolons for the SQL editor).
   Attack tests: `supabase/tests/run.sh` against a throwaway local Postgres (CI runs it); every new rule or limit gets a check there, limits also a parallel one.
 - zod for every external input. Versions are pinned exactly in package.json; verify they are current before installing.
 
@@ -62,6 +62,11 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
   formula-injection safe), `/schools` partner applications (listed publicly only if approved and the school agreed), `/connect` mentors
   (18+ confirmed, moderator-approved, no direct contact: moderators match requests). Moderation: `components/moderation/impact-admin.tsx`.
   Never invent mentors, schools or partnerships; never count a page visit as a recruit.
+- Before/after checks (0010, strings `lib/i18n/messages/assess.ts`): `/ftc/check/<n>?mode=pre` saves `l<n>-pre` via `save_ftc_pre()` (first attempt only,
+  refused once the level check exists; not counted as lessons), shown by `components/ftc/before-after.tsx`; `/impact` shows pre and post averages
+  from `impact_stats().assessments` (self-paced, never a controlled study). School case studies (`school_case_studies`, approved + listed schools only)
+  and STEM collaborations (`stem_collaborations`, published only with consent) are written by moderators in `components/moderation/stories-admin.tsx`,
+  shown on `/schools` and `/impact`. Never seed or invent either.
 - Team Hub (`/team-hub`, 0009, `components/team/team-hub.tsx`, strings `lib/i18n/messages/team.ts`): private team workspaces joined by
   invite code (coach/captain see it). Sustain plan, goals, meeting log, self-assessed skills matrix. Members only, maker names only.
   FTC tools page `/ftc/tools` (`lib/ftc/tools.ts`), level checks `/ftc/check/<n>` saved as `l<n>-check` (not counted as lessons in public

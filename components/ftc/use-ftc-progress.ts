@@ -9,6 +9,7 @@ export type FtcScores = Record<string, number>;
 
 const KEY = "ropros:ftc";
 const LESSON = /^l[1-5]-[a-z0-9-]{2,40}$/;
+const PRE = /^l([1-5])-pre$/;
 
 function readLocal(): FtcScores {
   try {
@@ -27,7 +28,7 @@ function writeLocal(s: FtcScores) {
 }
 
 /**
- * FTC Academy progress: a device copy for guests, and public.ftc_progress (save_ftc_progress, 0007) for signed-in
+ * FTC Academy progress: a device copy for guests, and public.ftc_progress (save_ftc_progress, 0007; before scores via save_ftc_pre, 0010) for signed-in
  * makers, which is the record that counts. On sign-in the best score of the two wins and is saved to the account.
  */
 export function useFtcProgress() {
@@ -50,8 +51,15 @@ export function useFtcProgress() {
           if (typeof r.lesson === "string" && typeof r.score === "number") remote[r.lesson] = r.score;
         }
         const merged: FtcScores = { ...remote };
-        for (const [k, v] of Object.entries(local)) {
-          if ((remote[k] ?? -1) < v) {
+        // Before scores first (a level check already in the account would make them refused), then the rest.
+        const entries = Object.entries(local).sort(([a], [b]) => Number(PRE.test(b)) - Number(PRE.test(a)));
+        for (const [k, v] of entries) {
+          const pre = PRE.exec(k);
+          if (pre) {
+            if (remote[k] !== undefined || remote[`l${pre[1]}-check`] !== undefined) continue;
+            merged[k] = v;
+            await supabase.rpc("save_ftc_pre", { p_level: Number(pre[1]), p_score: v });
+          } else if ((remote[k] ?? -1) < v) {
             merged[k] = v;
             void supabase.rpc("save_ftc_progress", { p_lesson: k, p_score: v });
           }
@@ -64,7 +72,7 @@ export function useFtcProgress() {
   }, [ready, userId]);
 
   const save = useCallback((lesson: string, score: number) => {
-    if (!LESSON.test(lesson)) return;
+    if (!LESSON.test(lesson) || PRE.test(lesson)) return;
     const s = Math.min(100, Math.max(0, Math.round(score)));
     setScores((cur) => {
       if ((cur[lesson] ?? -1) >= s) return cur;
@@ -75,5 +83,20 @@ export function useFtcProgress() {
     if (userId) void getSupabaseBrowserClient().rpc("save_ftc_progress", { p_lesson: lesson, p_score: s });
   }, [userId]);
 
-  return { signedIn: Boolean(userId), scores, save };
+  /** Saves the before score of a level once, and only while that level check has not been taken (0010). */
+  const savePre = useCallback((level: number, score: number): boolean => {
+    const key = `l${level}-pre`;
+    if (!PRE.test(key) || scores[key] !== undefined || scores[`l${level}-check`] !== undefined) return false;
+    const s = Math.min(100, Math.max(0, Math.round(score)));
+    setScores((cur) => {
+      if (cur[key] !== undefined) return cur;
+      const next = { ...cur, [key]: s };
+      writeLocal(next);
+      return next;
+    });
+    if (userId) void getSupabaseBrowserClient().rpc("save_ftc_pre", { p_level: level, p_score: s });
+    return true;
+  }, [scores, userId]);
+
+  return { signedIn: Boolean(userId), scores, save, savePre };
 }

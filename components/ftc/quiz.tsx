@@ -6,16 +6,22 @@ import { CheckCircle2, XCircle } from "lucide-react";
 import { useMessages } from "@/components/i18n/locale-provider";
 import { useAuth } from "@/components/auth/auth-provider";
 import { ftcMessages } from "@/lib/i18n/messages/ftc";
+import { assessMessages } from "@/lib/i18n/messages/assess";
 import { FTC_PASS } from "@/content/ftc";
 import { useFtcProgress } from "./use-ftc-progress";
 
 export type QuizQuestion = { id: string; prompt: string; options: { text: string; ok: boolean; why: string }[] };
 
-/** Lesson quiz: answer every question, then see each choice explained. The best score is saved (0007). */
-export function FtcQuiz({ lesson, questions }: { lesson: string; questions: QuizQuestion[] }) {
+/**
+ * Lesson quiz: answer every question, then see each choice explained. The best score is saved (0007).
+ * With `pre` (a level number) it is the before check: only the first attempt is kept (save_ftc_pre, 0010).
+ */
+export function FtcQuiz({ lesson, questions, pre }: { lesson: string; questions: QuizQuestion[]; pre?: number }) {
   const t = useMessages(ftcMessages);
+  const a = useMessages(assessMessages).pre;
   const { openAuth } = useAuth();
-  const { signedIn, scores, save } = useFtcProgress();
+  const { signedIn, scores, save, savePre } = useFtcProgress();
+  const [preNote, setPreNote] = useState<string | null>(null);
   const [picked, setPicked] = useState<Record<string, number>>({});
   const [checked, setChecked] = useState(false);
   const complete = questions.every((q) => picked[q.id] !== undefined);
@@ -26,12 +32,15 @@ export function FtcQuiz({ lesson, questions }: { lesson: string; questions: Quiz
   const check = () => {
     if (!complete) return;
     setChecked(true);
-    save(lesson, score);
+    if (pre === undefined) { save(lesson, score); return; }
+    const hadPre = scores[`l${pre}-pre`] !== undefined;
+    const hadCheck = scores[`l${pre}-check`] !== undefined;
+    setPreNote(savePre(pre, score) ? a.saved : hadPre ? a.already : hadCheck ? a.tooLate : a.already);
   };
 
   return (
     <div className="space-y-6">
-      {best !== undefined && best >= FTC_PASS && !checked && (
+      {pre === undefined && best !== undefined && best >= FTC_PASS && !checked && (
         <p className="inline-flex items-center gap-2 rounded-full border border-signal/40 bg-signal/10 px-3 py-1 text-sm text-signal">
           <CheckCircle2 className="h-4 w-4" aria-hidden />{t.passed} · {best} %
         </p>
@@ -73,8 +82,10 @@ export function FtcQuiz({ lesson, questions }: { lesson: string; questions: Quiz
         ) : (
           <>
             <p className="font-semibold text-fg">{t.quizScore(correct, questions.length)}</p>
-            <p className={score >= FTC_PASS ? "text-signal" : "text-fg-muted"}>{score >= FTC_PASS ? t.quizPass : t.quizRetry}</p>
-            <button type="button" onClick={() => { setPicked({}); setChecked(false); }}
+            {pre === undefined
+              ? <p className={score >= FTC_PASS ? "text-signal" : "text-fg-muted"}>{score >= FTC_PASS ? t.quizPass : t.quizRetry}</p>
+              : preNote && <p className="text-fg-muted">{preNote}</p>}
+            <button type="button" onClick={() => { setPicked({}); setChecked(false); setPreNote(null); }}
               className="btn btn-secondary">{t.quizAgain}</button>
           </>
         )}
