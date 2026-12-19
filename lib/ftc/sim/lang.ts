@@ -2,7 +2,7 @@
 import type { DriveKind } from "./robot.ts";
 import { DEVICES } from "./robot.ts";
 
-export type Ty = "int" | "double" | "boolean" | "String" | "void" | "DcMotor" | "IMU" | "Class" | "mode" | "dir" | "unit";
+export type Ty = "int" | "double" | "boolean" | "String" | "void" | "DcMotor" | "IMU" | "Intake" | "Launcher" | "Class" | "mode" | "dir" | "unit";
 
 export type ErrCode =
   | "unexpected" | "expected" | "unterminated" | "notStatement"
@@ -216,6 +216,8 @@ const MOTOR: Record<string, Sig> = {
   isBusy: { args: [], ret: "boolean" }, setDirection: { args: ["dir"], ret: "void" },
 };
 const IMU_M: Record<string, Sig> = { resetYaw: { args: [], ret: "void" }, getYaw: { args: [], ret: "double" }, "getRobotYawPitchRollAngles().getYaw": { args: ["unit"], ret: "double" } };
+const INTAKE_M: Record<string, Sig> = { setPower: { args: ["double"], ret: "void" }, getPower: { args: [], ret: "double" } };
+const LAUNCHER_M: Record<string, Sig> = { setPower: { args: ["double"], ret: "void" }, getPower: { args: [], ret: "double" }, fire: { args: [], ret: "void" } };
 const GLOBAL: Record<string, Sig> = {
   sleep: { args: ["int"], ret: "void" }, opModeIsActive: { args: [], ret: "boolean" }, waitForStart: { args: [], ret: "void" },
   getRuntime: { args: [], ret: "double" }, resetRuntime: { args: [], ret: "void" }, idle: { args: [], ret: "void" },
@@ -247,7 +249,7 @@ export type Checked = { program: Stmt[]; devices: readonly string[] };
 /** Resolves names, checks types and annotates every expression with its type. */
 export function check(program: Stmt[], drive: DriveKind): Checked {
   const devices = DEVICES[drive];
-  const scopes: Map<string, Ty>[] = [new Map<string, Ty>([...devices.map((d) => [d, "DcMotor"] as [string, Ty]), ["imu", "IMU"]]), new Map()];
+  const scopes: Map<string, Ty>[] = [new Map<string, Ty>([...devices.map((d) => [d, "DcMotor"] as [string, Ty]), ["imu", "IMU"], ["intake", "Intake"], ["launcher", "Launcher"]]), new Map()];
   const lookup = (n: string) => { for (let i = scopes.length - 1; i >= 0; i--) { const t = scopes[i]!.get(n); if (t) return t; } return undefined; };
   let loops = 0;
 
@@ -259,6 +261,8 @@ export function check(program: Stmt[], drive: DriveKind): Checked {
       const obj = e.path.slice(0, dot), m = e.path.slice(dot + 1), t = lookup(obj);
       if (t === "DcMotor" && MOTOR[m]) return MOTOR[m];
       if (t === "IMU" && IMU_M[m]) return IMU_M[m];
+      if (t === "Intake" && INTAKE_M[m]) return INTAKE_M[m];
+      if (t === "Launcher" && LAUNCHER_M[m]) return LAUNCHER_M[m];
       if (!t && !["telemetry", "Math", "Range", "hardwareMap"].includes(obj)) fail(e.line, "unknownName", obj);
     }
     return fail(e.line, "unknownMethod", e.path);
@@ -344,7 +348,7 @@ export function check(program: Stmt[], drive: DriveKind): Checked {
       case "assign": {
         const t = lookup(s.name);
         if (!t) fail(s.line, "unknownName", s.name);
-        if (t === "DcMotor" || t === "IMU") fail(s.line, "assignType", "value", t!);
+        if (t === "DcMotor" || t === "IMU" || t === "Intake" || t === "Launcher") fail(s.line, "assignType", "value", t!);
         const v = ex(s.value);
         if (s.op === "=") assignable(s.line, t!, v);
         else if (t === "String" && s.op === "+=") { /* string append */ }

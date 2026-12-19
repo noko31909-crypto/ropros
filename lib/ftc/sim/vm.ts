@@ -1,6 +1,13 @@
 /** Runs a checked program against the idealised robot, in simulated time. */
 import { CONSTS, SimError, type Expr, type SimErr, type Stmt } from "./lang.ts";
-import { Robot, clip, type RobotConfig, type RunMode } from "./robot.ts";
+import { Robot, clip, type Pose, type RobotConfig, type RunMode } from "./robot.ts";
+
+/** A game world around the robot (the 3D field): it moves the balls, the intake and the launcher. */
+export interface WorldHook {
+  step(sim: Simulation, dt: number): void;
+  fire(sim: Simulation): void;
+}
+export type SimOptions = { start?: Pose; world?: WorldHook };
 
 export const LOOP_MS = 10;          // one pass of a while/for loop takes this much robot time
 export const PHYS_DT_MS = 5;
@@ -23,17 +30,21 @@ export class Simulation {
   telemetry: string[] = [];
   trail: [number, number][] = [];
   gamepad: Gamepad = EMPTY_GAMEPAD;
+  intakePower = 0;
+  launcherPower = 0.7;
+  readonly world?: WorldHook;
   private pending: string[] = [];
   private runtimeZero = 0;
   private wait = 0;
   private gen: Generator<number, unknown, void>;
   private scopes: Map<string, Slot>[] = [];
 
-  constructor(cfg: RobotConfig, program: Stmt[], timeLimitS = 30) {
-    this.robot = new Robot(cfg);
+  constructor(cfg: RobotConfig, program: Stmt[], timeLimitS = 30, opts: SimOptions = {}) {
+    this.robot = new Robot(cfg, opts.start);
+    this.world = opts.world;
     this.timeLimitMs = timeLimitS * 1000;
     const base = new Map<string, Slot>(Object.keys(this.robot.motors).map((d) => [d, { v: d, int: false }]));
-    base.set("imu", { v: "imu", int: false });
+    for (const d of ["imu", "intake", "launcher"]) base.set(d, { v: d, int: false });
     this.scopes = [base, new Map()];
     this.gen = this.block(program);
     this.trail.push([this.robot.pose.x, this.robot.pose.y]);
@@ -57,6 +68,7 @@ export class Simulation {
       pumps = 0;
       const dt = Math.min(PHYS_DT_MS, this.wait, left);
       this.robot.step(dt / 1000);
+      this.world?.step(this, dt / 1000);
       this.timeMs += dt; this.wait -= dt; left -= dt;
       this.mark();
       if (this.timeMs >= this.timeLimitMs) this.finish("timeup");
@@ -66,7 +78,12 @@ export class Simulation {
   /** After the program stops, the wheels coast to a stop, as on a real robot. */
   get moving(): boolean { return Object.values(this.robot.motors).some((m) => Math.abs(m.speed) > 1e-3); }
   coast(ms: number): void {
-    for (let t = 0; t < ms && this.moving; t += PHYS_DT_MS) { this.robot.step(PHYS_DT_MS / 1000); this.mark(); }
+    for (let t = 0; t < ms; t += PHYS_DT_MS) {
+      const moving = this.moving;
+      if (!moving && !this.world) break;
+      if (moving) { this.robot.step(PHYS_DT_MS / 1000); this.mark(); }
+      this.world?.step(this, PHYS_DT_MS / 1000);
+    }
   }
 
   /** Runs until the program ends, fails or runs out of time, then lets the robot coast (tests and quick checks). */
@@ -84,7 +101,7 @@ export class Simulation {
 
   stop(): void { if (this.status === "running" || this.status === "ready") this.finish("done"); }
 
-  private finish(s: Status) { this.status = s; this.robot.stopAll(); }
+  private finish(s: Status) { this.status = s; this.robot.stopAll(); this.intakePower = 0; }
   private fail(err: SimErr) { this.error = err; this.finish("error"); }
 
   private tick(line: number) { if (++this.steps > STEP_LIMIT) throw new SimError({ line, code: "stepLimit", args: [STEP_LIMIT] }); }
@@ -237,7 +254,17 @@ export class Simulation {
     }
     const dot = e.path.indexOf(".");
     const obj = e.path.slice(0, dot), method = e.path.slice(dot + 1);
-    if (this.get(obj) === "imu") {
+    const dev = this.get(obj);
+    if (dev === "intake") {
+      if (method === "setPower") { this.intakePower = clip(n(0), -1, 1); return 0; }
+      return this.intakePower;
+    }
+    if (dev === "launcher") {
+      if (method === "setPower") { this.launcherPower = clip(n(0), 0, 1); return 0; }
+      if (method === "fire") { this.world?.fire(this); return 0; }
+      return this.launcherPower;
+    }
+    if (dev === "imu") {
       if (method === "resetYaw") { this.robot.resetYaw(); return 0; }
       const deg = this.robot.yawDeg();
       return method === "getYaw" || a[0] === "DEGREES" ? deg : (deg * Math.PI) / 180;

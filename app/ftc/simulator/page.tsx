@@ -21,6 +21,7 @@ export default async function FtcSimulatorPage() {
       </h1>
       <p className="mt-4 max-w-3xl text-fg-muted">{t.lead}</p>
       <p className="mt-4 flex max-w-3xl items-start gap-2 text-sm text-fg-subtle"><Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{t.honest}</p>
+      <p className="mt-2 max-w-3xl pl-6 text-sm text-fg-subtle">{t.trademark}</p>
       <p className="mt-3 text-sm"><Link href="/ftc#level-3" className="text-accent hover:underline">{t.lessons}</Link></p>
 
       <FtcSimulator />

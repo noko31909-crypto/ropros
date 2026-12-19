@@ -5,24 +5,31 @@ import { Gamepad2, Pause, Play, RotateCcw } from "lucide-react";
 import { useMessages } from "@/components/i18n/locale-provider";
 import { buttonClass } from "@/components/ui/button";
 import { simMessages } from "@/lib/i18n/messages/sim";
-import { compile, type SimErr } from "@/lib/ftc/sim/lang";
+import { compile, type SimErr, type Stmt } from "@/lib/ftc/sim/lang";
 import { Simulation, fmt, type Gamepad } from "@/lib/ftc/sim/vm";
-import { DEFAULT_CONFIG, FIELD_M, ROBOT_M, clip, type DriveKind, type RobotConfig } from "@/lib/ftc/sim/robot";
+import { DEFAULT_CONFIG, clip, type DriveKind, type RobotConfig } from "@/lib/ftc/sim/robot";
+import { Arena, FLIP_THRESHOLD, INTAKE_CAPACITY, START_POSES, upSide } from "@/lib/ftc/sim/arena";
+import { CAMERA_MODES, type CameraMode } from "@/lib/ftc/sim/scene";
 import { SIM_EXAMPLES } from "@/lib/ftc/sim/examples";
-import { FieldView } from "./field";
+import { ArenaView, type SceneState } from "./arena-view";
 
 type UiStatus = "ready" | "running" | "paused" | "done" | "timeup" | "error";
-const KEY_AXES: Record<string, [string, number]> = { w: ["left_stick_y", -1], s: ["left_stick_y", 1], q: ["left_stick_x", -1], e: ["left_stick_x", 1], a: ["right_stick_x", -1], d: ["right_stick_x", 1] };
-const KEY_BUTTONS: Record<string, string> = { "1": "a", "2": "b", "3": "x", "4": "y" };
+const KEY_AXES: Record<string, [string, number]> = {
+  w: ["left_stick_y", -1], arrowup: ["left_stick_y", -1], s: ["left_stick_y", 1], arrowdown: ["left_stick_y", 1],
+  a: ["left_stick_x", -1], arrowleft: ["left_stick_x", -1], d: ["left_stick_x", 1], arrowright: ["left_stick_x", 1],
+  q: ["right_stick_x", -1], e: ["right_stick_x", 1], " ": ["right_trigger", 1],
+};
+const KEY_BUTTONS: Record<string, string> = { f: "a", "1": "a", "2": "b", "3": "x", "4": "y" };
 const PAD_AXES = ["left_stick_x", "left_stick_y", "right_stick_x", "right_stick_y"];
 const PAD_BUTTONS: Record<number, string> = { 0: "a", 1: "b", 2: "x", 3: "y", 4: "left_bumper", 5: "right_bumper", 12: "dpad_up", 13: "dpad_down", 14: "dpad_left", 15: "dpad_right" };
+const AUTO_S = 30, TELEOP_S = 120;
 
-const statusOf = (s: Simulation): UiStatus => s.status;
 const fill = (tpl: string, args: (string | number)[]) => tpl.replace(/\{(\d)\}/g, (_, i: string) => String(args[Number(i)] ?? ""));
+const clock = (s: number) => { const t = Math.max(0, Math.ceil(s)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
 
 export function FtcSimulator() {
   const t = useMessages(simMessages);
-  const ids = { ex: useId(), drive: useId(), mode: useId(), limit: useId(), speed: useId(), code: useId(), wheel: useId(), ticks: useId(), rpm: useId() };
+  const ids = { ex: useId(), drive: useId(), mode: useId(), limit: useId(), speed: useId(), code: useId(), wheel: useId(), ticks: useId(), rpm: useId(), cam: useId(), lite: useId(), match: useId() };
   const first = SIM_EXAMPLES[0]!;
   const [example, setExample] = useState(first.id);
   const [code, setCode] = useState(first.code);
@@ -35,34 +42,53 @@ export function FtcSimulator() {
   const [error, setError] = useState<SimErr | null>(null);
   const [, setFrame] = useState(0);
   const [padOn, setPadOn] = useState(false);
+  const [camera, setCamera] = useState<CameraMode>("driverRed");
+  const [lite, setLite] = useState(false);
+  const [matchAuto, setMatchAuto] = useState(false);
   const sim = useRef<Simulation | null>(null);
+  const arena = useRef<Arena>(new Arena());
   const raf = useRef<number | null>(null);
   const last = useRef(0);
+  const lastUi = useRef(0);
   const keys = useRef(new Set<string>());
   const tabEscape = useRef(false);
+  const draw = useRef<(() => void) | null>(null);
+  const dirty = useRef(true);
   const speedRef = useRef(1);
   speedRef.current = speed;
+  const statusRef = useRef<UiStatus>("ready");
+  statusRef.current = status;
+  const matchRef = useRef(false);
+  matchRef.current = teleop && matchAuto;
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (mq.matches || (navigator.hardwareConcurrency ?? 8) <= 2) setLite(true);
+  }, []);
 
   const robotConfig = useCallback((d: DriveKind): RobotConfig => {
     const n = (v: string, lo: number, hi: number, dflt: number) => { const x = Number(v); return Number.isFinite(x) && x > 0 ? clip(x, lo, hi) : dflt; };
     return { ...DEFAULT_CONFIG, drive: d, wheelDiameterMm: n(cfg.wheel, 30, 200, 96), ticksPerRev: n(cfg.ticks, 1, 10000, 537.7), maxRpm: n(cfg.rpm, 10, 2000, 312) };
   }, [cfg]);
 
-  const stopLoop = () => { if (raf.current !== null) cancelAnimationFrame(raf.current); raf.current = null; };
+  const newSim = useCallback((d: DriveKind, program: Stmt[], tel: boolean, lim: number) => {
+    arena.current = new Arena();
+    return new Simulation(robotConfig(d), program, lim, { start: tel ? START_POSES.teleop : START_POSES.auto, world: arena.current });
+  }, [robotConfig]);
 
-  const fresh = useCallback((d: DriveKind = drive) => {
-    stopLoop();
-    sim.current = new Simulation(robotConfig(d), [], limit);
-    setStatus("ready"); setError(null); setFrame((f) => f + 1);
-  }, [drive, limit, robotConfig]);
+  const effLimit = teleop && matchAuto ? AUTO_S + TELEOP_S : limit;
+
+  const fresh = useCallback((d: DriveKind = drive, tel: boolean = teleop) => {
+    sim.current = newSim(d, [], tel, effLimit);
+    setStatus("ready"); setError(null); setFrame((f) => f + 1); dirty.current = true;
+  }, [drive, teleop, effLimit, newSim]);
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("example");
     const ex = SIM_EXAMPLES.find((e) => e.id === id);
-    if (ex) { setExample(ex.id); setCode(ex.code); setDrive(ex.drive); setTeleop(!!ex.teleop); setLimit(ex.teleop ? 120 : 30); }
+    if (ex) { setExample(ex.id); setCode(ex.code); setDrive(ex.drive); setTeleop(!!ex.teleop); setLimit(ex.teleop ? TELEOP_S : AUTO_S); }
   }, []);
-  useEffect(() => { if (!sim.current || status === "ready") fresh(); }, [drive, cfg]);
-  useEffect(() => () => stopLoop(), []);
+  useEffect(() => { if (!sim.current || statusRef.current === "ready") fresh(); }, [drive, cfg, teleop]);
   useEffect(() => {
     const on = () => setPadOn(navigator.getGamepads?.().some((g) => g) ?? false);
     window.addEventListener("gamepadconnected", on); window.addEventListener("gamepaddisconnected", on);
@@ -72,52 +98,69 @@ export function FtcSimulator() {
   const readGamepad = (): Gamepad => {
     const g: Gamepad = {};
     for (const k of keys.current) {
-      const axis = KEY_AXES[k]; if (axis) g[axis[0]] = ((g[axis[0]] as number | undefined) ?? 0) + axis[1];
+      const axis = KEY_AXES[k]; if (axis) g[axis[0]] = clip(((g[axis[0]] as number | undefined) ?? 0) + axis[1], -1, 1);
       const b = KEY_BUTTONS[k]; if (b) g[b] = true;
     }
     const pad = navigator.getGamepads?.().find((p) => p);
     if (pad) {
       PAD_AXES.forEach((name, i) => { const v = pad.axes[i] ?? 0; if (Math.abs(v) > 0.05) g[name] = v; });
       Object.entries(PAD_BUTTONS).forEach(([i, name]) => { if (pad.buttons[Number(i)]?.pressed) g[name] = true; });
-      g.left_trigger = pad.buttons[6]?.value ?? 0; g.right_trigger = pad.buttons[7]?.value ?? 0;
+      g.left_trigger = Math.max(pad.buttons[6]?.value ?? 0, (g.left_trigger as number | undefined) ?? 0);
+      g.right_trigger = Math.max(pad.buttons[7]?.value ?? 0, (g.right_trigger as number | undefined) ?? 0);
     }
     return g;
   };
 
-  const loop = useCallback((now: number) => {
-    const s = sim.current;
-    if (!s) return;
-    const dt = Math.min(50, now - last.current) * speedRef.current;
-    last.current = now;
-    if (s.status === "running" || s.status === "ready") {
-      s.gamepad = readGamepad();
-      s.advance(dt);
-      const after = statusOf(s);
-      if (after === "error") setError(s.error ?? null);
-      if (after !== "running") setStatus(after);
-    } else s.coast(dt);
-    setFrame((f) => f + 1);
-    raf.current = s.status === "running" || s.moving ? requestAnimationFrame(loop) : null;
+  // One render loop for the page: it advances the robot while a program runs, lets the balls settle, and redraws only on change.
+  useEffect(() => {
+    const loop = (now: number) => {
+      const s = sim.current;
+      const dt = Math.min(50, now - last.current) * speedRef.current;
+      last.current = now;
+      let changed = false;
+      if (s && statusRef.current !== "paused") {
+        if (s.status === "running") {
+          s.gamepad = matchRef.current && s.timeMs < AUTO_S * 1000 ? {} : readGamepad();
+          s.advance(dt);
+          changed = true;
+          if (s.status !== "running") { if (s.status === "error") setError(s.error ?? null); setStatus(s.status); }
+        } else if (s.moving || arena.current.active) { s.coast(dt); changed = true; }
+      }
+      if (changed || dirty.current) { draw.current?.(); dirty.current = false; }
+      if (changed && now - lastUi.current > 120) { lastUi.current = now; setFrame((f) => f + 1); }
+      raf.current = requestAnimationFrame(loop);
+    };
+    last.current = performance.now();
+    raf.current = requestAnimationFrame(loop);
+    return () => { if (raf.current !== null) cancelAnimationFrame(raf.current); };
   }, []);
 
-  const start = () => { last.current = performance.now(); stopLoop(); raf.current = requestAnimationFrame(loop); };
+  // Pause when the page loses focus, so the robot never drives on unattended.
+  useEffect(() => {
+    const away = () => { if (statusRef.current === "running") { setStatus("paused"); keys.current.clear(); } };
+    const vis = () => { if (document.hidden) away(); };
+    window.addEventListener("blur", away); document.addEventListener("visibilitychange", vis);
+    return () => { window.removeEventListener("blur", away); document.removeEventListener("visibilitychange", vis); };
+  }, []);
+
+  useEffect(() => { dirty.current = true; }, [camera, lite]);
 
   const run = () => {
     const c = compile(code, drive);
-    stopLoop();
-    if (!c.ok) { setError(c.error); setStatus("error"); sim.current = new Simulation(robotConfig(drive), [], limit); setFrame((f) => f + 1); return; }
-    sim.current = new Simulation(robotConfig(drive), c.program, limit);
-    setError(null); setStatus("running");
-    start();
+    if (!c.ok) { setError(c.error); setStatus("error"); sim.current = newSim(drive, [], teleop, effLimit); setFrame((f) => f + 1); dirty.current = true; return; }
+    sim.current = newSim(drive, c.program, teleop, effLimit);
+    sim.current.advance(0);
+    setError(null); setStatus("running"); dirty.current = true;
+    last.current = performance.now();
   };
-  const pause = () => { stopLoop(); setStatus("paused"); };
-  const resume = () => { setStatus("running"); start(); };
+  const pause = () => setStatus("paused");
+  const resume = () => { last.current = performance.now(); setStatus("running"); };
 
   const pickExample = (id: string) => {
     const ex = SIM_EXAMPLES.find((e) => e.id === id);
     if (!ex) return;
-    setExample(id); setCode(ex.code); setDrive(ex.drive); setTeleop(!!ex.teleop); setLimit(ex.teleop ? 120 : 30);
-    fresh(ex.drive);
+    setExample(id); setCode(ex.code); setDrive(ex.drive); setTeleop(!!ex.teleop); setLimit(ex.teleop ? TELEOP_S : AUTO_S);
+    fresh(ex.drive, !!ex.teleop);
   };
 
   const onEditorKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -142,8 +185,14 @@ export function FtcSimulator() {
   };
 
   const s = sim.current;
-  const pose = s?.robot.pose ?? { x: FIELD_M / 2, y: 0.6, theta: Math.PI / 2 };
+  const a = arena.current;
+  const pose = s?.robot.pose ?? START_POSES.auto;
+  const scene = (): SceneState => ({ arena: arena.current, pose: sim.current?.robot.pose ?? START_POSES.auto, drive: sim.current?.robot.cfg.drive ?? drive, intakeOn: (sim.current?.intakePower ?? 0) > 0.1 });
   const lines = code.split("\n").length;
+  const timeS = (s?.timeMs ?? 0) / 1000;
+  const inAuto = teleop && matchAuto && timeS < AUTO_S;
+  const phase = !teleop || inAuto ? t.phase.auto : t.phase.teleop;
+  const left = teleop && matchAuto ? (inAuto ? AUTO_S - timeS : AUTO_S + TELEOP_S - timeS) : effLimit - timeS;
   const field = "h-11 w-full rounded-xl border border-line bg-ink-900 px-3 text-fg focus:border-accent focus:outline-none";
   const label = "block text-sm text-fg-muted";
 
@@ -158,20 +207,20 @@ export function FtcSimulator() {
         </div>
         <div>
           <label htmlFor={ids.drive} className={label}>{t.drive}</label>
-          <select id={ids.drive} value={drive} onChange={(e) => { const d = e.target.value as DriveKind; setDrive(d); fresh(d); }} className={`mt-1 ${field}`}>
+          <select id={ids.drive} value={drive} onChange={(e) => setDrive(e.target.value as DriveKind)} className={`mt-1 ${field}`}>
             <option value="tank">{t.tank}</option><option value="mecanum">{t.mecanum}</option>
           </select>
         </div>
         <div>
           <label htmlFor={ids.mode} className={label}>{t.mode}</label>
-          <select id={ids.mode} value={teleop ? "teleop" : "auto"} onChange={(e) => { const tel = e.target.value === "teleop"; setTeleop(tel); setLimit(tel ? 120 : 30); }} className={`mt-1 ${field}`}>
+          <select id={ids.mode} value={teleop ? "teleop" : "auto"} onChange={(e) => { const tel = e.target.value === "teleop"; setTeleop(tel); setLimit(tel ? TELEOP_S : AUTO_S); }} className={`mt-1 ${field}`}>
             <option value="auto">{t.auto}</option><option value="teleop">{t.teleop}</option>
           </select>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label htmlFor={ids.limit} className={label}>{t.timeLimit}</label>
-            <select id={ids.limit} value={limit} onChange={(e) => setLimit(Number(e.target.value))} className={`mt-1 ${field}`}>
+            <select id={ids.limit} value={limit} disabled={teleop && matchAuto} onChange={(e) => setLimit(Number(e.target.value))} className={`mt-1 ${field} disabled:opacity-60`}>
               {[15, 30, 60, 120].map((v) => <option key={v} value={v}>{v}</option>)}
             </select>
           </div>
@@ -182,10 +231,16 @@ export function FtcSimulator() {
             </select>
           </div>
         </div>
+        {teleop && (
+          <label htmlFor={ids.match} className="flex items-center gap-2 text-sm text-fg-muted sm:col-span-2 lg:col-span-5">
+            <input id={ids.match} type="checkbox" checked={matchAuto} onChange={(e) => setMatchAuto(e.target.checked)} className="h-4 w-4 accent-[#ff169d]" />
+            {t.matchAuto}
+          </label>
+        )}
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <div>
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="order-2 lg:order-1">
           <label htmlFor={ids.code} className="block font-semibold text-fg">{t.editor}</label>
           <p className="mt-1 text-xs text-fg-subtle">{t.editorHint}</p>
           <div className="mt-2 flex overflow-hidden rounded-[20px] border border-line bg-ink-950 focus-within:border-accent">
@@ -196,31 +251,11 @@ export function FtcSimulator() {
               rows={Math.max(18, lines + 1)} wrap="off" aria-describedby={error ? `${ids.code}-err` : undefined} aria-invalid={error ? true : undefined}
               className="min-w-0 flex-1 resize-y bg-transparent px-3 py-3 font-mono text-xs leading-6 text-fg outline-none" />
           </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" onClick={run} className={buttonClass("primary")}><Play aria-hidden />{t.run}</button>
-            {status === "running" && <button type="button" onClick={pause} className={buttonClass("secondary")}><Pause aria-hidden />{t.pause}</button>}
-            {status === "paused" && <button type="button" onClick={resume} className={buttonClass("secondary")}><Play aria-hidden />{t.resume}</button>}
-            <button type="button" onClick={() => fresh()} className={buttonClass("ghost")}><RotateCcw aria-hidden />{t.reset}</button>
-          </div>
-          <p className="mt-3 text-sm text-fg-muted" role="status" aria-live="polite">{t.status[status]}</p>
           {error && (
             <p id={`${ids.code}-err`} role="alert" className="mt-2 rounded-2xl border border-accent/50 bg-accent-soft px-4 py-3 font-mono text-sm text-fg">
               {error.line > 0 && <span className="font-semibold">{fill(t.line, [error.line])}: </span>}{fill(t.errors[error.code], error.args)}
             </p>
           )}
-        </div>
-
-        <div>
-          <div tabIndex={0} role="group" aria-label={`${t.field}. ${t.fieldDesc}${teleop ? ` ${t.keys}` : ""}`}
-            onKeyDown={onFieldKey(true)} onKeyUp={onFieldKey(false)} onBlur={() => keys.current.clear()}
-            className="rounded-[28px] border border-line bg-ink-900 p-3 focus-visible:border-accent">
-            <FieldView pose={pose} trail={s?.trail ?? []} drive={drive} robotM={ROBOT_M} label={t.field} />
-          </div>
-          <p className="mt-2 flex items-start gap-2 text-xs text-fg-subtle">
-            <Gamepad2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            <span>{t.keys}{padOn && <strong className="ml-1 text-signal">{t.gamepadOn}</strong>}</span>
-          </p>
-
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <section aria-labelledby={`${ids.code}-tel`} className="rounded-[20px] border border-line bg-ink-850 p-4">
               <h3 id={`${ids.code}-tel`} className="text-sm font-semibold text-fg">{t.telemetry}</h3>
@@ -231,7 +266,6 @@ export function FtcSimulator() {
             <section aria-labelledby={`${ids.code}-state`} className="rounded-[20px] border border-line bg-ink-850 p-4">
               <h3 id={`${ids.code}-state`} className="text-sm font-semibold text-fg">{t.state}</h3>
               <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-xs text-fg-muted">
-                <dt>{t.time}</dt><dd className="text-fg">{fmt((s?.timeMs ?? 0) / 1000)} s</dd>
                 <dt>{t.x} / {t.y}</dt><dd className="text-fg">{Math.round(pose.x * 100)} / {Math.round(pose.y * 100)} cm</dd>
                 <dt>{t.heading}</dt><dd className="text-fg">{fmt(Math.round((s?.robot.yawDeg() ?? 0) * 10) / 10)}°</dd>
                 {s && Object.entries(s.robot.motors).map(([name, m]) => (
@@ -240,7 +274,6 @@ export function FtcSimulator() {
               </dl>
             </section>
           </div>
-
           <details className="mt-4 rounded-[20px] border border-line bg-ink-850 p-4">
             <summary className="cursor-pointer text-sm font-semibold text-fg">{t.robot}</summary>
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
@@ -252,6 +285,61 @@ export function FtcSimulator() {
               ))}
             </div>
           </details>
+        </div>
+
+        <div className="order-1 lg:order-2">
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="min-w-44 flex-1">
+              <label htmlFor={ids.cam} className={label}>{t.camera}</label>
+              <select id={ids.cam} value={camera} onChange={(e) => setCamera(e.target.value as CameraMode)} className={`mt-1 ${field}`}>
+                {CAMERA_MODES.map((m) => <option key={m} value={m}>{t.cameras[m]}</option>)}
+              </select>
+            </div>
+            <label htmlFor={ids.lite} className="flex h-11 items-center gap-2 text-sm text-fg-muted">
+              <input id={ids.lite} type="checkbox" checked={lite} onChange={(e) => setLite(e.target.checked)} className="h-4 w-4 accent-[#ff169d]" />
+              {t.lite}
+            </label>
+          </div>
+          <div tabIndex={0} role="group" aria-label={`${t.field}. ${t.fieldDesc}${teleop ? ` ${t.keys}` : ""}`}
+            onKeyDown={onFieldKey(true)} onKeyUp={onFieldKey(false)} onBlur={() => keys.current.clear()}
+            className="relative mt-3 rounded-[24px] border border-line bg-ink-900 p-2 outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/60">
+            <ArenaView scene={scene} mode={camera} lite={lite} label={t.fieldDesc} drawRef={draw} onOrbit={() => setCamera("orbit")} />
+            <div aria-hidden className="pointer-events-none absolute left-4 top-4 flex flex-wrap gap-2 font-mono text-xs">
+              <span className="rounded-full bg-ink-950/80 px-3 py-1 text-fg">{phase} {clock(left)}</span>
+              <span className="rounded-full bg-ink-950/80 px-3 py-1 text-signal">{a.total}</span>
+            </div>
+          </div>
+          <p className="mt-2 text-xs text-fg-subtle">{t.viewHint}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={run} className={buttonClass("primary")}><Play aria-hidden />{t.run}</button>
+            {status === "running" && <button type="button" onClick={pause} className={buttonClass("secondary")}><Pause aria-hidden />{t.pause}</button>}
+            {status === "paused" && <button type="button" onClick={resume} className={buttonClass("secondary")}><Play aria-hidden />{t.resume}</button>}
+            <button type="button" onClick={() => fresh()} className={buttonClass("ghost")}><RotateCcw aria-hidden />{t.reset}</button>
+          </div>
+          <p className="mt-3 text-sm text-fg-muted" role="status" aria-live="polite">{t.status[status]}</p>
+          <p className="mt-2 flex items-start gap-2 text-xs text-fg-subtle">
+            <Gamepad2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            <span>{t.keys}{padOn && <strong className="ml-1 text-signal">{t.gamepadOn}</strong>}</span>
+          </p>
+
+          <section aria-labelledby={`${ids.code}-field`} className="mt-4 rounded-[20px] border border-line bg-ink-850 p-4">
+            <h3 id={`${ids.code}-field`} className="text-sm font-semibold text-fg">{t.fieldState}</h3>
+            <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs text-fg-muted">
+              <dt>{t.clock}</dt><dd className="font-mono text-fg">{phase} {clock(left)} · {fmt(Math.round(timeS * 10) / 10)} s</dd>
+              <dt>{t.practice}</dt><dd className="font-mono text-signal">{a.total} (HIVE {a.points.hive} · FLOWERS {a.points.flower})</dd>
+              <dt>{t.held}</dt><dd className="font-mono text-fg">{a.held.length} / {INTAKE_CAPACITY}</dd>
+              <dt>{t.intake}</dt><dd className="font-mono text-fg">{(s?.intakePower ?? 0) > 0.1 ? t.on : t.off}</dd>
+              <dt>{t.launcher}</dt><dd className="font-mono text-fg">{Math.round((s?.launcherPower ?? 0.7) * 100)}%</dd>
+              {a.hives.map((h) => (
+                <div key={h.alliance} className="contents">
+                  <dt>{t.hive[h.alliance]}</dt>
+                  <dd className="text-fg">{upSide(h) > 0 ? t.upFar : t.upNear}; {fill(t.toFlip, [h.count, FLIP_THRESHOLD])}</dd>
+                </div>
+              ))}
+              <dt>{t.flowers}</dt><dd className="font-mono text-fg">{a.flowers.map((f) => f.stack).join(" · ")}</dd>
+            </dl>
+            <p className="mt-2 text-xs text-fg-subtle">{t.tags}</p>
+          </section>
         </div>
       </div>
     </div>
