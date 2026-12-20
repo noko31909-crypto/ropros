@@ -3,6 +3,8 @@
 export type TimelineEntry = { date: string; number: number; title: string };
 
 export const TIMELINE: readonly TimelineEntry[] = [
+  { date: "2026-12-20", number: 80, title: "Guide videos: animated walk-throughs in en, ru and kk" },
+  { date: "2026-12-20", number: 79, title: "Update the development timeline" },
   { date: "2026-12-20", number: 78, title: "Switch Lab: Arduino and parts basics with video lessons" },
   { date: "2026-12-20", number: 77, title: "Update the development timeline" },
   { date: "2026-12-20", number: 76, title: "Video lessons for 10 guides and Ampermarket links" },
