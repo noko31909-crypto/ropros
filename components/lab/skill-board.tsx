@@ -11,7 +11,7 @@ import { useLabProgress } from "./use-lab-progress";
 export type BoardSkill = { id: string; title: string; tagline: string };
 
 /** The skill board: pads on a circuit trace, lit by mastery. */
-export function SkillBoard({ skills }: { skills: BoardSkill[] }) {
+export function SkillBoard({ skills, start = 0 }: { skills: BoardSkill[]; start?: number }) {
   const t = useMessages(labMessages);
   const { progress } = useLabProgress();
   return (
@@ -31,7 +31,7 @@ export function SkillBoard({ skills }: { skills: BoardSkill[] }) {
                 style={{ background: `conic-gradient(#a78bfa ${deg}deg, #26262e ${deg}deg)` }} aria-hidden>
                 <span className={clsx("inline-flex h-11 w-11 items-center justify-center rounded-full font-mono text-sm font-semibold",
                   lit ? "bg-accent text-ink-950" : "bg-ink-900 text-fg")}>
-                  {lit ? <Check className="h-5 w-5" /> : String(i + 1).padStart(2, "0")}
+                  {lit ? <Check className="h-5 w-5" /> : String(start + i + 1).padStart(2, "0")}
                 </span>
               </span>
               <span className="min-w-0">

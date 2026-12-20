@@ -1,20 +1,23 @@
 /**
  * Switch Lab: short lessons and "what happens?" questions, one skill at a time. Every wrong option carries the
- * misconception behind it, so the feedback explains the mistake instead of only marking it. Import-free, so tests
- * and scripts can load it without dependencies. tests/lab.test.ts checks the shape and the guides each skill unlocks.
+ * misconception behind it, so the feedback explains the mistake instead of only marking it. Imports only basics.ts, so
+ * tests and scripts can load it without dependencies. tests/lab.test.ts checks the shape and the guides each skill unlocks.
  */
+import { BASIC_SKILLS } from "./basics.ts";
+
 export type L = { en: string; ru: string; kk: string };
 export type LabOption = { text: L; ok?: true; why: L };
 export type LabQuestion = { id: string; prompt: L; code?: string; options: LabOption[] };
-export type LabWidget = "ohm" | "pwm" | "divider";
-export type LabLesson = { id: string; title: L; body: L; widget?: LabWidget };
-export type LabSkill = { id: string; icon: string; title: L; tagline: L; lessons: LabLesson[]; questions: LabQuestion[]; unlocks: string[] };
+export type LabWidget = "ohm" | "pwm" | "divider" | "uno" | "breadboard" | "colors";
+export type LabLesson = { id: string; title: L; body: L; widget?: LabWidget; link?: { href: string; label: L } };
+/** `basics`: the Arduino and parts skills shown first, under their own heading on the skill board. */
+export type LabSkill = { id: string; icon: string; basics?: true; title: L; tagline: L; lessons: LabLesson[]; questions: LabQuestion[]; unlocks: string[] };
 
 const l = (en: string, ru: string, kk: string): L => ({ en, ru, kk });
 const ok = (text: L, why: L): LabOption => ({ text, ok: true, why });
 const no = (text: L, why: L): LabOption => ({ text, why });
 
-export const LAB_SKILLS: readonly LabSkill[] = [
+const CORE_SKILLS: readonly LabSkill[] = [
   {
     id: "current", icon: "Zap",
     title: l("Voltage, current, resistance", "Напряжение, ток, сопротивление", "Кернеу, ток, кедергі"),
@@ -437,6 +440,8 @@ export const LAB_SKILLS: readonly LabSkill[] = [
     unlocks: ["dc-motor-speed-controller", "smart-trash-can"],
   },
 ];
+
+export const LAB_SKILLS: readonly LabSkill[] = [...BASIC_SKILLS, ...CORE_SKILLS];
 
 export const labSkill = (id: string): LabSkill | undefined => LAB_SKILLS.find((s) => s.id === id);
 
