@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight, Clock, Cpu, Gauge, Route, Trophy, Wallet } from "lucide-react";
+import { ChevronRight, Clock, Cpu, Gauge, PlayCircle, Route, Trophy, Wallet } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { GuideBanner } from "@/components/guide/guide-banner";
 import { GuideTabs } from "@/components/guide/guide-tabs";
@@ -21,6 +21,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { GuideJsonLd } from "@/components/seo/guide-jsonld";
 import { siteUrl } from "@/lib/site";
 import { coverImage } from "@/lib/covers";
+import { guideVideo, hasGuideVideo } from "@/lib/guide-videos";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -137,6 +138,22 @@ export default async function GuidePage({ params }: Props) {
         </Container>
       </header>
       <Container>
+        {hasGuideVideo(guide.slug) && (() => {
+          const v = guideVideo(guide.slug, locale);
+          return (
+            <section id="video" aria-labelledby="video-title" className="pt-10">
+              <h2 id="video-title" className="inline-flex items-center gap-2 text-2xl font-semibold tracking-tight text-fg">
+                <PlayCircle className="h-6 w-6 text-accent" aria-hidden />{t.video.title}
+              </h2>
+              <p className="mt-1 max-w-3xl text-sm text-fg-muted">{t.video.note}</p>
+              <video controls playsInline preload="none" poster={v.poster} aria-label={t.video.aria(guide.title)}
+                className="mt-4 aspect-video w-full max-w-4xl rounded-[28px] border border-line bg-ink-900">
+                <source src={v.mp4} type="video/mp4" />
+                <track kind="captions" src={v.vtt} srcLang={locale} label={t.video.captions} />
+              </video>
+            </section>
+          );
+        })()}
         <GuideTabs
           guide={guide}
           diagram={<GuideDiagram guide={source} label={t.diagram.aria(guide.title)} captions={t.diagram.captions} />}

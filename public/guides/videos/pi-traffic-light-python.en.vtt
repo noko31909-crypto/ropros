@@ -1,0 +1,199 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:02.769
+Python Traffic Light on Raspberry Pi.
+
+00:00:02.769 --> 00:00:08.466
+Three LEDs and a push button on a Raspberry Pi 4 become a pedestrian crossing: gpiozero's
+
+00:00:08.466 --> 00:00:14.036
+TrafficLights runs the cycle, and the button shortens green so people can cross sooner.
+
+00:00:15.200 --> 00:00:25.747
+You will need: Raspberry Pi 4 Model B; LED 5 mm, 3 pieces; Resistor 220 ohms, 3 pieces; Tactile
+
+00:00:25.747 --> 00:00:33.407
+push button 6 by 6 mm; Breadboard 830 points; Jumper wires, 8 pieces.
+
+00:00:34.600 --> 00:00:36.337
+Here is the whole circuit.
+
+00:00:36.337 --> 00:00:41.012
+We will build it step by step, and the wire colours match the diagram.
+
+00:00:41.012 --> 00:00:41.880
+Safety first.
+
+00:00:41.880 --> 00:00:46.956
+Always use a series resistor with each LED and wire with the Pi powered off.
+
+00:00:48.200 --> 00:00:48.763
+Step 1.
+
+00:00:48.763 --> 00:00:51.096
+Place the LEDs and resistors.
+
+00:00:51.096 --> 00:00:58.978
+Put the red, yellow and green LEDs in a column on the breadboard with the long leg (anode) towards
+
+00:00:58.978 --> 00:01:00.426
+the resistor side.
+
+00:01:00.426 --> 00:01:04.207
+Plug a 220 ohms resistor into each anode's row.
+
+00:01:04.207 --> 00:01:09.676
+Connect all short legs (cathodes) to the breadboard's blue GND rail.
+
+00:01:09.676 --> 00:01:16.272
+What you should see: Three LEDs, each with its own resistor, cathodes on one rail.
+
+00:01:16.272 --> 00:01:23.753
+Common mistake: An LED in backwards just stays dark; flip it and it works, it is not damaged.
+
+00:01:25.000 --> 00:01:25.706
+Step 2.
+
+00:01:25.706 --> 00:01:29.035
+Wire the LEDs to the GPIO header.
+
+00:01:29.035 --> 00:01:38.922
+With the Pi off, connect GPIO17 (pin 11) to the red resistor, GPIO27 (pin 13) to yellow and GPIO22
+
+00:01:38.922 --> 00:01:40.738
+(pin 15) to green.
+
+00:01:40.738 --> 00:01:44.370
+Connect the GND rail to GND (pin 9).
+
+00:01:44.370 --> 00:01:54.054
+Pin numbers here are physical positions on the 40-pin header; the code uses the BCM GPIO numbers
+
+00:01:54.054 --> 00:01:55.467
+17, 27 and 22.
+
+00:01:55.467 --> 00:02:04.143
+What you should see: Three signal wires on pins 11, 13, 15 and a ground wire on pin 9.
+
+00:02:04.143 --> 00:02:13.626
+Common mistake: Mixing up physical pin numbers and GPIO numbers: LED(11) in code means GPIO11,
+
+00:02:13.626 --> 00:02:16.148
+which is physical pin 23.
+
+00:02:17.400 --> 00:02:17.948
+Step 3.
+
+00:02:17.948 --> 00:02:19.827
+Add the crossing button.
+
+00:02:19.827 --> 00:02:22.881
+Place the button across the centre gap.
+
+00:02:22.881 --> 00:02:30.555
+Wire one leg to GPIO23 (pin 16) and the diagonally opposite leg to GND (pin 14). gpiozero's Button
+
+00:02:30.555 --> 00:02:35.958
+turns on the internal pull-up, so the pin reads high until you press.
+
+00:02:35.958 --> 00:02:40.969
+What you should see: No extra resistor is needed for the button.
+
+00:02:40.969 --> 00:02:48.878
+Common mistake: Wiring the button to 3V3 instead of GND: with the pull-up the pin then never changes.
+
+00:02:50.000 --> 00:02:50.617
+Step 4.
+
+00:02:50.617 --> 00:02:59.260
+Run the program. gpiozero ships with Raspberry Pi OS (on Lite: sudo apt install python3-gpiozero).
+
+00:02:59.260 --> 00:03:04.111
+Save traffic_light.py and run python3 traffic_light.py.
+
+00:03:04.111 --> 00:03:12.048
+The light runs green, blinking green, yellow, red, red+yellow, green, the sequence used in
+
+00:03:12.048 --> 00:03:13.988
+Kazakhstan and Russia.
+
+00:03:13.988 --> 00:03:20.691
+What you should see: The terminal prints each phase name as the LEDs change.
+
+00:03:20.691 --> 00:03:29.158
+Common mistake: Running it with sudo: not needed, the default user is already in the gpio group.
+
+00:03:30.400 --> 00:03:30.934
+Step 5.
+
+00:03:30.934 --> 00:03:32.382
+Request a crossing.
+
+00:03:32.382 --> 00:03:34.669
+Press the button during green.
+
+00:03:34.669 --> 00:03:41.911
+After a minimum of 3 s of green (so cars are not stopped instantly), the cycle moves on and the
+
+00:03:41.911 --> 00:03:44.503
+pedestrian gets a longer 10 s red.
+
+00:03:44.503 --> 00:03:48.162
+Pressing again during the same cycle is ignored.
+
+00:03:48.162 --> 00:03:54.718
+Change GREEN_S, MIN_GREEN_S and CROSS_RED_S at the top of the file to tune the timing.
+
+00:03:54.718 --> 00:04:01.960
+What you should see: button pressed: crossing requested appears once, then the light goes amber
+
+00:04:01.960 --> 00:04:03.561
+within a few seconds.
+
+00:04:03.561 --> 00:04:10.956
+Common mistake: Using time.sleep() for the whole green phase would make the button feel dead; the
+
+00:04:10.956 --> 00:04:13.319
+code waits on an Event instead.
+
+00:04:14.600 --> 00:04:19.307
+The code is on the project page, in the Code tab.
+
+00:04:19.307 --> 00:04:27.281
+Save traffic_light.py on the Raspberry Pi and run it with python3 traffic_light.py.
+
+00:04:27.281 --> 00:04:29.202
+Libraries: gpiozero.
+
+00:04:30.400 --> 00:04:33.760
+If something doesn't work, check these first.
+
+00:04:33.760 --> 00:04:36.000
+Problem: One LED never lights.
+
+00:04:36.000 --> 00:04:42.346
+Cause: It is reversed, or its resistor is in a different breadboard row from the LED.
+
+00:04:42.346 --> 00:04:48.617
+Fix: Turn the LED so the long leg faces the resistor and make sure they share a row.
+
+00:04:48.617 --> 00:04:51.305
+Problem: The wrong colour lights up.
+
+00:04:51.305 --> 00:04:59.219
+Cause: The wires are on the right header pins but in a different order than RED_PIN, AMBER_PIN, GREEN_PIN.
+
+00:04:59.219 --> 00:05:04.594
+Fix: Swap the wires, or change the three constants to match your wiring.
+
+00:05:05.800 --> 00:05:06.856
+That's the build.
+
+00:05:06.856 --> 00:05:13.381
+Wiring checked by the automatic circuit checker against the ropros hardware registry (datasheet pinouts).
+
+00:05:13.381 --> 00:05:15.742
+Not yet bench-tested on real hardware.
+
+00:05:15.742 --> 00:05:20.402
+The full guide, the diagram and the code are on the project page on ropros.

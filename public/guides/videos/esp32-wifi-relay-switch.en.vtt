@@ -1,0 +1,202 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:02.352
+ESP32 Wi-Fi Relay Switch.
+
+00:00:02.352 --> 00:00:10.318
+Switch a low-voltage load such as a 5 V fan or a 12 V LED strip from a phone browser or a push button.
+
+00:00:10.318 --> 00:00:15.394
+Both controls stay in sync, and the relay is never used on mains.
+
+00:00:16.600 --> 00:00:28.141
+You will need: ESP32 DevKit; 1-channel 5 V relay module; Tactile push button 6 by 6 mm; 5 V DC fan
+
+00:00:28.141 --> 00:00:37.681
+40 mm; USB 5 V supply, power bank; Breadboard 830 points; Jumper wires, 8 pieces.
+
+00:00:38.800 --> 00:00:40.655
+Here is the whole circuit.
+
+00:00:40.655 --> 00:00:45.649
+We will build it step by step, and the wire colours match the diagram.
+
+00:00:45.649 --> 00:00:46.576
+Safety first.
+
+00:00:46.576 --> 00:00:49.073
+Low voltage only (at most 30 V DC).
+
+00:00:49.073 --> 00:00:56.136
+Even though the relay is printed with 250 VAC, never connect it to mains: open modules have exposed
+
+00:00:56.136 --> 00:00:57.135
+solder joints.
+
+00:00:57.135 --> 00:01:00.417
+Breadboards and jumper wires handle about 1 A.
+
+00:01:00.417 --> 00:01:06.124
+For a 12 V LED strip use screw terminals and wire rated for the strip's current.
+
+00:01:07.400 --> 00:01:07.933
+Step 1.
+
+00:01:07.933 --> 00:01:11.056
+Check how your relay module is triggered.
+
+00:01:11.056 --> 00:01:16.540
+The module's coil runs on 5 V, but its IN pin only needs a logic signal.
+
+00:01:16.540 --> 00:01:24.080
+Modules with an NPN transistor and a high level trigger (or an H/L jumper set to H) switch reliably
+
+00:01:24.080 --> 00:01:25.832
+from the ESP32's 3.3 V.
+
+00:01:25.832 --> 00:01:29.564
+Optocoupler modules that switch on LOW also work.
+
+00:01:29.564 --> 00:01:36.495
+Avoid boards with a PNP input stage that are active LOW: a 3.3 V HIGH cannot turn them off.
+
+00:01:36.495 --> 00:01:39.847
+Set RELAY_ACTIVE_LOW in the sketch to match.
+
+00:01:39.847 --> 00:01:46.778
+What you should see: You know whether IN switches on HIGH or LOW and have set the constant.
+
+00:01:46.778 --> 00:01:54.394
+Common mistake: A wrong RELAY_ACTIVE_LOW makes the web button work backwards: ON turns the load off.
+
+00:01:55.600 --> 00:01:56.278
+Step 2.
+
+00:01:56.278 --> 00:01:58.992
+Wire the relay to the ESP32.
+
+00:01:58.992 --> 00:02:07.230
+Relay VCC goes to the ESP32 5V pin (it carries USB 5 V), GND to GND and IN to GPIO26.
+
+00:02:07.230 --> 00:02:15.370
+GPIO26 is not a boot-strapping pin, so the relay stays quiet while the board starts.
+
+00:02:15.370 --> 00:02:22.639
+What you should see: The relay's power LED lights when the ESP32 is on USB.
+
+00:02:22.639 --> 00:02:30.682
+Common mistake: Powering VCC from 3V3 leaves the coil too weak to pull in reliably.
+
+00:02:31.800 --> 00:02:32.284
+Step 3.
+
+00:02:32.284 --> 00:02:33.667
+Add the push button.
+
+00:02:33.667 --> 00:02:36.641
+Place the button across the breadboard gap.
+
+00:02:36.641 --> 00:02:40.721
+One leg goes to GPIO27, the diagonally opposite leg to GND.
+
+00:02:40.721 --> 00:02:48.329
+The sketch enables the internal pull-up and debounces the press, so each press toggles the relay exactly once.
+
+00:02:48.329 --> 00:02:54.346
+What you should see: Pressing the button prints Relay ON (button) and the relay clicks.
+
+00:02:54.346 --> 00:03:00.639
+Common mistake: Two wires on legs that are always connected make the relay toggle non-stop.
+
+00:03:01.800 --> 00:03:02.305
+Step 4.
+
+00:03:02.305 --> 00:03:04.399
+Connect the low-voltage load.
+
+00:03:04.399 --> 00:03:08.874
+The relay contacts are a plain switch in the load's plus wire.
+
+00:03:08.874 --> 00:03:15.804
+Take the plus of a separate 5 V supply to COM, run NO to the fan's red wire, and the fan's black
+
+00:03:15.804 --> 00:03:17.970
+wire back to the supply's GND.
+
+00:03:17.970 --> 00:03:25.839
+For a 12 V LED strip use the same layout with its 12 V adapter and screw-terminal wire rated for its current.
+
+00:03:25.839 --> 00:03:30.314
+The load circuit does not need to share ground with the ESP32.
+
+00:03:30.314 --> 00:03:35.006
+What you should see: The fan stays off until the relay clicks on.
+
+00:03:35.006 --> 00:03:42.081
+Common mistake: Using NC instead of NO inverts the logic: the load runs whenever the ESP32 is off.
+
+00:03:43.200 --> 00:03:43.702
+Step 5.
+
+00:03:43.702 --> 00:03:46.286
+Upload, then switch from your phone.
+
+00:03:46.286 --> 00:03:53.105
+Enter your 2.4 GHz Wi-Fi name and password, upload, and open the Serial Monitor at 115200 baud.
+
+00:03:53.105 --> 00:03:55.905
+Open the printed address on your phone.
+
+00:03:55.905 --> 00:04:02.867
+The big button sends POST /toggle; the page also asks /state every two seconds, so a press on the
+
+00:04:02.867 --> 00:04:06.241
+physical button shows up on every open browser.
+
+00:04:06.241 --> 00:04:14.136
+What you should see: Tapping the page and pressing the button both toggle the fan, and the page label follows.
+
+00:04:14.136 --> 00:04:20.596
+Common mistake: Opening the page from mobile data instead of home Wi-Fi: the ESP32 is only
+
+00:04:20.596 --> 00:04:22.749
+reachable inside your network.
+
+00:04:24.000 --> 00:04:27.907
+The code is on the project page, in the Code tab.
+
+00:04:27.907 --> 00:04:34.684
+Open wifi_relay_switch.ino in the Arduino IDE, choose your ESP32 board and upload it.
+
+00:04:35.800 --> 00:04:39.773
+If something doesn't work, check these first.
+
+00:04:39.773 --> 00:04:44.629
+Problem: Relay LED lights but the relay never releases.
+
+00:04:44.629 --> 00:04:53.458
+Cause: An active-LOW module with a PNP input: 3.3 V on IN is still low compared with its 5 V supply.
+
+00:04:53.458 --> 00:05:03.081
+Fix: Use a high-level-trigger or optocoupler module, or set its H/L jumper to H and RELAY_ACTIVE_LOW = false.
+
+00:05:03.081 --> 00:05:07.672
+Problem: The relay clicks but the fan does not spin.
+
+00:05:07.672 --> 00:05:15.530
+Cause: The load wires are on COM and NC, or the load supply's GND is not back at the fan.
+
+00:05:15.530 --> 00:05:23.918
+Fix: Use COM and NO, and close the loop: supply plus, COM, NO, fan plus, fan minus, supply GND.
+
+00:05:25.200 --> 00:05:26.268
+That's the build.
+
+00:05:26.268 --> 00:05:32.862
+Wiring checked by the automatic circuit checker against the ropros hardware registry (datasheet pinouts).
+
+00:05:32.862 --> 00:05:35.249
+Not yet bench-tested on real hardware.
+
+00:05:35.249 --> 00:05:39.959
+The full guide, the diagram and the code are on the project page on ropros.
