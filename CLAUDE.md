@@ -46,7 +46,7 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
 - `/privacy`, `/terms` — text in `lib/i18n/messages/legal.ts`; keep them in step with what the site stores. Contact = `CONTACT_EMAIL`
   (server env), else the GitHub issues link.
 - Saved builds: `components/saved/saved-provider.tsx` (`useSavedBuilds()`): `public.saved_builds` when signed in, local storage for guests.
-- Switch Lab (`/lab`, `/lab/<skill>`): lessons and questions in `content/lab/skills.ts` (every wrong option carries its
+- Switch Lab (`/lab`, `/lab/<skill>`): lessons and questions in `content/lab/skills.ts` (Arduino and parts basics, shown first: `content/lab/basics.ts`; every wrong option carries its
   misconception; en/ru/kk), widgets in `components/lab/widgets.tsx`, mastery in `components/lab/use-lab-progress.ts`: local storage,
   plus `public.lab_mastery` via `save_lab_mastery()` when signed in (0006, max 20 skills). No XP from the lab. Mascot art in `public/switch/`.
 - FTC Academy (`/ftc`, `/ftc/<lesson>`): lessons in `content/ftc/level-1.ts`…`level-5.ts` (types in `content/ftc/types.ts`,

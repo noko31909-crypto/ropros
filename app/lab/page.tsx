@@ -14,7 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LabPage() {
   const locale = await getLocale();
   const t = labMessages[locale];
-  const skills = LAB_SKILLS.map((s) => ({ id: s.id, title: s.title[locale], tagline: s.tagline[locale] }));
+  const board = (basics: boolean) => LAB_SKILLS.filter((s) => Boolean(s.basics) === basics).map((s) => ({ id: s.id, title: s.title[locale], tagline: s.tagline[locale] }));
+  const basics = board(true);
   return (
     <>
       <header className="relative overflow-hidden border-b border-line">
@@ -33,7 +34,11 @@ export default async function LabPage() {
       <Container className="py-10 sm:py-14">
         <h2 className="text-2xl font-semibold text-fg sm:text-3xl">{t.mapTitle}</h2>
         <p className="mt-2 text-fg-muted">{t.mapNote}</p>
-        <div className="mt-8"><SkillBoard skills={skills} /></div>
+        <h3 className="mt-10 text-xl font-semibold text-fg">{t.basicsTitle}</h3>
+        <p className="mt-1 text-sm text-fg-muted">{t.basicsNote}</p>
+        <div className="mt-5"><SkillBoard skills={basics} /></div>
+        <h3 className="mt-12 text-xl font-semibold text-fg">{t.coreTitle}</h3>
+        <div className="mt-5"><SkillBoard skills={board(false)} start={basics.length} /></div>
       </Container>
     </>
   );

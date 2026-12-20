@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { ArrowRight, ChevronLeft } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { SaveOffline } from "@/components/offline/save-offline";
 import { Practice } from "@/components/lab/practice";
@@ -67,6 +67,11 @@ export default async function LabSkillPage({ params }: Props) {
                 <p className="font-mono text-xs text-fg-subtle">{t.lessonOf(i + 1, skill.lessons.length)}</p>
                 <h3 className="mt-2 text-xl font-semibold text-fg">{ls.title[locale]}</h3>
                 <p className="mt-2 leading-relaxed text-fg-muted">{ls.body[locale]}</p>
+                {ls.link && (
+                  <Link href={ls.link.href} className="mt-3 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-hover">
+                    {ls.link.label[locale]}<ArrowRight className="h-4 w-4" aria-hidden />
+                  </Link>
+                )}
                 {ls.widget && <LabWidgetView kind={ls.widget} />}
               </article>
             </li>
