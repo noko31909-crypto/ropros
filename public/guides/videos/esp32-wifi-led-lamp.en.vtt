@@ -1,232 +1,120 @@
 WEBVTT
 
-00:00:00.400 --> 00:00:03.535
+1
+00:00:00.360 --> 00:00:04.560
 ESP32 Wi-Fi LED Lamp with Colour Picker.
 
-00:00:03.535 --> 00:00:08.550
-A 16-LED WS2812B ring on its own 5 V supply becomes a mood lamp.
+2
+00:00:04.660 --> 00:00:14.577
+A 16-LED WS2812B ring on its own 5 V supply becomes a mood lamp. Pick any
+colour, brightness or a rainbow effect on a web page;
 
-00:00:08.550 --> 00:00:16.309
-Pick any colour, brightness or a rainbow effect on a web page; the lamp remembers your choice after
+3
+00:00:14.577 --> 00:00:18.600
+the lamp remembers your choice after a power cut.
 
-00:00:16.309 --> 00:00:17.249
-a power cut.
+4
+00:00:18.700 --> 00:00:36.369
+You will need: ESP32 DevKit; WS2812B LED ring; USB 5 V supply / power bank;
+Capacitor 1000 µF; Resistor 330 Ω; Breadboard 830 points;
 
-00:00:18.400 --> 00:00:29.468
-You will need: ESP32 DevKit; WS2812B LED ring; USB 5 V supply, power bank; Capacitor 1000
+5
+00:00:36.369 --> 00:00:39.560
+Jumper wires, 8 pieces.
 
-00:00:29.468 --> 00:00:39.167
-microfarads; Resistor 330 ohms; Breadboard 830 points; Jumper wires, 8 pieces.
+6
+00:00:39.660 --> 00:00:43.040
+Here is the whole circuit. Let's wire it step by step.
 
-00:00:40.400 --> 00:00:41.965
-Here is the whole circuit.
+7
+00:00:43.140 --> 00:00:49.600
+Check the capacitor's polarity: an electrolytic capacitor connected backwards
+can bulge or burst.
 
-00:00:41.965 --> 00:00:46.180
-We will build it step by step, and the wire colours match the diagram.
+8
+00:00:49.900 --> 00:01:01.800
+Step 1. Plan the power budget. Each WS2812B draws up to 60 mA at full white, so
+16 LEDs can pull nearly 1 A.
 
-00:00:46.180 --> 00:00:46.963
-Safety first.
-
-00:00:46.963 --> 00:00:52.803
-Check the capacitor's polarity: an electrolytic capacitor connected backwards can bulge or burst.
-
-00:00:52.803 --> 00:00:58.764
-Do not look into the ring at full brightness up close, and give it a diffuser so it is not glaring.
-
-00:01:00.000 --> 00:01:00.583
-Step 1.
-
-00:01:00.583 --> 00:01:02.417
-Plan the power budget.
-
-00:01:02.417 --> 00:01:09.418
-Each WS2812B draws up to 60 milliamps at full white, so 16 LEDs can pull nearly 1 A.
-
-00:01:09.418 --> 00:01:16.253
+9
+00:01:01.900 --> 00:01:09.400
 That is too much for the ESP32's 5V pin, so the ring gets its own 5 V 2 A adapter.
 
-00:01:16.253 --> 00:01:25.171
-The sketch also caps brightness at 150 of 255, which keeps the worst case around 0.6 A and the LEDs cooler.
+10
+00:01:09.700 --> 00:01:22.400
+Step 2. Solder wires to the ring. On the back of the ring find the pads PWR +5V,
+GND, DI (data in) and DO (data out).
 
-00:01:25.171 --> 00:01:32.756
-What you should see: A 5 V adapter rated at least 2 A, separate from the ESP32's USB cable.
+11
+00:01:22.500 --> 00:01:33.640
+Solder a red wire to +5V, a black one to GND and a green one to DI. Leave DO
+empty; it is only for chaining another ring.
 
-00:01:32.756 --> 00:01:40.674
-Common mistake: Running the ring from the ESP32 5V pin works at low brightness, then resets the
+12
+00:01:33.940 --> 00:01:42.360
+Step 3. Connect power, capacitor and shared ground. Bring the adapter's + and −
+to the breadboard rails.
 
-00:01:40.674 --> 00:01:42.841
-board when you pick white.
+13
+00:01:42.460 --> 00:01:53.360
+Put the 1000 µF capacitor across them, long leg (+) on 5 V and the striped leg on
+GND; it absorbs the inrush when the LEDs switch on.
 
-00:01:44.000 --> 00:01:44.650
-Step 2.
+14
+00:01:53.460 --> 00:02:02.480
+Connect the ring's +5V and GND to these rails, then run one wire from the GND
+rail to an ESP32 GND pin.
 
-00:01:44.650 --> 00:01:46.973
-Solder wires to the ring.
+15
+00:02:02.780 --> 00:02:13.160
+Step 4. Wire the data line. Run GPIO27 through a 330 Ω resistor to DI, keeping the
+wire under 20 cm.
 
-00:01:46.973 --> 00:01:55.057
-On the back of the ring find the pads PWR plus 5V, GND, DI (data in) and DO (data out).
-
-00:01:55.057 --> 00:02:01.654
-Solder a red wire to plus 5V, a black one to GND and a green one to DI.
-
-00:02:01.654 --> 00:02:06.579
-Leave DO empty; it is only for chaining another ring.
-
-00:02:06.579 --> 00:02:12.340
-What you should see: Three neat joints on plus 5V, GND and DI.
-
-00:02:12.340 --> 00:02:19.866
-Common mistake: Soldering the data wire to DO instead of DI: the ring stays dark.
-
-00:02:21.000 --> 00:02:21.578
-Step 3.
-
-00:02:21.578 --> 00:02:25.129
-Connect power, capacitor and shared ground.
-
-00:02:25.129 --> 00:02:30.002
-Bring the adapter's plus and minus to the breadboard rails.
-
-00:02:30.002 --> 00:02:38.095
-Put the 1000 microfarads capacitor across them, long leg (plus) on 5 V and the striped leg on GND;
-
-00:02:38.095 --> 00:02:41.894
-it absorbs the inrush when the LEDs switch on.
-
-00:02:41.894 --> 00:02:50.730
-Connect the ring's plus 5V and GND to these rails, then run one wire from the GND rail to an ESP32 GND pin.
-
-00:02:50.730 --> 00:02:57.915
-What you should see: The ring is powered from the adapter, and the two GNDs are joined.
-
-00:02:57.915 --> 00:03:05.513
-Common mistake: Without the shared GND the data has no reference: LEDs flash random colours.
-
-00:03:06.800 --> 00:03:07.386
-Step 4.
-
-00:03:07.386 --> 00:03:08.977
-Wire the data line.
-
-00:03:08.977 --> 00:03:15.259
-Run GPIO27 through a 330 ohms resistor to DI, keeping the wire under 20 cm.
-
-00:03:15.259 --> 00:03:19.781
+16
+00:02:13.260 --> 00:02:17.560
 The resistor damps ringing on the fast 800 kHz signal.
 
-00:03:19.781 --> 00:03:27.737
-The ESP32 sends 3.3 V data while the ring expects at least 0.7 by 5 V = 3.5 V for a clean HIGH,
+17
+00:02:17.860 --> 00:02:23.000
+Step 5. Upload and test. Install "Adafruit NeoPixel".
 
-00:03:27.737 --> 00:03:35.945
-which is slightly out of spec; with a short wire and shared ground it works with nearly all rings.
+18
+00:02:23.100 --> 00:02:30.160
+On start the ring runs one short colour wipe, then shows the last saved colour
+(warm white the first time).
 
-00:03:35.945 --> 00:03:40.886
-If yours flickers, add a 74AHCT125 buffer powered from 5 V.
+19
+00:02:30.460 --> 00:02:34.960
+Step 6. Pick colours from your phone. Open the printed address.
 
-00:03:40.886 --> 00:03:46.162
-Small BSS138 level-shifter boards are too slow for this signal.
+20
+00:02:35.060 --> 00:02:42.680
+The colour picker and brightness slider send /set requests as you drag them, and
+the Rainbow and Off buttons switch modes.
 
-00:03:46.162 --> 00:03:52.025
-What you should see: One green wire with a resistor from GPIO27 to DI.
+21
+00:02:42.880 --> 00:02:47.080
+It works! Nice build.
 
-00:03:52.025 --> 00:03:59.646
-Common mistake: A long, loose data wire is the most common cause of a flickering first LED.
+22
+00:02:47.180 --> 00:02:56.816
+If something doesn't work: the first LED flickers or shows wrong colours. The 3.3
+V data signal is marginal for the 5 V ring:
 
-00:04:00.800 --> 00:04:01.403
-Step 5.
+23
+00:02:56.816 --> 00:03:05.403
+long data wire, no shared ground or no series resistor. Shorten the data wire,
+check the GND link and the 330 Ω;
 
-00:04:01.403 --> 00:04:02.781
-Upload and test.
+24
+00:03:05.403 --> 00:03:11.400
+if it persists, add a 74AHCT125 buffer powered from 5 V.
 
-00:04:02.781 --> 00:04:05.020
-Install Adafruit NeoPixel.
+25
+00:03:11.500 --> 00:03:20.943
+Wiring checked by the automatic circuit checker against the ropros hardware
+registry (datasheet pinouts). Not yet bench-tested on real hardware.
 
-00:04:05.020 --> 00:04:13.461
-Enter your Wi-Fi name and password, plug in the LED adapter, upload and open the Serial Monitor at
-
-00:04:13.461 --> 00:04:14.494
-115200 baud.
-
-00:04:14.494 --> 00:04:23.710
-On start the ring runs one short colour wipe, then shows the last saved colour (warm white the first time).
-
-00:04:23.710 --> 00:04:31.462
-What you should see: A colour wipe around the ring, then Wi-Fi connected, open http://....
-
-00:04:31.462 --> 00:04:39.644
-Common mistake: Forgetting to plug in the LED adapter: the ESP32 runs, but the ring stays dark.
-
-00:04:40.800 --> 00:04:41.240
-Step 6.
-
-00:04:41.240 --> 00:04:43.063
-Pick colours from your phone.
-
-00:04:43.063 --> 00:04:44.635
-Open the printed address.
-
-00:04:44.635 --> 00:04:50.671
-The colour picker and brightness slider send /set requests as you drag them, and the Rainbow and
-
-00:04:50.671 --> 00:04:52.243
-Off buttons switch modes.
-
-00:04:52.243 --> 00:04:58.341
-The sketch checks every value before using it and saves the result in flash two seconds after the
-
-00:04:58.341 --> 00:05:02.931
-last change, so the lamp comes back in the same colour after a power cut.
-
-00:05:02.931 --> 00:05:07.081
-What you should see: The ring follows the picker almost instantly.
-
-00:05:07.081 --> 00:05:13.871
-Common mistake: Expecting full brightness at 255: the sketch scales to MAX_BRIGHTNESS to protect the supply.
-
-00:05:15.000 --> 00:05:19.476
-The code is on the project page, in the Code tab.
-
-00:05:19.476 --> 00:05:26.875
-Open wifi_led_lamp.ino in the Arduino IDE, choose your ESP32 board and upload it.
-
-00:05:26.875 --> 00:05:29.524
-Libraries: Adafruit NeoPixel.
-
-00:05:30.800 --> 00:05:34.934
-If something doesn't work, check these first.
-
-00:05:34.934 --> 00:05:39.988
-Problem: The first LED flickers or shows wrong colours.
-
-00:05:39.988 --> 00:05:48.900
-Cause: The 3.3 V data signal is marginal for the 5 V ring: long data wire, no shared ground or no
-
-00:05:48.900 --> 00:05:50.370
-series resistor.
-
-00:05:50.370 --> 00:05:59.190
-Fix: Shorten the data wire, check the GND link and the 330 ohms; if it persists, add a 74AHCT125
-
-00:05:59.190 --> 00:06:01.395
-buffer powered from 5 V.
-
-00:06:01.395 --> 00:06:04.059
-Problem: The ring stays dark.
-
-00:06:04.059 --> 00:06:13.430
-Cause: The data wire is on DO, the LED adapter is off, or LED_PIN in the sketch does not match GPIO27.
-
-00:06:13.430 --> 00:06:21.791
-Fix: Move the wire to DI, measure 5 V across the ring's power pads, and check LED_PIN = 27.
-
-00:06:23.000 --> 00:06:24.113
-That's the build.
-
-00:06:24.113 --> 00:06:30.988
-Wiring checked by the automatic circuit checker against the ropros hardware registry (datasheet pinouts).
-
-00:06:30.988 --> 00:06:33.476
-Not yet bench-tested on real hardware.
-
-00:06:33.476 --> 00:06:38.386
+26
+00:03:20.943 --> 00:03:28.760
 The full guide, the diagram and the code are on the project page on ropros.

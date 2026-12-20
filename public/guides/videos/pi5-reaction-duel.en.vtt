@@ -1,193 +1,110 @@
 WEBVTT
 
-00:00:00.400 --> 00:00:03.191
+1
+00:00:00.360 --> 00:00:04.560
 Two-Player Reaction Duel on Raspberry Pi 5.
 
-00:00:03.191 --> 00:00:08.579
+2
+00:00:04.660 --> 00:00:09.686
 An LED lights after a random wait and two players race to press their button first.
 
-00:00:08.579 --> 00:00:15.394
-The Pi 5 times each round to the millisecond, punishes false starts and keeps the score over five rounds.
+3
+00:00:09.686 --> 00:00:16.640
+The Pi 5 times each round to the millisecond, punishes false starts and keeps the
+score over five rounds.
 
-00:00:16.600 --> 00:00:26.904
-You will need: Raspberry Pi 5; LED 5 mm; Resistor 220 ohms; Tactile push button 6 by 6 mm, 2
+4
+00:00:16.740 --> 00:00:34.360
+You will need: Raspberry Pi 5; LED 5 mm; Resistor 220 Ω; Tactile push button 6×6
+mm, 2 pieces; Breadboard 830 points; Jumper wires, 8 pieces.
 
-00:00:26.904 --> 00:00:32.953
-pieces; Breadboard 830 points; Jumper wires, 8 pieces.
+5
+00:00:34.460 --> 00:00:37.920
+Here is the whole circuit. Let's wire it step by step.
 
-00:00:34.200 --> 00:00:36.160
-Here is the whole circuit.
+6
+00:00:38.020 --> 00:00:48.200
+Wire with the Pi powered off and connect the buttons to GND only, never to 5V:
+the Pi 5's GPIO is 3.3 V only.
 
-00:00:36.160 --> 00:00:41.436
-We will build it step by step, and the wire colours match the diagram.
+7
+00:00:48.500 --> 00:01:00.734
+Step 1. Get the Pi 5 ready. Use Raspberry Pi OS Bookworm on a 27 W USB-C
+supply. gpiozero is already on the desktop image (on Lite:
 
-00:00:41.436 --> 00:00:42.416
-Safety first.
+8
+00:01:00.734 --> 00:01:04.920
+sudo apt install python3-gpiozero).
 
-00:00:42.416 --> 00:00:50.631
-Wire with the Pi powered off and connect the buttons to GND only, never to 5V: the Pi 5's GPIO is 3.3 V only.
+9
+00:01:05.020 --> 00:01:17.400
+On the Pi 5 the header is driven by the RP1 chip, so tutorials built on RPi.GPIO fail
+there; gpiozero reaches it through lgpio and works unchanged.
 
-00:00:51.800 --> 00:00:52.445
-Step 1.
+10
+00:01:17.700 --> 00:01:31.840
+Step 2. Wire the go light. With the Pi off, connect GPIO17 (pin 11) to the 220 Ω
+resistor, the resistor to the LED's long leg, and the short leg to GND (pin 9).
 
-00:00:52.445 --> 00:00:54.196
-Get the Pi 5 ready.
-
-00:00:54.196 --> 00:01:03.136
-Use Raspberry Pi OS Bookworm on a 27 W USB-C supply. gpiozero is already on the desktop image (on
-
-00:01:03.136 --> 00:01:06.914
-Lite: sudo apt install python3-gpiozero).
-
-00:01:06.914 --> 00:01:15.393
-On the Pi 5 the header is driven by the RP1 chip, so tutorials built on RPi.GPIO fail there;
-
-00:01:15.393 --> 00:01:20.369
-gpiozero reaches it through lgpio and works unchanged.
-
-00:01:20.369 --> 00:01:26.820
-What you should see: python3 -c import gpiozero runs without an error.
-
-00:01:26.820 --> 00:01:36.313
-Common mistake: Installing RPi.GPIO from pip on a Pi 5: it installs, then refuses to run on this board.
-
-00:01:37.600 --> 00:01:38.188
-Step 2.
-
-00:01:38.188 --> 00:01:39.701
-Wire the go light.
-
-00:01:39.701 --> 00:01:47.852
-With the Pi off, connect GPIO17 (pin 11) to the 220 ohms resistor, the resistor to the LED's long
-
-00:01:47.852 --> 00:01:51.045
-leg, and the short leg to GND (pin 9).
-
-00:01:51.045 --> 00:01:55.667
+11
+00:01:31.940 --> 00:01:36.000
 Put the LED where both players can see it equally well.
 
-00:01:55.667 --> 00:02:01.717
-What you should see: One LED with its resistor between pin 11 and pin 9.
+12
+00:01:36.300 --> 00:01:41.840
+Step 3. Wire the two buttons. Put each button across the centre gap.
 
-00:02:01.717 --> 00:02:08.607
-Common mistake: Leaving out the resistor: the LED and the GPIO pin are overloaded.
+13
+00:01:41.940 --> 00:01:50.080
+Left player: one leg to GPIO23 (pin 16), the diagonally opposite leg to GND (pin
+14).
 
-00:02:09.800 --> 00:02:10.369
-Step 3.
+14
+00:01:50.180 --> 00:02:02.240
+Right player: GPIO24 (pin 18) and GND (pin 20). gpiozero switches on the internal
+pull-ups, so no resistors are needed.
 
-00:02:10.369 --> 00:02:12.075
-Wire the two buttons.
+15
+00:02:02.540 --> 00:02:10.520
+Step 4. Play a duel. Save reaction_duel.py and run python3 reaction_duel.py.
 
-00:02:12.075 --> 00:02:15.162
-Put each button across the centre gap.
+16
+00:02:10.620 --> 00:02:17.520
+Each round the LED lights after 2 to 5 seconds; the first player to press wins and
+the terminal shows their time.
 
-00:02:15.162 --> 00:02:22.068
-Left player: one leg to GPIO23 (pin 16), the diagonally opposite leg to GND (pin 14).
-
-00:02:22.068 --> 00:02:29.949
-Right player: GPIO24 (pin 18) and GND (pin 20). gpiozero switches on the internal pull-ups, so no
-
-00:02:29.949 --> 00:02:31.655
-resistors are needed.
-
-00:02:31.655 --> 00:02:38.236
-What you should see: Two buttons, each between its own GPIO pin and a ground pin.
-
-00:02:38.236 --> 00:02:46.198
-Common mistake: Using two legs on the same side of a tactile button: they are always connected, so
-
-00:02:46.198 --> 00:02:48.879
-that player presses all the time.
-
-00:02:50.000 --> 00:02:50.526
-Step 4.
-
-00:02:50.526 --> 00:02:51.429
-Play a duel.
-
-00:02:51.429 --> 00:02:55.564
-Save reaction_duel.py and run python3 reaction_duel.py.
-
-00:02:55.564 --> 00:03:02.708
-Each round the LED lights after 2 to 5 seconds; the first player to press wins and the terminal
-
-00:03:02.708 --> 00:03:03.986
-shows their time.
-
-00:03:03.986 --> 00:03:10.152
+17
+00:02:17.620 --> 00:02:21.800
 Pressing before the light is a false start and the point goes to the other player.
 
-00:03:10.152 --> 00:03:13.611
+18
+00:02:21.900 --> 00:02:25.560
 After five rounds the script prints the score.
 
-00:03:13.611 --> 00:03:21.432
-What you should see: Reaction times around 180–300 milliseconds for most people, and a final score line.
+19
+00:02:25.860 --> 00:02:36.080
+Step 5. Change the rules. Set ROUNDS for a longer match, or widen the random
+wait in play_round so nobody can guess the rhythm.
 
-00:03:21.432 --> 00:03:29.628
-Common mistake: Resting a finger on the button: the slightest press before the light counts as a false start.
+20
+00:02:36.280 --> 00:02:40.480
+It works! Nice build.
 
-00:03:30.800 --> 00:03:31.257
-Step 5.
+21
+00:02:40.580 --> 00:02:48.181
+If something doesn't work: every round is a false start for the same player. That
+button reads as pressed all the time:
 
-00:03:31.257 --> 00:03:32.367
-Change the rules.
+22
+00:02:48.181 --> 00:02:56.800
+its two wired legs are on the same side of the switch. Turn the button 90° or
+move one wire to the diagonally opposite leg.
 
-00:03:32.367 --> 00:03:38.963
-Set ROUNDS for a longer match, or widen the random wait in play_round so nobody can guess the rhythm.
+23
+00:02:56.900 --> 00:03:06.152
+Wiring checked by the automatic circuit checker against the ropros hardware
+registry (datasheet pinouts). Not yet bench-tested on real hardware.
 
-00:03:38.963 --> 00:03:45.951
-The times use time.monotonic(), which never jumps when the clock syncs, so a round is never measured wrong.
-
-00:03:45.951 --> 00:03:50.392
-What you should see: The game follows your settings on the next run.
-
-00:03:50.392 --> 00:03:56.922
-Common mistake: Making the wait fixed: players learn the rhythm and start pressing early on purpose.
-
-00:03:58.200 --> 00:04:03.008
-The code is on the project page, in the Code tab.
-
-00:04:03.008 --> 00:04:11.153
-Save reaction_duel.py on the Raspberry Pi and run it with python3 reaction_duel.py.
-
-00:04:11.153 --> 00:04:13.116
-Libraries: gpiozero.
-
-00:04:14.400 --> 00:04:17.889
-If something doesn't work, check these first.
-
-00:04:17.889 --> 00:04:21.146
-Problem: One player's presses never count.
-
-00:04:21.146 --> 00:04:28.822
-Cause: Its GPIO wire is on the wrong header pin, or the wires sit in other breadboard rows than the
-
-00:04:28.822 --> 00:04:29.907
-button's legs.
-
-00:04:29.907 --> 00:04:37.118
-Fix: Check pins 16 and 14 for the left player and 18 and 20 for the right, and that each wire
-
-00:04:37.118 --> 00:04:39.522
-shares a row with a button leg.
-
-00:04:39.522 --> 00:04:44.019
-Problem: Every round is a false start for the same player.
-
-00:04:44.019 --> 00:04:52.083
-Cause: That button reads as pressed all the time: its two wired legs are on the same side of the switch.
-
-00:04:52.083 --> 00:04:58.286
-Fix: Turn the button 90 degrees or move one wire to the diagonally opposite leg.
-
-00:04:59.400 --> 00:05:00.451
-That's the build.
-
-00:05:00.451 --> 00:05:06.940
-Wiring checked by the automatic circuit checker against the ropros hardware registry (datasheet pinouts).
-
-00:05:06.940 --> 00:05:09.289
-Not yet bench-tested on real hardware.
-
-00:05:09.289 --> 00:05:13.924
+24
+00:03:06.152 --> 00:03:13.880
 The full guide, the diagram and the code are on the project page on ropros.

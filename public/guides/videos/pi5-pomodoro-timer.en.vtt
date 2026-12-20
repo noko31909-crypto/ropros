@@ -1,214 +1,131 @@
 WEBVTT
 
-00:00:00.400 --> 00:00:02.269
+1
+00:00:00.360 --> 00:00:04.560
 Raspberry Pi 5 Pomodoro Timer.
 
-00:00:02.269 --> 00:00:08.437
-One button starts 25 minutes of focus under a red light, then a buzzer calls a 5-minute break under
+2
+00:00:04.660 --> 00:00:13.865
+One button starts 25 minutes of focus under a red light, then a buzzer calls a
+5-minute break under a green one, with a longer break every fourth round.
 
-00:00:08.437 --> 00:00:11.677
-a green one, with a longer break every fourth round.
+3
+00:00:13.865 --> 00:00:20.360
+The buzzer runs from 5 V through a transistor, the usual way to switch more than
+a GPIO pin can carry.
 
-00:00:11.677 --> 00:00:18.033
-The buzzer runs from 5 V through a transistor, the usual way to switch more than a GPIO pin can carry.
+4
+00:00:20.460 --> 00:00:37.061
+You will need: Raspberry Pi 5; Tactile push button 6×6 mm; LED 5 mm, 2 pieces;
+Resistor 220 Ω, 2 pieces; Active buzzer; NPN transistor; Resistor 1 kΩ;
 
-00:00:19.200 --> 00:00:30.410
-You will need: Raspberry Pi 5; Tactile push button 6 by 6 mm; LED 5 mm, 2 pieces; Resistor 220
+5
+00:00:37.061 --> 00:00:43.800
+Breadboard 830 points; Jumper wires, 10 pieces.
 
-00:00:30.410 --> 00:00:41.858
-ohms, 2 pieces; Active buzzer; NPN transistor; Resistor 1 kilohms; Breadboard 830 points; Jumper
+6
+00:00:43.900 --> 00:00:47.240
+Here is the whole circuit. Let's wire it step by step.
 
-00:00:41.858 --> 00:00:43.886
-wires, 10 pieces.
+7
+00:00:47.340 --> 00:00:53.982
+Wire with the Pi powered off. Only the buzzer touches 5V, through the transistor;
 
-00:00:45.000 --> 00:00:46.986
-Here is the whole circuit.
+8
+00:00:53.982 --> 00:01:02.320
+the button and the LEDs stay on 3.3 V GPIO pins and GND, as the Pi 5's GPIO is
+3.3 V only.
 
-00:00:46.986 --> 00:00:52.335
-We will build it step by step, and the wire colours match the diagram.
+9
+00:01:02.620 --> 00:01:14.698
+Step 1. Get the Pi 5 ready. Use Raspberry Pi OS Bookworm on a 27 W USB-C
+supply. gpiozero is already on the desktop image (on Lite:
 
-00:00:52.335 --> 00:00:53.328
-Safety first.
+10
+00:01:14.698 --> 00:01:18.840
+sudo apt install python3-gpiozero).
 
-00:00:53.328 --> 00:00:55.543
-Wire with the Pi powered off.
+11
+00:01:18.940 --> 00:01:31.120
+On the Pi 5 the header is driven by the RP1 chip, so tutorials built on RPi.GPIO fail
+there; gpiozero reaches it through lgpio and works unchanged.
 
-00:00:55.543 --> 00:01:03.107
-Only the buzzer touches 5V, through the transistor; the button and the LEDs stay on 3.3 V GPIO pins
+12
+00:01:31.420 --> 00:01:38.435
+Step 2. Wire the button and the two lights. With the Pi off, put the button across
+the centre gap:
 
-00:01:03.107 --> 00:01:06.316
-and GND, as the Pi 5's GPIO is 3.3 V only.
+13
+00:01:38.435 --> 00:01:45.080
+one leg to GPIO23 (pin 16), the diagonally opposite leg to GND (pin 14).
 
-00:01:07.600 --> 00:01:08.256
-Step 1.
+14
+00:01:45.180 --> 00:01:59.640
+Then GPIO17 (pin 11) through 220 Ω to the red LED and GPIO27 (pin 13) through
+220 Ω to the green LED; both short legs go to GND (pin 9).
 
-00:01:08.256 --> 00:01:10.035
-Get the Pi 5 ready.
+15
+00:01:59.940 --> 00:02:10.560
+Step 3. Drive the 5 V buzzer through a transistor. The active buzzer is loud at 5 V
+and needs about 30 mA, more than a GPIO pin should give.
 
-00:01:10.035 --> 00:01:19.122
-Use Raspberry Pi OS Bookworm on a 27 W USB-C supply. gpiozero is already on the desktop image (on
+16
+00:02:10.660 --> 00:02:19.400
+Put its long leg (+) on 5V (pin 2) and its short leg (−) on the collector of the
+2N2222.
 
-00:01:19.122 --> 00:01:22.962
-Lite: sudo apt install python3-gpiozero).
+17
+00:02:19.500 --> 00:02:27.560
+The emitter goes to GND (pin 6), and the base goes through 1 kΩ to GPIO22 (pin
+15).
 
-00:01:22.962 --> 00:01:31.580
-On the Pi 5 the header is driven by the RP1 chip, so tutorials built on RPi.GPIO fail there;
+18
+00:02:27.660 --> 00:02:34.120
+When GPIO22 goes high, the transistor connects the buzzer to ground and it
+sounds.
 
-00:01:31.580 --> 00:01:36.639
-gpiozero reaches it through lgpio and works unchanged.
+19
+00:02:34.420 --> 00:02:41.659
+Step 4. Run a quick test cycle. Save pomodoro.py, set MINUTE = 1 and run
+python3 pomodoro.py:
 
-00:01:36.639 --> 00:01:43.196
-What you should see: python3 -c import gpiozero runs without an error.
+20
+00:02:41.659 --> 00:02:47.320
+each minute now lasts one second, so a full round takes half a minute.
 
-00:01:43.196 --> 00:01:52.844
-Common mistake: Installing RPi.GPIO from pip on a Pi 5: it installs, then refuses to run on this board.
-
-00:01:54.000 --> 00:01:54.615
-Step 2.
-
-00:01:54.615 --> 00:01:57.690
-Wire the button and the two lights.
-
-00:01:57.690 --> 00:02:06.213
-With the Pi off, put the button across the centre gap: one leg to GPIO23 (pin 16), the diagonally
-
-00:02:06.213 --> 00:02:08.761
-opposite leg to GND (pin 14).
-
-00:02:08.761 --> 00:02:17.196
-Then GPIO17 (pin 11) through 220 ohms to the red LED and GPIO27 (pin 13) through 220 ohms to the
-
-00:02:17.196 --> 00:02:21.149
-green LED; both short legs go to GND (pin 9).
-
-00:02:21.149 --> 00:02:29.760
-What you should see: A button between pins 16 and 14, and two LEDs with resistors from pins 11 and
-
-00:02:29.760 --> 00:02:30.814
-13 to pin 9.
-
-00:02:30.814 --> 00:02:39.425
-Common mistake: Using two legs on the same side of a tactile button: they are always connected, so
-
-00:02:39.425 --> 00:02:42.588
-the timer sees a press all the time.
-
-00:02:43.800 --> 00:02:44.358
-Step 3.
-
-00:02:44.358 --> 00:02:47.704
-Drive the 5 V buzzer through a transistor.
-
-00:02:47.704 --> 00:02:55.352
-The active buzzer is loud at 5 V and needs about 30 milliamps, more than a GPIO pin should give.
-
-00:02:55.352 --> 00:03:02.920
-Put its long leg (plus) on 5V (pin 2) and its short leg (minus) on the collector of the 2N2222.
-
-00:03:02.920 --> 00:03:09.931
-The emitter goes to GND (pin 6), and the base goes through 1 kilohms to GPIO22 (pin 15).
-
-00:03:09.931 --> 00:03:16.463
-When GPIO22 goes high, the transistor connects the buzzer to ground and it sounds.
-
-00:03:16.463 --> 00:03:21.482
-What you should see: The buzzer stays silent when the Pi boots.
-
-00:03:21.482 --> 00:03:29.210
-Common mistake: Turning the transistor the wrong way round: check E-B-C against its datasheet, as
-
-00:03:29.210 --> 00:03:31.839
-the order differs between models.
-
-00:03:33.000 --> 00:03:33.599
-Step 4.
-
-00:03:33.599 --> 00:03:35.567
-Run a quick test cycle.
-
-00:03:35.567 --> 00:03:43.951
-Save pomodoro.py, set MINUTE = 1 and run python3 pomodoro.py: each minute now lasts one second, so
-
-00:03:43.951 --> 00:03:46.774
-a full round takes half a minute.
-
-00:03:46.774 --> 00:03:52.335
+21
+00:02:47.420 --> 00:02:54.880
 Press the button to start, watch red, then three beeps and green.
 
-00:03:52.335 --> 00:03:59.949
-A short press skips to the next phase; holding the button for 2 seconds resets the timer.
+22
+00:02:55.180 --> 00:03:05.240
+Step 5. Make it start with the Pi. Run crontab -e and add the line @reboot
+python3 /home/pi/pomodoro.py (with your own user name and path).
 
-00:03:59.949 --> 00:04:03.371
-Set MINUTE back to 60 when it all works.
+23
+00:03:05.340 --> 00:03:16.000
+After a reboot the timer waits for the button, so the Pi works as a desk timer
+without a screen.
 
-00:04:03.371 --> 00:04:10.900
-What you should see: work 1: 25 min, three beeps, then break: 5 min under the green LED.
+24
+00:03:16.200 --> 00:03:20.400
+It works! Nice build.
 
-00:04:10.900 --> 00:04:19.028
-Common mistake: Leaving MINUTE = 1 after testing: the next focus session is over in 25 seconds.
+25
+00:03:20.500 --> 00:03:29.104
+If something doesn't work: the buzzer never sounds. The transistor is turned the
+wrong way round, or the buzzer's legs are swapped:
 
-00:04:20.200 --> 00:04:20.764
-Step 5.
+26
+00:03:29.104 --> 00:03:37.560
+an active buzzer only works one way. Check E-B-C against the transistor's
+datasheet and put the buzzer's long leg on 5V.
 
-00:04:20.764 --> 00:04:22.861
-Make it start with the Pi.
+27
+00:03:37.660 --> 00:03:47.414
+Wiring checked by the automatic circuit checker against the ropros hardware
+registry (datasheet pinouts). Not yet bench-tested on real hardware.
 
-00:04:22.861 --> 00:04:31.247
-Run crontab -e and add the line @reboot python3 /home/pi/pomodoro.py (with your own user name and path).
-
-00:04:31.247 --> 00:04:38.988
-After a reboot the timer waits for the button, so the Pi works as a desk timer without a screen.
-
-00:04:38.988 --> 00:04:46.728
-What you should see: After a reboot the button starts a work session without opening a terminal.
-
-00:04:46.728 --> 00:04:55.518
-Common mistake: Writing a relative path in crontab: cron starts in another folder and cannot find the script.
-
-00:04:56.800 --> 00:05:01.704
-The code is on the project page, in the Code tab.
-
-00:05:01.704 --> 00:05:09.009
-Save pomodoro.py on the Raspberry Pi and run it with python3 pomodoro.py.
-
-00:05:09.009 --> 00:05:11.011
-Libraries: gpiozero.
-
-00:05:12.200 --> 00:05:15.676
-If something doesn't work, check these first.
-
-00:05:15.676 --> 00:05:18.226
-Problem: The buzzer never sounds.
-
-00:05:18.226 --> 00:05:25.642
-Cause: The transistor is turned the wrong way round, or the buzzer's legs are swapped: an active
-
-00:05:25.642 --> 00:05:27.651
-buzzer only works one way.
-
-00:05:27.651 --> 00:05:34.449
-Fix: Check E-B-C against the transistor's datasheet and put the buzzer's long leg on 5V.
-
-00:05:34.449 --> 00:05:37.539
-Problem: The buzzer sounds all the time.
-
-00:05:37.539 --> 00:05:45.110
-Cause: The buzzer's short leg goes straight to GND instead of through the transistor, or collector
-
-00:05:45.110 --> 00:05:46.964
-and emitter are swapped.
-
-00:05:46.964 --> 00:05:53.839
-Fix: The buzzer's short leg must go only to the collector; the emitter alone goes to GND.
-
-00:05:55.000 --> 00:05:56.121
-That's the build.
-
-00:05:56.121 --> 00:06:03.042
-Wiring checked by the automatic circuit checker against the ropros hardware registry (datasheet pinouts).
-
-00:06:03.042 --> 00:06:05.547
-Not yet bench-tested on real hardware.
-
-00:06:05.547 --> 00:06:10.491
+28
+00:03:47.414 --> 00:03:55.360
 The full guide, the diagram and the code are on the project page on ropros.

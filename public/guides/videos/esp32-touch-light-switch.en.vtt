@@ -1,202 +1,112 @@
 WEBVTT
 
-00:00:00.400 --> 00:00:02.257
+1
+00:00:00.360 --> 00:00:04.560
 ESP32 Touch Light Switch.
 
-00:00:02.257 --> 00:00:09.611
-Tap a TTP223 touch pad to switch a 12 V lamp through a relay, and see or flip the lamp state from a
+2
+00:00:04.660 --> 00:00:13.640
+Tap a TTP223 touch pad to switch a 12 V lamp through a relay, and see or flip the
+lamp state from a web page on your phone.
 
-00:00:09.611 --> 00:00:11.319
-web page on your phone.
+3
+00:00:13.740 --> 00:00:30.099
+You will need: ESP32 DevKit; TTP223 capacitive touch button; 1-channel 5 V
+relay module; Breadboard 830 points; Jumper wires, 8 pieces;
 
-00:00:12.600 --> 00:00:23.283
-You will need: ESP32 DevKit; TTP223 capacitive touch button; 1-channel 5 V relay module; Breadboard
+4
+00:00:30.099 --> 00:00:34.040
+Enclosure / project box, optional.
 
-00:00:23.283 --> 00:00:30.729
-830 points; Jumper wires, 8 pieces; Enclosure, project box, optional.
+5
+00:00:34.140 --> 00:00:37.760
+Here is the whole circuit. Let's wire it step by step.
 
-00:00:32.000 --> 00:00:33.883
-Here is the whole circuit.
+6
+00:00:37.860 --> 00:00:48.520
+Low voltage only: switch a 12 V DC lamp. Never connect mains (110/230 V) to this
+relay on a breadboard build.
 
-00:00:33.883 --> 00:00:38.954
-We will build it step by step, and the wire colours match the diagram.
+7
+00:00:48.820 --> 00:01:00.200
+Step 1. Wire the touch pad. Connect TTP223 VCC to 3V3, GND to GND and SIG to
+GPIO27.
 
-00:00:38.954 --> 00:00:39.896
-Safety first.
+8
+00:01:00.300 --> 00:01:11.320
+Power it from 3.3 V, not 5 V: the module outputs its supply voltage on SIG, and
+ESP32 inputs are not 5 V tolerant.
 
-00:00:39.896 --> 00:00:42.794
-Low voltage only: switch a 12 V DC lamp.
+9
+00:01:11.420 --> 00:01:17.480
+Check: the small LED on the TTP223 lights while you touch the pad.
 
-00:00:42.794 --> 00:00:47.720
-Never connect mains (110/230 V) to this relay on a breadboard build.
+10
+00:01:17.780 --> 00:01:30.200
+Step 2. Wire the relay module. Connect relay VCC to the ESP32 5V pin, GND to
+GND2 and IN to GPIO26.
 
-00:00:47.720 --> 00:00:54.674
-Keep the lamp current within the relay contact rating and use a 12 V adapter rated for the lamp.
+11
+00:01:30.300 --> 00:01:37.560
+If your module has an H/L jumper, put it on H so a HIGH from the 3.3 V pin
+switches the relay on.
 
-00:00:55.800 --> 00:00:56.473
-Step 1.
+12
+00:01:37.860 --> 00:01:48.200
+Step 3. Connect the 12 V lamp to the relay contacts. Use a 12 V DC lamp (LED
+strip or 12 V bulb) with its own 12 V adapter.
 
-00:00:56.473 --> 00:00:58.300
-Wire the touch pad.
+13
+00:01:48.300 --> 00:01:57.320
+Run adapter + to the relay COM screw terminal, relay NO to the lamp +, and lamp
+− straight back to adapter −.
 
-00:00:58.300 --> 00:01:04.165
-Plug the ESP32 into the breadboard so both pin rows are free.
-
-00:01:04.165 --> 00:01:09.550
-Connect TTP223 VCC to 3V3, GND to GND and SIG to GPIO27.
-
-00:01:09.550 --> 00:01:18.781
-Power it from 3.3 V, not 5 V: the module outputs its supply voltage on SIG, and ESP32 inputs are
-
-00:01:18.781 --> 00:01:20.415
-not 5 V tolerant.
-
-00:01:20.415 --> 00:01:28.107
-What you should see: The small LED on the TTP223 lights while you touch the pad.
-
-00:01:28.107 --> 00:01:36.473
-Common mistake: Powering the TTP223 from 5V puts 5 V on GPIO27 every time you touch it.
-
-00:01:37.600 --> 00:01:38.248
-Step 2.
-
-00:01:38.248 --> 00:01:40.286
-Wire the relay module.
-
-00:01:40.286 --> 00:01:46.585
-Connect relay VCC to the ESP32 5V pin, GND to GND2 and IN to GPIO26.
-
-00:01:46.585 --> 00:01:55.569
-If your module has an H/L jumper, put it on H so a HIGH from the 3.3 V pin switches the relay on.
-
-00:01:55.569 --> 00:02:05.388
-In L (low-trigger) mode a 3.3 V HIGH often cannot fully release a 5 V module and the relay stays stuck on.
-
-00:02:05.388 --> 00:02:12.798
-What you should see: Nothing clicks yet; the relay LED stays off after power-up.
-
-00:02:12.798 --> 00:02:21.690
-Common mistake: Taking relay power from 3V3 is too weak for a 5 V coil, so the relay chatters or
-
-00:02:21.690 --> 00:02:23.079
-never pulls in.
-
-00:02:24.200 --> 00:02:24.724
-Step 3.
-
-00:02:24.724 --> 00:02:28.017
-Connect the 12 V lamp to the relay contacts.
-
-00:02:28.017 --> 00:02:33.257
-Use a 12 V DC lamp (LED strip or 12 V bulb) with its own 12 V adapter.
-
-00:02:33.257 --> 00:02:40.068
-Run adapter plus to the relay COM screw terminal, relay NO to the lamp plus, and lamp minus
-
-00:02:40.068 --> 00:02:42.388
-straight back to adapter minus.
-
-00:02:42.388 --> 00:02:48.525
+14
+00:01:57.420 --> 00:02:03.760
 The 12 V circuit does not touch the ESP32 at all: the relay contacts are isolated.
 
-00:02:48.525 --> 00:02:55.861
-These terminals are not on the diagram because the lamp and adapter are outside the logic circuit.
+15
+00:02:04.060 --> 00:02:06.766
+Step 4. Set Wi-Fi and upload.
 
-00:02:55.861 --> 00:03:02.821
-What you should see: The lamp is off; bridging COM and NO by hand (power off) would light it.
+16
+00:02:06.766 --> 00:02:21.040
+Put your network name and password into WIFI_SSID and WIFI_PASS (2.4 GHz
+networks only), upload, and open the Serial Monitor at 115200 baud.
 
-00:03:02.821 --> 00:03:10.306
-Common mistake: Using NC instead of NO inverts everything: the lamp is on whenever the relay is off.
+17
+00:02:21.140 --> 00:02:29.480
+Check: the monitor prints the board's IP address, e.g. http://192.168.1.42/.
 
-00:03:11.600 --> 00:03:12.366
-Step 4.
+18
+00:02:29.780 --> 00:02:39.840
+Step 5. Test touch and web control. Tap the pad: the relay clicks and the lamp
+turns on; tap again to turn it off.
 
-00:03:12.366 --> 00:03:14.662
-Set Wi-Fi and upload.
+19
+00:02:39.940 --> 00:02:50.360
+Open the printed IP address on a phone in the same Wi-Fi. The page shows ON
+or OFF, refreshes every two seconds and has a Toggle button.
 
-00:03:14.662 --> 00:03:24.723
-In the Arduino IDE install the esp32 board package by Espressif and select ESP32 Dev Module.
+20
+00:02:50.560 --> 00:02:54.760
+It works! Nice build.
 
-00:03:24.723 --> 00:03:35.222
-Put your network name and password into WIFI_SSID and WIFI_PASS (2.4 GHz networks only), upload,
+21
+00:02:54.860 --> 00:03:09.167
+If something doesn't work: the relay clicks but the lamp never lights. The lamp is
+wired to NC, or the 12 V loop is not closed through COM and NO.
 
-00:03:35.222 --> 00:03:39.925
-and open the Serial Monitor at 115200 baud.
+22
+00:03:09.167 --> 00:03:17.800
+Adapter + → COM, NO → lamp +, lamp − → adapter −. Check the adapter on its
+own with the lamp first.
 
-00:03:39.925 --> 00:03:49.767
-What you should see: The monitor prints the board's IP address, e.g. http://192.168.1.42/.
+23
+00:03:17.900 --> 00:03:27.323
+Wiring checked by the automatic circuit checker against the ropros hardware
+registry (datasheet pinouts). Not yet bench-tested on real hardware.
 
-00:03:49.767 --> 00:03:58.516
-Common mistake: A 5 GHz-only network never connects; the ESP32 radio is 2.4 GHz.
-
-00:03:59.800 --> 00:04:00.302
-Step 5.
-
-00:04:00.302 --> 00:04:02.238
-Test touch and web control.
-
-00:04:02.238 --> 00:04:07.830
-Tap the pad: the relay clicks and the lamp turns on; tap again to turn it off.
-
-00:04:07.830 --> 00:04:11.916
-Open the printed IP address on a phone in the same Wi-Fi.
-
-00:04:11.916 --> 00:04:17.508
-The page shows ON or OFF, refreshes every two seconds and has a Toggle button.
-
-00:04:17.508 --> 00:04:25.179
-A touch is counted only on the moment you start touching, so holding your finger does not flicker the lamp.
-
-00:04:25.179 --> 00:04:32.635
-What you should see: Touch and web button both switch the lamp, and the page follows touches within 2 s.
-
-00:04:32.635 --> 00:04:39.661
-Common mistake: If the relay toggles on its own, the touch wires are long and unshielded; keep SIG
-
-00:04:39.661 --> 00:04:42.171
-short and away from the 12 V wires.
-
-00:04:43.400 --> 00:04:47.970
-The code is on the project page, in the Code tab.
-
-00:04:47.970 --> 00:04:55.991
-Open touch_light_switch.ino in the Arduino IDE, choose your ESP32 board and upload it.
-
-00:04:57.200 --> 00:05:01.473
-If something doesn't work, check these first.
-
-00:05:01.473 --> 00:05:06.410
-Problem: The relay clicks but the lamp never lights.
-
-00:05:06.410 --> 00:05:14.196
-Cause: The lamp is wired to NC, or the 12 V loop is not closed through COM and NO.
-
-00:05:14.196 --> 00:05:20.368
-Fix: Adapter plus, COM, NO, lamp plus, lamp minus, adapter minus.
-
-00:05:20.368 --> 00:05:25.020
-Check the adapter on its own with the lamp first.
-
-00:05:25.020 --> 00:05:29.863
-Problem: The relay is always on and never releases.
-
-00:05:29.863 --> 00:05:39.832
-Cause: The module is in low-level trigger mode; a 3.3 V HIGH is not enough to switch its optocoupler off.
-
-00:05:39.832 --> 00:05:42.301
-Fix: Move the jumper to H.
-
-00:05:42.301 --> 00:05:51.796
-For a module without a jumper, set RELAY_ON = LOW and RELAY_OFF = HIGH, or use a 3.3 V relay module.
-
-00:05:53.000 --> 00:05:54.102
-That's the build.
-
-00:05:54.102 --> 00:06:00.906
-Wiring checked by the automatic circuit checker against the ropros hardware registry (datasheet pinouts).
-
-00:06:00.906 --> 00:06:03.369
-Not yet bench-tested on real hardware.
-
-00:06:03.369 --> 00:06:08.229
+24
+00:03:27.323 --> 00:03:35.120
 The full guide, the diagram and the code are on the project page on ropros.
