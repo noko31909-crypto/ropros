@@ -7,7 +7,7 @@ import { workbenchMessages } from "@/lib/i18n/messages/workbench";
 import { useWorkbench } from "@/components/workbench/workbench-provider";
 import { useToast } from "@/components/ui/toast";
 import { useSavedBuilds } from "@/components/saved/saved-provider";
-import { shoppingList, shoppingText, storesFor, type ShoppingGuide } from "@/lib/shopping";
+import { shoppingList, shoppingText, storeLink, storesFor, type ShoppingGuide } from "@/lib/shopping";
 
 /** Missing parts for the saved builds, minus the workbench. Ticking a part moves it onto the workbench. */
 export function ShoppingList({ guides }: { guides: ShoppingGuide[] }) {
@@ -79,7 +79,7 @@ export function ShoppingList({ guides }: { guides: ShoppingGuide[] }) {
                       <div className="mt-3 flex flex-wrap items-center gap-2">
                         <span className="text-xs text-fg-subtle">{t.findAt}</span>
                         {stores.map((s) => (
-                          <a key={s.id} href={s.href(item.name)} target="_blank" rel="noopener noreferrer" aria-label={t.storeAria(s.name, item.name)}
+                          <a key={s.id} href={storeLink(s, item)} target="_blank" rel="noopener noreferrer" aria-label={t.storeAria(s.name, item.name)}
                             className="btn btn-secondary btn-sm">
                             {s.name}<ExternalLink className="h-3 w-3" aria-hidden />
                           </a>

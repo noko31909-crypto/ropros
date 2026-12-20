@@ -50,13 +50,50 @@ export function shoppingText(header: string, items: readonly ShoppingItem[]): st
   return [header, "", ...items.map((i) => `- ${i.name} ×${i.qty} (${i.uses.map((u) => u.title).join("; ")})`)].join("\n");
 }
 
-/** Shops whose own search opens for a part. No affiliate parameters. */
-export type Store = { id: "kaspi" | "aliexpress" | "amazon"; name: string; href: (query: string) => string };
+/** Shops whose own search opens for a part. No affiliate parameters. `query` turns a part into that shop's search phrase. */
+export type ShopPart = { name: string; key?: string; ruName?: string };
+export type Store = { id: "ampermarket" | "kaspi" | "aliexpress" | "amazon"; name: string; href: (query: string) => string; query?: (part: ShopPart) => string };
 const KASPI: Store = { id: "kaspi", name: "Kaspi.kz", href: (q) => `https://kaspi.kz/shop/search/?text=${encodeURIComponent(q)}` };
 const ALIEXPRESS: Store = { id: "aliexpress", name: "AliExpress", href: (q) => `https://www.aliexpress.com/wholesale?SearchText=${encodeURIComponent(q)}` };
 const AMAZON: Store = { id: "amazon", name: "Amazon", href: (q) => `https://www.amazon.com/s?k=${encodeURIComponent(q)}` };
+/** Ampermarket (Kazakhstan): its WordPress search needs every word to match and is in Russian, so it gets a short Russian or model-number phrase. */
+export const AMPERMARKET: Store = {
+  id: "ampermarket", name: "Ampermarket",
+  href: (q) => `https://ampermarket.kz/?s=${encodeURIComponent(q)}&post_type=product`,
+  query: (p) => {
+    const ru = p.ruName ?? p.name;
+    if (/[а-яё]/i.test(ru)) return modelNumber(ru) ?? storeQuery(ru);
+    if (/arduino|raspberry|micro:bit/i.test(p.name)) return storeQuery(p.name);
+    const model = modelNumber(p.name);
+    if (model) return model;
+    return (p.key ? PART_BY_ID.get(p.key)?.aliases.find((a) => /[а-яё]/i.test(a)) : undefined) ?? storeQuery(p.name);
+  },
+};
+
+const UNIT = "мм|mm|см|cm|В|V|Вт|W|А|A|мА|mA|мАч|mAh|Ом|кОм|kΩ|Ω|МГц|MHz|кГц|kHz|нм|nm";
+
+/** The first model number in a name (HC-SR04, TB6612FNG, 2N2222): Latin letters and digits, not a size, a value or a bus name. */
+export function modelNumber(name: string): string | undefined {
+  return name.split(/[\s/,()]+/).find((w) => /[A-Za-z]/.test(w) && /\d/.test(w) && w.length >= 3 && !/^v\d/i.test(w)
+    && !/^(I2C|I²C|UART\d*|USB-?C|PP3|\d+k)$/i.test(w) && !new RegExp(`^[\\d.,]+(${UNIT})$`, "i").test(w));
+}
+
+/** A short search phrase: the name without brackets, alternatives, sizes or values, at most three words. */
+export function storeQuery(name: string): string {
+  const plain = name.replace(/\s*\([^)]*\)/g, "").split(/\s+\/\s+/)[0]!
+    .replace(/\d+\s*[×x]\s*(\d+(\s*(мм|mm))?)?/g, " ")
+    .replace(new RegExp(`[\\d.,–-]+\\s*(${UNIT})(?![\\p{L}])`, "gu"), " ")
+    .replace(/(\S+)\/\S+/g, "$1");
+  const words = plain.split(/\s+/).filter(Boolean).slice(0, 3);
+  return words.length ? words.join(" ") : name.trim();
+}
+
+/** A store link for one part. */
+export function storeLink(store: Store, part: ShopPart): string {
+  return store.href(store.query ? store.query(part) : part.name);
+}
 
 /** Local shops first for Russian and Kazakh. */
 export function storesFor(locale: Locale): Store[] {
-  return locale === "en" ? [ALIEXPRESS, AMAZON, KASPI] : [KASPI, ALIEXPRESS, AMAZON];
+  return locale === "en" ? [ALIEXPRESS, AMAZON, KASPI, AMPERMARKET] : [AMPERMARKET, KASPI, ALIEXPRESS, AMAZON];
 }
