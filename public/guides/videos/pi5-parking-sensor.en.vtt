@@ -1,238 +1,142 @@
 WEBVTT
 
-00:00:00.400 --> 00:00:02.880
+1
+00:00:00.360 --> 00:00:04.560
 Raspberry Pi 5 Parking Sensor.
 
-00:00:02.880 --> 00:00:09.164
+2
+00:00:04.660 --> 00:00:10.565
 An HC-SR04 measures the gap to the wall and three LEDs say go, slow or stop.
 
-00:00:09.164 --> 00:00:16.439
-A two-resistor divider brings the sensor's 5 V echo down to the 3.3 V the Pi 5 can take.
+3
+00:00:10.565 --> 00:00:18.080
+A two-resistor divider brings the sensor's 5 V echo down to the 3.3 V the Pi 5 can
+take.
 
-00:00:17.600 --> 00:00:28.878
-You will need: Raspberry Pi 5; HC-SR04 ultrasonic sensor; Resistor 1 kilohms; Resistor 2 kilohms;
+4
+00:00:18.180 --> 00:00:36.612
+You will need: Raspberry Pi 5; HC-SR04 ultrasonic sensor; Resistor 1 kΩ; Resistor
+2 kΩ; LED 5 mm, 3 pieces; Resistor 220 Ω, 3 pieces; Breadboard 830 points;
 
-00:00:28.878 --> 00:00:40.039
-LED 5 mm, 3 pieces; Resistor 220 ohms, 3 pieces; Breadboard 830 points; Jumper wires, 12 pieces.
+5
+00:00:36.612 --> 00:00:40.200
+Jumper wires, 12 pieces.
 
-00:00:41.200 --> 00:00:43.019
-Here is the whole circuit.
+6
+00:00:40.300 --> 00:00:43.800
+Here is the whole circuit. Let's wire it step by step.
 
-00:00:43.019 --> 00:00:47.917
-We will build it step by step, and the wire colours match the diagram.
-
-00:00:47.917 --> 00:00:48.826
-Safety first.
-
-00:00:48.826 --> 00:00:54.284
+7
+00:00:43.900 --> 00:00:53.200
 Never connect ECHO straight to a GPIO pin: 5 V can damage the Pi 5's I/O chip.
-
-00:00:54.284 --> 00:00:57.082
 Wire everything with the Pi powered off.
 
-00:00:58.200 --> 00:00:58.784
-Step 1.
+8
+00:00:53.500 --> 00:01:02.504
+Step 1. Get the Pi 5 ready. Flash Raspberry Pi OS Bookworm and power the Pi 5
+from a 27 W USB-C supply;
+
+9
+00:01:02.504 --> 00:01:12.239
+with a 3 A phone charger it boots but limits USB power and warns about it.
+gpiozero comes with the desktop image (on Lite:
+
+10
+00:01:12.239 --> 00:01:16.000
+sudo apt install python3-gpiozero).
+
+11
+00:01:16.100 --> 00:01:29.400
+On the Pi 5 the 40-pin header is driven by the new RP1 chip, so old RPi.GPIO
+scripts fail; gpiozero talks to it through lgpio, which is why this guide uses it.
+
+12
+00:01:29.700 --> 00:01:43.640
+Step 2. Build the ECHO divider. The HC-SR04 runs on 5 V and its ECHO pin
+answers with a 5 V pulse, but every GPIO on the Pi 5 is 3.3 V only.
+
+13
+00:01:43.740 --> 00:01:51.960
+Put the 1 kΩ resistor from ECHO to an empty breadboard row, then the 2 kΩ
+resistor from that row to GND.
+
+14
+00:01:52.060 --> 00:02:01.000
+The middle row now sees 5 × 2 / (1 + 2) ≈ 3.3 V, and that row is what goes to the
+Pi.
+
+15
+00:02:01.300 --> 00:02:11.360
+Step 3. Wire the sensor to the header. With the Pi powered off, connect VCC to
+5V (pin 2) and GND to pin 6.
+
+16
+00:02:11.460 --> 00:02:19.280
+TRIG goes straight to GPIO23 (pin 16): a 3.3 V pulse is enough to start a
+measurement.
+
+17
+00:02:19.380 --> 00:02:29.360
+Connect the middle row of the divider to GPIO24 (pin 18) and the bottom of the 2
+kΩ resistor to GND (pin 14).
+
+18
+00:02:29.660 --> 00:02:41.440
+Step 4. Add the three LEDs. Put the green, yellow and red LEDs in a column with
+the long legs towards the resistors and a 220 Ω resistor in each anode row.
+
+19
+00:02:41.540 --> 00:02:58.160
+Connect GPIO17 (pin 11) to green, GPIO27 (pin 13) to yellow and GPIO22 (pin 15)
+to red, and all short legs to the GND rail, which goes to pin 9.
+
+20
+00:02:58.460 --> 00:03:08.600
+Step 5. Run it and test. Power the Pi, save parking_sensor.py and run python3
+parking_sensor.py.
+
+21
+00:03:08.700 --> 00:03:17.800
+Move your hand towards the sensor: green above 60 cm, yellow from 60 down to
+25 cm, red closer than that.
+
+22
+00:03:17.900 --> 00:03:24.840
+The terminal prints the distance five times a second; Ctrl+C stops it and turns the
+LEDs off.
+
+23
+00:03:25.140 --> 00:03:32.320
+Step 6. Tune and mount it. Change SLOW_CM and STOP_CM to suit your garage.
+
+24
+00:03:32.420 --> 00:03:42.680
+Mount the sensor at bumper height, pointing straight at the car: ultrasound
+bounces off flat hard surfaces and gets lost on soft or sharply angled ones.
+
+25
+00:03:42.880 --> 00:03:47.080
+It works! Nice build.
+
+26
+00:03:47.180 --> 00:04:00.235
+If something doesn't work: the distance is stuck at 200 cm, or gpiozero warns
+"no echo received". The echo never reaches GPIO24:
+
+27
+00:04:00.235 --> 00:04:07.456
+the divider's middle row is not wired to pin 18, or the sensor has no 5 V.
+
+28
+00:04:07.456 --> 00:04:17.480
+Check VCC on pin 2 and GND on pin 6, then follow ECHO → 1 kΩ → pin 18 and pin
+18 → 2 kΩ → GND.
+
+29
+00:04:17.580 --> 00:04:26.877
+Wiring checked by the automatic circuit checker against the ropros hardware
+registry (datasheet pinouts). Not yet bench-tested on real hardware.
 
-00:00:58.784 --> 00:01:00.368
-Get the Pi 5 ready.
-
-00:01:00.368 --> 00:01:08.041
-Flash Raspberry Pi OS Bookworm and power the Pi 5 from a 27 W USB-C supply; with a 3 A phone
-
-00:01:08.041 --> 00:01:16.298
-charger it boots but limits USB power and warns about it. gpiozero comes with the desktop image (on
-
-00:01:16.298 --> 00:01:19.717
-Lite: sudo apt install python3-gpiozero).
-
-00:01:19.717 --> 00:01:27.973
-On the Pi 5 the 40-pin header is driven by the new RP1 chip, so old RPi.GPIO scripts fail; gpiozero
-
-00:01:27.973 --> 00:01:32.894
-talks to it through lgpio, which is why this guide uses it.
-
-00:01:32.894 --> 00:01:40.567
-What you should see: python3 -c import gpiozero prints nothing, which means it is installed.
-
-00:01:40.567 --> 00:01:48.490
-Common mistake: Copying an RPi.GPIO tutorial written for the Pi 4: on the Pi 5 it stops with an
-
-00:01:48.490 --> 00:01:50.158
-error about the SoC.
-
-00:01:51.400 --> 00:01:51.982
-Step 2.
-
-00:01:51.982 --> 00:01:53.895
-Build the ECHO divider.
-
-00:01:53.895 --> 00:02:02.876
-The HC-SR04 runs on 5 V and its ECHO pin answers with a 5 V pulse, but every GPIO on the Pi 5 is 3.3 V only.
-
-00:02:02.876 --> 00:02:10.942
-Put the 1 kilohms resistor from ECHO to an empty breadboard row, then the 2 kilohms resistor from
-
-00:02:10.942 --> 00:02:12.273
-that row to GND.
-
-00:02:12.273 --> 00:02:19.923
-The middle row now sees 5 by 2, (1 plus 2) about 3.3 V, and that row is what goes to the Pi.
-
-00:02:19.923 --> 00:02:28.073
-What you should see: Two resistors in series between ECHO and GND, with one free row between them.
-
-00:02:28.073 --> 00:02:36.306
-Common mistake: Swapping the two resistors: the Pi then gets about 1.7 V, which may read as low, so
-
-00:02:36.306 --> 00:02:38.551
-the distance never changes.
-
-00:02:39.800 --> 00:02:40.387
-Step 3.
-
-00:02:40.387 --> 00:02:42.903
-Wire the sensor to the header.
-
-00:02:42.903 --> 00:02:48.605
-With the Pi powered off, connect VCC to 5V (pin 2) and GND to pin 6.
-
-00:02:48.605 --> 00:02:55.817
-TRIG goes straight to GPIO23 (pin 16): a 3.3 V pulse is enough to start a measurement.
-
-00:02:55.817 --> 00:03:03.951
-Connect the middle row of the divider to GPIO24 (pin 18) and the bottom of the 2 kilohms resistor
-
-00:03:03.951 --> 00:03:05.293
-to GND (pin 14).
-
-00:03:05.293 --> 00:03:10.576
-Pin numbers are physical positions; the code uses GPIO numbers.
-
-00:03:10.576 --> 00:03:19.129
-What you should see: Four wires on the sensor; only TRIG and the divider's middle row touch GPIO pins.
-
-00:03:19.129 --> 00:03:27.682
-Common mistake: Powering the sensor from 3V3: it may answer at short range but loses longer distances.
-
-00:03:28.800 --> 00:03:29.466
-Step 4.
-
-00:03:29.466 --> 00:03:31.275
-Add the three LEDs.
-
-00:03:31.275 --> 00:03:40.508
-Put the green, yellow and red LEDs in a column with the long legs towards the resistors and a 220
-
-00:03:40.508 --> 00:03:43.554
-ohms resistor in each anode row.
-
-00:03:43.554 --> 00:03:52.596
-Connect GPIO17 (pin 11) to green, GPIO27 (pin 13) to yellow and GPIO22 (pin 15) to red, and all
-
-00:03:52.596 --> 00:03:57.165
-short legs to the GND rail, which goes to pin 9.
-
-00:03:57.165 --> 00:04:04.970
-What you should see: Three LEDs, each with its own resistor, cathodes on one rail.
-
-00:04:04.970 --> 00:04:13.156
-Common mistake: An LED in backwards just stays dark; turn it round, it is not damaged.
-
-00:04:14.400 --> 00:04:14.985
-Step 5.
-
-00:04:14.985 --> 00:04:16.322
-Run it and test.
-
-00:04:16.322 --> 00:04:22.256
-Power the Pi, save parking_sensor.py and run python3 parking_sensor.py.
-
-00:04:22.256 --> 00:04:31.031
-Move your hand towards the sensor: green above 60 cm, yellow from 60 down to 25 cm, red closer than that.
-
-00:04:31.031 --> 00:04:38.803
-The terminal prints the distance five times a second; Ctrl+C stops it and turns the LEDs off.
-
-00:04:38.803 --> 00:04:46.491
-What you should see: Readings that follow your hand within a centimetre or two, and the LEDs
-
-00:04:46.491 --> 00:04:48.664
-switching at 60 and 25 cm.
-
-00:04:48.664 --> 00:04:56.353
-Common mistake: Running it with sudo: not needed, the default user can already use the GPIO.
-
-00:04:57.600 --> 00:04:58.102
-Step 6.
-
-00:04:58.102 --> 00:04:59.393
-Tune and mount it.
-
-00:04:59.393 --> 00:05:02.764
-Change SLOW_CM and STOP_CM to suit your garage.
-
-00:05:02.764 --> 00:05:09.722
-Mount the sensor at bumper height, pointing straight at the car: ultrasound bounces off flat hard
-
-00:05:09.722 --> 00:05:13.595
-surfaces and gets lost on soft or sharply angled ones.
-
-00:05:13.595 --> 00:05:17.540
-Keep the Pi and breadboard away from water and exhaust.
-
-00:05:17.540 --> 00:05:23.134
-What you should see: Red lights up at the spot where you want the car to stop.
-
-00:05:23.134 --> 00:05:30.163
-Common mistake: Aiming the sensor at the windscreen: glass at an angle sends the echo away and the
-
-00:05:30.163 --> 00:05:31.167
-reading jumps.
-
-00:05:32.400 --> 00:05:36.971
-The code is on the project page, in the Code tab.
-
-00:05:36.971 --> 00:05:44.901
-Save parking_sensor.py on the Raspberry Pi and run it with python3 parking_sensor.py.
-
-00:05:44.901 --> 00:05:46.767
-Libraries: gpiozero.
-
-00:05:48.000 --> 00:05:52.407
-If something doesn't work, check these first.
-
-00:05:52.407 --> 00:05:59.948
-Problem: The distance is stuck at 200 cm, or gpiozero warns no echo received.
-
-00:05:59.948 --> 00:06:09.056
-Cause: The echo never reaches GPIO24: the divider's middle row is not wired to pin 18, or the
-
-00:06:09.056 --> 00:06:10.819
-sensor has no 5 V.
-
-00:06:10.819 --> 00:06:21.103
-Fix: Check VCC on pin 2 and GND on pin 6, then follow ECHO, 1 kilohms, pin 18 and pin 18, 2 kilohms, GND.
-
-00:06:21.103 --> 00:06:26.293
-Problem: Readings jump around by tens of centimetres.
-
-00:06:26.293 --> 00:06:34.520
-Cause: The sound hits a soft, small or angled surface, or the sensor sees the floor.
-
-00:06:34.520 --> 00:06:43.726
-Fix: Aim it straight at a flat, hard target and raise it a little; increase queue_len to 9 for
-
-00:06:43.726 --> 00:06:45.391
-steadier numbers.
-
-00:06:46.600 --> 00:06:47.690
-That's the build.
-
-00:06:47.690 --> 00:06:54.425
-Wiring checked by the automatic circuit checker against the ropros hardware registry (datasheet pinouts).
-
-00:06:54.425 --> 00:06:56.862
-Not yet bench-tested on real hardware.
-
-00:06:56.862 --> 00:07:01.673
+30
+00:04:26.877 --> 00:04:34.600
 The full guide, the diagram and the code are on the project page on ropros.

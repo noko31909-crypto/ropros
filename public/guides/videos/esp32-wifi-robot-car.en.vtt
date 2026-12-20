@@ -1,241 +1,155 @@
 WEBVTT
 
-00:00:00.400 --> 00:00:02.380
+1
+00:00:00.360 --> 00:00:04.560
 ESP32 Wi-Fi Robot Car.
 
-00:00:02.380 --> 00:00:12.007
-A 2WD car that makes its own Wi-Fi hotspot: open one page on your phone and drive it with a touch joystick.
+2
+00:00:04.660 --> 00:00:12.723
+A 2WD car that makes its own Wi-Fi hotspot: open one page on your phone and
+drive it with a touch joystick.
 
-00:00:12.007 --> 00:00:17.406
+3
+00:00:12.723 --> 00:00:18.960
 TB6612FNG driver, 2S battery, auto-stop if the signal drops.
 
-00:00:18.600 --> 00:00:30.093
-You will need: ESP32 DevKit; TB6612FNG dual motor driver; DC gear motor, 2 pieces; 2WD robot
+4
+00:00:19.060 --> 00:00:35.305
+You will need: ESP32 DevKit; TB6612FNG dual motor driver; DC gear motor, 2
+pieces; 2WD robot chassis kit; 2S Li-ion/LiPo pack 7.4 V;
 
-00:00:30.093 --> 00:00:42.711
-chassis kit; 2S Li-ion/LiPo pack 7.4 V; LM2596 buck converter; Slide switch; Jumper wires, 20 pieces.
+5
+00:00:35.305 --> 00:00:44.040
+LM2596 buck converter; Slide switch; Jumper wires, 20 pieces.
 
-00:00:44.000 --> 00:00:45.848
-Here is the whole circuit.
+6
+00:00:44.140 --> 00:00:47.600
+Here is the whole circuit. Let's wire it step by step.
 
-00:00:45.848 --> 00:00:50.823
-We will build it step by step, and the wire colours match the diagram.
+7
+00:00:47.700 --> 00:00:54.360
+Never connect the battery to the ESP32 5V pin without the buck converter set to
+5 V.
 
-00:00:50.823 --> 00:00:51.747
-Safety first.
+8
+00:00:54.660 --> 00:01:02.134
+Step 1. Set the buck converter to 5.0 V first. Before the ESP32 is anywhere near
+it:
 
-00:00:51.747 --> 00:00:58.500
-Charge the 2S LiPo only with a balance charger, never unattended, and stop driving when the car
+9
+00:01:02.134 --> 00:01:10.760
+connect the battery through the switch to buck IN+ / IN-, switch on and measure
+OUT+ to OUT- with a multimeter.
 
-00:00:58.500 --> 00:01:02.480
-slows down: over-discharge below 6.4 V damages the pack.
-
-00:01:02.480 --> 00:01:08.451
-Never connect the battery to the ESP32 5V pin without the buck converter set to 5 V.
-
-00:01:09.600 --> 00:01:10.183
-Step 1.
-
-00:01:10.183 --> 00:01:13.350
-Set the buck converter to 5.0 V first.
-
-00:01:13.350 --> 00:01:21.183
-Before the ESP32 is anywhere near it: connect the battery through the switch to buck IN+, IN-,
-
-00:01:21.183 --> 00:01:25.599
-switch on and measure OUT+ to OUT- with a multimeter.
-
-00:01:25.599 --> 00:01:31.099
+10
+00:01:10.860 --> 00:01:16.960
 Turn the brass screw of the blue trimmer until it reads 5.0–5.1 V.
 
-00:01:31.099 --> 00:01:38.099
-New modules often ship set to 12 V or more, which would destroy the ESP32 instantly.
+11
+00:01:17.060 --> 00:01:24.360
+New modules often ship set to 12 V or more, which would destroy the ESP32
+instantly.
 
-00:01:38.099 --> 00:01:46.431
-What you should see: The meter shows 5.0–5.1 V and stays there when you flick the switch off and on.
+12
+00:01:24.560 --> 00:01:26.785
+Step 2. Build the chassis.
 
-00:01:46.431 --> 00:01:50.931
-Common mistake: Trusting the module's factory setting.
+13
+00:01:26.785 --> 00:01:37.880
+Solder two wires to each TT motor (red to the tab marked +, or either tab if
+unmarked), bolt the motors and the caster to the deck and press on the wheels.
 
-00:01:50.931 --> 00:01:54.348
-Always measure before connecting a board.
+14
+00:01:37.980 --> 00:01:49.560
+Fix the battery low and in the middle, the ESP32 and the TB6612FNG on top with
+double-sided tape or standoffs, and the switch where you can reach it.
 
-00:01:55.600 --> 00:01:56.116
-Step 2.
+15
+00:01:49.860 --> 00:02:02.840
+Step 3. Wire the power. Battery + goes to the switch middle pin C; switch pin 1
+feeds buck IN+ and TB6612FNG VM.
 
-00:01:56.116 --> 00:01:57.444
-Build the chassis.
+16
+00:02:02.940 --> 00:02:11.680
+Battery − goes to buck IN- and to the driver GND next to VM, so motor current
+never flows through the ESP32.
 
-00:01:57.444 --> 00:02:04.747
-Solder two wires to each TT motor (red to the tab marked plus, or either tab if unmarked), bolt the
-
-00:02:04.747 --> 00:02:09.025
-motors and the caster to the deck and press on the wheels.
-
-00:02:09.025 --> 00:02:16.328
-Fix the battery low and in the middle, the ESP32 and the TB6612FNG on top with double-sided tape or
-
-00:02:16.328 --> 00:02:19.942
-standoffs, and the switch where you can reach it.
-
-00:02:19.942 --> 00:02:25.179
-What you should see: Wheels spin freely by hand and the car sits level.
-
-00:02:25.179 --> 00:02:32.851
-Common mistake: Soldering on the motor while it hangs by its wires snaps the fragile tabs; fix it first.
-
-00:02:34.000 --> 00:02:34.647
-Step 3.
-
-00:02:34.647 --> 00:02:36.035
-Wire the power.
-
-00:02:36.035 --> 00:02:44.452
-Battery plus goes to the switch middle pin C; switch pin 1 feeds buck IN+ and TB6612FNG VM.
-
-00:02:44.452 --> 00:02:53.054
-Battery minus goes to buck IN- and to the driver GND next to VM, so motor current never flows
-
-00:02:53.054 --> 00:02:54.718
-through the ESP32.
-
-00:02:54.718 --> 00:02:59.158
+17
+00:02:11.780 --> 00:02:18.080
 Buck OUT+ goes to the ESP32 5V pin, OUT- to GND.
 
-00:02:59.158 --> 00:03:05.263
+18
+00:02:18.180 --> 00:02:25.520
 The driver's VCC goes to 3V3 and its second GND to the ESP32 GND2.
 
-00:03:05.263 --> 00:03:14.142
-Keep the switch OFF whenever USB is plugged in: the 5V pin is then fed from two sources at once.
+19
+00:02:25.620 --> 00:02:33.400
+Keep the switch OFF whenever USB is plugged in: the 5V pin is then fed from two
+sources at once.
 
-00:03:14.142 --> 00:03:23.854
-What you should see: Switch on with no USB: the ESP32 power LED lights, nothing moves, nothing gets warm.
+20
+00:02:33.700 --> 00:02:49.040
+Step 4. Wire the motor signals. Left motor (channel A): PWMA → GPIO25, AIN1 →
+GPIO26, AIN2 → GPIO27.
 
-00:03:23.854 --> 00:03:29.773
-Common mistake: Feeding the 7.4 V pack straight into the 5V pin.
+21
+00:02:49.140 --> 00:02:59.240
+Right motor (channel B): BIN1 → GPIO13, BIN2 → GPIO14, PWMB → GPIO32.
 
-00:03:29.773 --> 00:03:33.011
-It must always go through the buck.
+22
+00:02:59.340 --> 00:03:01.480
+STBY → GPIO33.
 
-00:03:34.200 --> 00:03:35.108
-Step 4.
+23
+00:03:01.580 --> 00:03:14.320
+Then the motor leads: left motor to AO1 / AO2, right motor to BO1 / BO2.
 
-00:03:35.108 --> 00:03:38.091
-Wire the motor signals.
+24
+00:03:14.620 --> 00:03:23.000
+Step 5. Upload the sketch. In the sketch change AP_PASS to your own password
+(8+ characters).
 
-00:03:38.091 --> 00:03:46.523
-Left motor (channel A): PWMA, GPIO25, AIN1, GPIO26, AIN2, GPIO27.
+25
+00:03:23.100 --> 00:03:34.840
+Switch the battery OFF, connect USB, upload and open the Serial Monitor at
+115200 baud. Lift the car so the wheels hang free for the first test.
 
-00:03:46.523 --> 00:03:55.084
-Right motor (channel B): BIN1, GPIO13, BIN2, GPIO14, PWMB, GPIO32.
+26
+00:03:35.140 --> 00:03:47.840
+Step 6. Drive from your phone. Unplug USB, switch the battery ON, join the
+ropros-car network on your phone and open http://192.168.4.1.
 
-00:03:55.084 --> 00:03:56.770
-STBY, GPIO33.
-
-00:03:56.770 --> 00:04:05.850
-Then the motor leads: left motor to AO1, AO2, right motor to BO1, BO2.
-
-00:04:05.850 --> 00:04:15.190
-The TB6612FNG switches cleanly at 3.3 V, so no level shifting is needed.
-
-00:04:15.190 --> 00:04:26.475
-What you should see: Seven signal wires from the ESP32 to the driver, four motor leads.
-
-00:04:26.475 --> 00:04:38.409
-Common mistake: Using GPIO34–39 for outputs: they are input-only and the motor never starts.
-
-00:04:39.600 --> 00:04:40.300
-Step 5.
-
-00:04:40.300 --> 00:04:42.098
-Upload the sketch.
-
-00:04:42.098 --> 00:04:49.993
-Install the esp32 by Espressif board package (3.x) and select ESP32 Dev Module.
-
-00:04:49.993 --> 00:04:56.589
-In the sketch change AP_PASS to your own password (8+ characters).
-
-00:04:56.589 --> 00:05:05.283
-Switch the battery OFF, connect USB, upload and open the Serial Monitor at 115200 baud.
-
-00:05:05.283 --> 00:05:10.880
-Lift the car so the wheels hang free for the first test.
-
-00:05:10.880 --> 00:05:19.174
-What you should see: Join Wi-Fi ropros-car, open http://192.168.4.1 in the monitor.
-
-00:05:19.174 --> 00:05:29.468
-Common mistake: A password shorter than 8 characters makes softAP fail silently and no network appears.
-
-00:05:30.600 --> 00:05:31.148
-Step 6.
-
-00:05:31.148 --> 00:05:32.870
-Drive from your phone.
-
-00:05:32.870 --> 00:05:41.088
-Unplug USB, switch the battery ON, join the ropros-car network on your phone and open http://192.168.4.1.
-
-00:05:41.088 --> 00:05:45.471
+27
+00:03:47.940 --> 00:03:52.960
 Drag the orange knob: up drives forward, sideways turns.
 
-00:05:45.471 --> 00:05:50.950
-If a wheel spins backwards, swap that motor's two wires on the driver.
-
-00:05:50.950 --> 00:05:56.820
+28
+00:03:53.060 --> 00:03:58.640
 Close the page while driving: within half a second the car stops by itself.
 
-00:05:56.820 --> 00:06:04.882
-What you should see: Smooth proportional speed and steering, and an automatic stop when the link drops.
+29
+00:03:58.840 --> 00:04:03.040
+It works! Nice build.
 
-00:06:04.882 --> 00:06:12.631
-Common mistake: Leaving mobile data on: some phones then route the page over 4G and it never loads.
+30
+00:04:03.140 --> 00:04:08.820
+If something doesn't work: the ESP32 resets every time the motors start.
 
-00:06:13.800 --> 00:06:17.826
-The code is on the project page, in the Code tab.
+31
+00:04:08.820 --> 00:04:17.980
+Motor current returns through the ESP32 ground, or the battery is nearly flat and
+sags below what the buck needs (~6.5 V).
 
-00:06:17.826 --> 00:06:24.562
-Open wifi_robot_car.ino in the Arduino IDE, choose your ESP32 board and upload it.
+32
+00:04:17.980 --> 00:04:26.640
+Run battery − straight to the driver GND as in the diagram, charge the pack, and
+keep MAX_DUTY at 180 or lower.
 
-00:06:25.800 --> 00:06:29.652
-If something doesn't work, check these first.
+33
+00:04:26.740 --> 00:04:35.806
+Wiring checked by the automatic circuit checker against the ropros hardware
+registry (datasheet pinouts). Not yet bench-tested on real hardware.
 
-00:06:29.652 --> 00:06:34.274
-Problem: The ESP32 resets every time the motors start.
-
-00:06:34.274 --> 00:06:42.748
-Cause: Motor current returns through the ESP32 ground, or the battery is nearly flat and sags below
-
-00:06:42.748 --> 00:06:45.659
-what the buck needs (about 6.5 V).
-
-00:06:45.659 --> 00:06:53.705
-Fix: Run battery minus straight to the driver GND as in the diagram, charge the pack, and keep
-
-00:06:53.705 --> 00:06:55.845
-MAX_DUTY at 180 or lower.
-
-00:06:55.845 --> 00:07:01.409
-Problem: Car turns when it should go straight, or spins in place.
-
-00:07:01.409 --> 00:07:05.603
-Cause: One motor is wired with reversed polarity.
-
-00:07:05.603 --> 00:07:13.650
-Fix: Push the joystick straight up, find the wheel turning backwards and swap its two wires on
-
-00:07:13.650 --> 00:07:15.276
-AO1/AO2 or BO1/BO2.
-
-00:07:16.400 --> 00:07:17.381
-That's the build.
-
-00:07:17.381 --> 00:07:23.438
-Wiring checked by the automatic circuit checker against the ropros hardware registry (datasheet pinouts).
-
-00:07:23.438 --> 00:07:25.631
-Not yet bench-tested on real hardware.
-
-00:07:25.631 --> 00:07:29.958
+34
+00:04:35.806 --> 00:04:43.440
 The full guide, the diagram and the code are on the project page on ropros.

@@ -30,7 +30,7 @@ export const guideMessages = defineMessages({
     serial: { title: "Watch the real board", body: (baud: number) => `Uploaded the sketch? Open the serial monitor at ${baud} baud to see what your board prints.`, cta: "Open serial monitor" },
     video: {
       title: "Video lesson", captions: "English subtitles", aria: (t: string) => `Video lesson: ${t}`,
-      note: "A narrated, step-by-step walk-through of this guide: the parts, the circuit one step at a time, the code and the usual problems. The voice is synthesized; the guide below has every detail.",
+      note: "An animated, narrated walk-through of this guide: the parts, the circuit wired one connection at a time, the code and the usual problems. The voice is synthesized and the mascot scenes are computer-generated; the guide below has every detail.",
     },
     notFound: { title: "Guide not found", body: "This build doesn’t exist or was moved.", back: "Back to Project Hub" },
   },
@@ -62,7 +62,7 @@ export const guideMessages = defineMessages({
     serial: { title: "Посмотрите на настоящую плату", body: (baud: number) => `Загрузили скетч? Откройте Serial-монитор на ${baud} бод и посмотрите, что печатает плата.`, cta: "Открыть Serial-монитор" },
     video: {
       title: "Видеоурок", captions: "Русские субтитры", aria: (t: string) => `Видеоурок: ${t}`,
-      note: "Пошаговый разбор этого гайда с озвучкой: детали, схема по шагам, код и частые проблемы. Голос синтезирован; все подробности в гайде ниже.",
+      note: "Анимированный пошаговый разбор этого гайда с озвучкой: детали, схема провод за проводом, код и частые проблемы. Голос синтезирован, сцены с маскотом сгенерированы компьютером; все подробности в гайде ниже.",
     },
     notFound: { title: "Гайд не найден", body: "Такой сборки нет или она перемещена.", back: "Вернуться в Project Hub" },
   },
@@ -94,7 +94,7 @@ export const guideMessages = defineMessages({
     serial: { title: "Нақты тақтаны бақылаңыз", body: (baud: number) => `Скетчті жүктедіңіз бе? Тақта не басып шығаратынын көру үшін Serial-мониторды ${baud} бодпен ашыңыз.`, cta: "Serial-мониторды ашу" },
     video: {
       title: "Бейнесабақ", captions: "Қазақша субтитрлер", aria: (t: string) => `Бейнесабақ: ${t}`,
-      note: "Осы нұсқаулықтың дыбысталған қадамдық түсіндірмесі: бөлшектер, схема қадам-қадаммен, код және жиі кездесетін мәселелер. Дауыс синтезделген; барлық мәлімет төмендегі нұсқаулықта.",
+      note: "Осы нұсқаулықтың дыбысталған анимациялық түсіндірмесі: бөлшектер, схема сым-сыммен, код және жиі кездесетін мәселелер. Дауыс синтезделген, маскот көріністерін компьютер жасаған; барлық мәлімет төмендегі нұсқаулықта.",
     },
     notFound: { title: "Нұсқаулық табылмады", body: "Мұндай құрастыру жоқ немесе ол көшірілген.", back: "Project Hub-қа оралу" },
   },

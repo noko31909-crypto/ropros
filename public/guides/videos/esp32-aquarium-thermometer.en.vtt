@@ -1,229 +1,136 @@
 WEBVTT
 
-00:00:00.400 --> 00:00:03.789
+1
+00:00:00.360 --> 00:00:04.560
 ESP32 Aquarium Thermometer with Wi-Fi Alerts.
 
-00:00:03.789 --> 00:00:10.944
-A waterproof DS18B20 probe measures the water, a TM1637 display shows it on the tank, and a web
-
-00:00:10.944 --> 00:00:17.798
-page turns red and says TOO WARM or TOO COLD when the temperature leaves the range you set.
-
-00:00:19.000 --> 00:00:30.719
-You will need: ESP32 DevKit; DS18B20 temperature sensor; Resistor 4.7 kilohms; TM1637 4-digit
-
-00:00:30.719 --> 00:00:39.036
-7-segment display; Breadboard 830 points; Jumper wires, 10 pieces.
-
-00:00:40.200 --> 00:00:41.873
-Here is the whole circuit.
-
-00:00:41.873 --> 00:00:46.377
-We will build it step by step, and the wire colours match the diagram.
-
-00:00:46.377 --> 00:00:47.214
-Safety first.
-
-00:00:47.214 --> 00:00:49.788
-Only the sealed probe goes in the water.
-
-00:00:49.788 --> 00:00:54.228
-Keep the board, display and USB adapter above and away from the tank.
-
-00:00:55.400 --> 00:00:55.958
-Step 1.
-
-00:00:55.958 --> 00:00:57.951
-Identify the probe wires.
-
-00:00:57.951 --> 00:01:05.765
-Most waterproof DS18B20 probes use red for VDD, black for GND and yellow (sometimes white) for the
-
-00:01:05.765 --> 00:01:06.801
-data line DQ.
-
-00:01:06.801 --> 00:01:14.535
-If your cable has other colours, check the seller's sheet before wiring, because swapping VDD and
-
-00:01:14.535 --> 00:01:18.043
-GND makes the sensor hot and can destroy it.
-
-00:01:18.043 --> 00:01:22.827
-What you should see: You know which wire is VDD, GND and DQ.
-
-00:01:22.827 --> 00:01:30.561
-Common mistake: Assuming the colours without checking; a reversed probe gets warm within seconds.
-
-00:01:31.800 --> 00:01:32.405
-Step 2.
-
-00:01:32.405 --> 00:01:35.173
-Wire the probe with its pull-up.
-
-00:01:35.173 --> 00:01:38.806
-Red to 3V3, black to GND, yellow to GPIO4.
-
-00:01:38.806 --> 00:01:47.282
-The 1-Wire bus only pulls the line low, so it needs a 4.7 kilohms resistor from DQ to 3V3 to bring
-
-00:01:47.282 --> 00:01:48.406
-it back high.
-
-00:01:48.406 --> 00:01:56.709
-Put the resistor in the same breadboard row as the yellow wire, its other leg on the 3.3 V rail.
-
-00:01:56.709 --> 00:02:04.234
-What you should see: The Serial Monitor later shows a real temperature instead of -127.
-
-00:02:04.234 --> 00:02:12.969
-Common mistake: Without the 4.7 kilohms resistor the library reports -127 degrees (sensor not found).
-
-00:02:14.200 --> 00:02:14.853
-Step 3.
-
-00:02:14.853 --> 00:02:17.371
-Connect the TM1637 display.
-
-00:02:17.371 --> 00:02:22.594
-VCC to 3V3, GND to GND, CLK to GPIO26 and DIO to GPIO27.
-
-00:02:22.594 --> 00:02:31.734
-The module has pull-up resistors on its data lines that go to its own VCC, so powering it from 3.3
-
-00:02:31.734 --> 00:02:35.371
-V keeps those lines safe for the ESP32.
-
-00:02:35.371 --> 00:02:42.179
-The digits are a bit dimmer than at 5 V; the sketch sets full brightness.
-
-00:02:42.179 --> 00:02:49.454
-What you should see: After upload the display shows something like 25 degrees.
-
-00:02:49.454 --> 00:02:58.407
-Common mistake: Powering the display from 5V puts 5 V on DIO through its pull-up; ESP32 pins are
-
-00:02:58.407 --> 00:02:59.993
-not 5 V tolerant.
-
-00:03:01.200 --> 00:03:01.851
-Step 4.
-
-00:03:01.851 --> 00:03:05.573
-Install libraries, add Wi-Fi and upload.
-
-00:03:05.573 --> 00:03:13.946
-Install OneWire, DallasTemperature and TM1637 (by Avishay Orpaz) from the Library Manager.
-
-00:03:13.946 --> 00:03:22.971
-Enter your 2.4 GHz Wi-Fi name and password, upload, and open the Serial Monitor at 115200 baud to
-
-00:03:22.971 --> 00:03:27.808
-see the web address and a reading every two seconds.
-
-00:03:27.808 --> 00:03:33.949
-What you should see: Lines like Water 25.4 C (range 24.0-28.0) OK.
-
-00:03:33.949 --> 00:03:42.973
-Common mistake: There are several TM1637 libraries; the sketch uses TM1637Display from the one by
-
-00:03:42.973 --> 00:03:44.276
-Avishay Orpaz.
-
-00:03:45.400 --> 00:03:45.863
-Step 5.
-
-00:03:45.863 --> 00:03:47.911
-Set your range on the web page.
-
-00:03:47.911 --> 00:03:50.488
-Open the printed address on your phone.
-
-00:03:50.488 --> 00:03:56.699
-Enter the lowest and highest safe temperature for your fish (24–28 degrees suits most tropical
-
-00:03:56.699 --> 00:03:58.152
-tanks) and press Save.
-
-00:03:58.152 --> 00:04:01.919
-The range is stored in flash, so it survives a power cut.
-
-00:04:01.919 --> 00:04:08.064
-The page refreshes every three seconds and turns red with TOO WARM or TOO COLD when the water
-
-00:04:08.064 --> 00:04:11.632
-leaves the range; the display blinks at the same time.
-
-00:04:11.632 --> 00:04:17.975
-What you should see: Holding the probe in your hand pushes it above the range and the page turns
-
-00:04:17.975 --> 00:04:19.230
-red within seconds.
-
-00:04:19.230 --> 00:04:25.838
-Common mistake: Entering a minimum above the maximum: the sketch rejects it and keeps the old range.
-
-00:04:27.000 --> 00:04:27.434
-Step 6.
-
-00:04:27.434 --> 00:04:28.860
-Install it on the tank.
-
-00:04:28.860 --> 00:04:34.253
-Fix the probe with a suction-cup clip in the middle of the water, away from the heater.
-
-00:04:34.253 --> 00:04:40.142
-Keep the ESP32 and display outside the tank in a small box, above the water line, and route the
-
-00:04:40.142 --> 00:04:44.544
-cable with a drip loop so water cannot run along it to the electronics.
-
-00:04:44.544 --> 00:04:50.557
-What you should see: Readings match the aquarium's stick-on thermometer within about 0.5 degrees.
-
-00:04:50.557 --> 00:04:56.571
-Common mistake: Placing the probe right next to the heater makes the tank look warmer than it is.
-
-00:04:57.800 --> 00:05:02.563
-The code is on the project page, in the Code tab.
-
-00:05:02.563 --> 00:05:11.118
-Open aquarium_thermometer.ino in the Arduino IDE, choose your ESP32 board and upload it.
-
-00:05:11.118 --> 00:05:15.589
-Libraries: OneWire, DallasTemperature, TM1637.
-
-00:05:16.800 --> 00:05:21.575
-If something doesn't work, check these first.
-
-00:05:21.575 --> 00:05:26.668
-Problem: Temperature shows -127 or SENSOR ERROR.
-
-00:05:26.668 --> 00:05:34.837
-Cause: The 4.7 kilohms pull-up is missing or the yellow wire is not on GPIO4.
-
-00:05:34.837 --> 00:05:45.342
-Fix: Check that the resistor bridges DQ and 3V3 in the same rows, and that DS18B20 sensors found: 1
-
-00:05:45.342 --> 00:05:47.039
-appears at boot.
-
-00:05:47.039 --> 00:05:50.541
-Problem: The display stays blank.
-
-00:05:50.541 --> 00:05:58.074
-Cause: CLK and DIO are swapped, or another TM1637 library is installed.
-
-00:05:58.074 --> 00:06:08.366
-Fix: Swap the two wires (GPIO26 = CLK, GPIO27 = DIO) and use the TM1637 library by Avishay Orpaz.
-
-00:06:09.600 --> 00:06:10.696
-That's the build.
-
-00:06:10.696 --> 00:06:17.466
-Wiring checked by the automatic circuit checker against the ropros hardware registry (datasheet pinouts).
-
-00:06:17.466 --> 00:06:19.916
-Not yet bench-tested on real hardware.
-
-00:06:19.916 --> 00:06:24.751
+2
+00:00:04.660 --> 00:00:11.997
+A waterproof DS18B20 probe measures the water, a TM1637 display shows it on
+the tank, and a web
+
+3
+00:00:11.997 --> 00:00:18.080
+page turns red and says "TOO WARM" or "TOO COLD" when the temperature
+leaves the range you set.
+
+4
+00:00:18.180 --> 00:00:34.712
+You will need: ESP32 DevKit; DS18B20 temperature sensor; Resistor 4.7 kΩ;
+TM1637 4-digit 7-segment display; Breadboard 830 points;
+
+5
+00:00:34.712 --> 00:00:38.080
+Jumper wires, 10 pieces.
+
+6
+00:00:38.180 --> 00:00:41.640
+Here is the whole circuit. Let's wire it step by step.
+
+7
+00:00:41.740 --> 00:00:49.640
+Only the sealed probe goes in the water. Keep the board, display and USB
+adapter above and away from the tank.
+
+8
+00:00:49.940 --> 00:01:03.440
+Step 1. Identify the probe wires. Most waterproof DS18B20 probes use red for
+VDD, black for GND and yellow (sometimes white) for the data line DQ.
+
+9
+00:01:03.540 --> 00:01:13.240
+If your cable has other colours, check the seller's sheet before wiring, because
+swapping VDD and GND makes the sensor hot and can destroy it.
+
+10
+00:01:13.540 --> 00:01:22.960
+Step 2. Wire the probe with its pull-up. Red to 3V3, black to GND, yellow to
+GPIO4.
+
+11
+00:01:23.060 --> 00:01:32.120
+The 1-Wire bus only pulls the line low, so it needs a 4.7 kΩ resistor from DQ to
+3V3 to bring it back high.
+
+12
+00:01:32.420 --> 00:01:47.240
+Step 3. Connect the TM1637 display. VCC to 3V3, GND to GND, CLK to GPIO26
+and DIO to GPIO27.
+
+13
+00:01:47.340 --> 00:01:52.960
+Check: after upload the display shows something like "25°C".
+
+14
+00:01:53.260 --> 00:01:56.955
+Step 4. Install libraries, add Wi-Fi and upload.
+
+15
+00:01:56.955 --> 00:02:05.080
+Install "OneWire", "DallasTemperature" and "TM1637" (by Avishay Orpaz) from
+the Library Manager.
+
+16
+00:02:05.180 --> 00:02:10.551
+Enter your 2.4 GHz Wi-Fi name and password, upload, and open the Serial
+Monitor
+
+17
+00:02:10.551 --> 00:02:17.080
+at 115200 baud to see the web address and a reading every two seconds.
+
+18
+00:02:17.380 --> 00:02:23.183
+Step 5. Set your range on the web page. Open the printed address on your
+phone.
+
+19
+00:02:23.183 --> 00:02:32.560
+Enter the lowest and highest safe temperature for your fish (24–28 °C suits most
+tropical tanks) and press Save.
+
+20
+00:02:32.660 --> 00:02:39.586
+The page refreshes every three seconds and turns red with "TOO WARM" or
+"TOO COLD" when the water leaves the range;
+
+21
+00:02:39.586 --> 00:02:42.800
+the display blinks at the same time.
+
+22
+00:02:43.100 --> 00:02:49.932
+Step 6. Install it on the tank. Fix the probe with a suction-cup clip in the middle of
+the water, away from the heater.
+
+23
+00:02:49.932 --> 00:02:55.093
+Keep the ESP32 and display outside the tank in a small box, above the water line,
+and
+
+24
+00:02:55.093 --> 00:03:01.040
+route the cable with a drip loop so water cannot run along it to the electronics.
+
+25
+00:03:01.240 --> 00:03:05.440
+It works! Nice build.
+
+26
+00:03:05.540 --> 00:03:17.550
+If something doesn't work: temperature shows -127 or "SENSOR ERROR". The 4.7
+kΩ pull-up is missing or the yellow wire is not on GPIO4.
+
+27
+00:03:17.550 --> 00:03:28.840
+Check that the resistor bridges DQ and 3V3 in the same rows, and that "DS18B20
+sensors found: 1" appears at boot.
+
+28
+00:03:28.940 --> 00:03:38.341
+Wiring checked by the automatic circuit checker against the ropros hardware
+registry (datasheet pinouts). Not yet bench-tested on real hardware.
+
+29
+00:03:38.341 --> 00:03:46.120
 The full guide, the diagram and the code are on the project page on ropros.
