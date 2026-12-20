@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { clsx } from "clsx";
-import { Check, ShoppingCart, Wrench } from "lucide-react";
+import { Check, ExternalLink, ShoppingCart, Wrench } from "lucide-react";
 import type { LocalizedGuide } from "@/lib/guides";
 import { guideMessages } from "@/lib/i18n/messages/guide";
 import { workbenchMessages } from "@/lib/i18n/messages/workbench";
 import { useMessages } from "@/components/i18n/locale-provider";
 import { useWorkbench } from "@/components/workbench/workbench-provider";
+import { AMPERMARKET, storeLink } from "@/lib/shopping";
 
 type Part = LocalizedGuide["parts"][number];
 
@@ -25,6 +26,17 @@ function OwnToggle({ part }: { part: Part }) {
         owned ? "border-signal/50 bg-signal-soft text-signal" : "border-ink-700 text-transparent hover:border-signal/50 hover:text-signal/60")}>
       <Check className="h-4 w-4" aria-hidden />
     </button>
+  );
+}
+
+/** Opens the part in Ampermarket's own search (Kazakhstan shop, no affiliate parameters). */
+function BuyLink({ part }: { part: Part }) {
+  const w = useMessages(workbenchMessages).shop;
+  return (
+    <a href={storeLink(AMPERMARKET, part)} target="_blank" rel="noopener noreferrer" aria-label={w.storeAria(AMPERMARKET.name, part.name)}
+      className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-accent transition-colors hover:border-accent/60 hover:text-accent-hover">
+      {AMPERMARKET.name}<ExternalLink className="h-3 w-3" aria-hidden />
+    </a>
   );
 }
 
@@ -70,12 +82,13 @@ export function PartsTable({ parts }: { parts: Part[] }) {
               <p className="font-medium text-fg">{p.name}{p.optional && <Opt short />}</p>
               <p className="mt-1 text-sm text-fg-muted">{p.role}</p>
               <p className="mt-1 font-mono text-xs text-fg-subtle">{p.spec}</p>
+              <div className="mt-2"><BuyLink part={p} /></div>
             </div>
           </li>
         ))}
       </ul>
       <div className="hidden overflow-x-auto rounded-2xl border border-line bg-ink-900 sm:block">
-        <table className="w-full min-w-[640px] text-left text-sm">
+        <table className="w-full min-w-[720px] text-left text-sm">
           <caption className="sr-only">{t.caption}</caption>
           <thead className="bg-ink-850 font-mono text-[11px] uppercase tracking-[0.12em] text-fg-subtle">
             <tr>
@@ -83,7 +96,8 @@ export function PartsTable({ parts }: { parts: Part[] }) {
               <th scope="col" className="py-3 pl-3 pr-3 font-medium">{t.part}</th>
               <th scope="col" className="px-3 py-3 text-right font-medium">{t.qty}</th>
               <th scope="col" className="px-3 py-3 font-medium">{t.spec}</th>
-              <th scope="col" className="py-3 pl-3 pr-5 font-medium">{t.role}</th>
+              <th scope="col" className="px-3 py-3 font-medium">{t.role}</th>
+              <th scope="col" className="py-3 pl-3 pr-5 font-medium">{t.buy}</th>
             </tr>
           </thead>
           <tbody>
@@ -93,12 +107,14 @@ export function PartsTable({ parts }: { parts: Part[] }) {
                 <td className="py-3.5 pl-3 pr-3 font-medium text-fg">{p.name}{p.optional && <Opt />}</td>
                 <td className="px-3 py-3.5 text-right font-mono tabular-nums text-fg-muted">×{p.qty}</td>
                 <td className="px-3 py-3.5 font-mono text-xs text-fg-muted">{p.spec}</td>
-                <td className="py-3.5 pl-3 pr-5 text-fg-muted">{p.role}</td>
+                <td className="px-3 py-3.5 text-fg-muted">{p.role}</td>
+                <td className="py-3 pl-3 pr-5 align-top"><BuyLink part={p} /></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      <p className="mt-3 text-xs text-fg-subtle">{t.buyNote}</p>
     </>
   );
 }

@@ -555,8 +555,9 @@ export type LocalizedGuide = {
   /**
    * `key`: the parts-catalog id (lib/parts-catalog.ts), so a workbench can say which parts you own.
    * `required`: counted by the finder and the shopping list (not optional, not a consumable like a breadboard).
+   * `ruName`: the Russian name, for shops that search in Russian (lib/shopping.ts).
    */
-  parts: { name: string; qty: number; spec: string; role: string; optional: boolean; key?: string; required: boolean }[];
+  parts: { name: string; ruName: string; qty: number; spec: string; role: string; optional: boolean; key?: string; required: boolean }[];
   steps: { title: string; body: string; expect: string; mistake: string }[];
   code: CodeFile[];
   troubleshooting: { symptom: string; cause: string; fix: string }[];
@@ -593,7 +594,7 @@ export function localizeGuide(g: Guide, locale: Locale): LocalizedGuide {
       const part = canonicalPart(p.name);
       const key = part.category === "Other" ? undefined : part.key;
       const required = !p.optional && key !== undefined && !(p.component && CONSUMABLES.has(p.component));
-      return { name: localPartName(p.component, p.name, locale), qty: p.qty, spec: p.spec[locale], role: p.role[locale], optional: !!p.optional, ...(key ? { key } : {}), required };
+      return { name: localPartName(p.component, p.name, locale), ruName: localPartName(p.component, p.name, "ru"), qty: p.qty, spec: p.spec[locale], role: p.role[locale], optional: !!p.optional, ...(key ? { key } : {}), required };
     }),
     steps: g.steps.map((s) => ({ title: s.title[locale], body: s.body[locale], expect: s.expect[locale], mistake: s.mistake[locale] })),
     code: g.code,
