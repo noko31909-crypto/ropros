@@ -57,7 +57,7 @@ export function Workshop({ catalog }: { catalog: Record<string, string> }) {
   const cut = useRef<ReturnType<typeof setTimeout> | null>(null);
   const beep = useCallback((s: Sound) => { if (soundRef.current) play(s); }, []);
 
-  useEffect(() => { setSaved(readSaved()); setLoaded(true); return () => { if (cut.current) clearTimeout(cut.current); }; }, []);
+  useEffect(() => { setSaved(readSaved()); setLoaded(true); setShowLabels(window.matchMedia("(min-width: 640px)").matches); return () => { if (cut.current) clearTimeout(cut.current); }; }, []);
   useEffect(() => { if (loaded) writeSaved(saved); }, [loaded, saved]);
 
   const building = tab === "build", at: StageId = saved.stage;
@@ -153,7 +153,7 @@ export function Workshop({ catalog }: { catalog: Record<string, string> }) {
     burnt: burnt?.part ?? null, explode: mode === "drive" ? 0 : explode, screen, stick,
   };
   const labels = useMemo<Label[]>(() => {
-    if (mode === "parts") return showLabels ? PART_IDS.filter((id) => !placed.has(id)).map((id) => ({ kind: "part" as const, id, text: t.parts[id].short, tone: id === next ? "accent" as const : "plain" as const })) : [];
+    if (mode === "parts") return PART_IDS.filter((id) => !placed.has(id) && (showLabels || id === next)).map((id) => ({ kind: "part" as const, id, text: t.parts[id].short, tone: id === next ? "accent" as const : "plain" as const }));
     if (mode === "drive") return [];
     const out: Label[] = [];
     const add = (id: string | null | undefined, tone: Label["tone"]) => { if (id && !out.some((l) => l.id === id)) out.push({ kind: "pin", id, text: PIN[id]!.label, tone }); };
@@ -171,7 +171,7 @@ export function Workshop({ catalog }: { catalog: Record<string, string> }) {
     if (burnt) return { mood: "oops", tone: "bad", title: t.issues[burnt.issue].title, body: `${t.issues[burnt.issue].body} ${t.newPart}` };
     if (!building) {
       if (solved) return { mood: "win", tone: "good", title: t.repair.solved, body: `${t.repair.lesson}: ${t.faults[car].lesson}` };
-      return { mood: "think", title: t.repair.owner, body: `«${t.faults[car].story}»` };
+      return { mood: "think", title: t.repair.owner, body: t.faults[car].story };
     }
     if (at === "parts") {
       if (!next) return { mood: "ok", tone: "good", title: t.partsPanel.done, body: t.partsPanel.doneBody };
@@ -193,7 +193,7 @@ export function Workshop({ catalog }: { catalog: Record<string, string> }) {
 
   const owned = COMPONENT_KINDS.filter((c) => bench.parts.includes(catalog[c] ?? "")).length;
   const powerButton = (
-    <button type="button" onClick={() => power(!on)} aria-pressed={on} className={`btn ${on ? "btn-secondary" : "btn-primary"}`}>
+    <button type="button" onClick={() => power(!on)} aria-pressed={on} className={`btn ${on || goal ? "btn-secondary" : "btn-primary"}`}>
       <Power className={`h-4 w-4 ${on ? "text-signal" : ""}`} aria-hidden />{on ? t.power.off : t.power.on}
     </button>
   );
@@ -217,7 +217,7 @@ export function Workshop({ catalog }: { catalog: Record<string, string> }) {
   );
   const trimmer = (
     <div>
-      <div className="flex items-center justify-between gap-3 text-sm"><label htmlFor="ws-buck" className="font-semibold text-fg">{mode === "buck" ? t.buck.set : t.tools.trimmer}</label><span className="font-mono text-fg-muted">{buck.toFixed(2)} V</span></div>
+      <label htmlFor="ws-buck" className="text-sm font-semibold text-fg">{t.buck.set}</label>
       <div className="mt-2 flex items-center gap-2">
         <button type="button" aria-label={t.buck.minus} onClick={() => setBuck(buck - 0.05)} className="btn btn-secondary btn-icon"><Minus className="h-4 w-4" aria-hidden /></button>
         <input id="ws-buck" type="range" min={BUCK_MIN} max={BUCK_MAX} step={0.05} value={buck} onChange={(e) => setBuck(Number(e.target.value))} className="h-11 w-full accent-[var(--color-accent)]" />
@@ -275,7 +275,7 @@ export function Workshop({ catalog }: { catalog: Record<string, string> }) {
                 <li key={s}>
                   <button type="button" disabled={!open} aria-current={at === s ? "step" : undefined} onClick={() => go(s)}
                     className={`inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium disabled:opacity-45 ${at === s ? "border-accent/60 bg-accent-soft text-fg" : "border-transparent text-fg-muted enabled:hover:text-fg"}`}>
-                    <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full font-mono text-[11px] ${done ? "bg-accent text-ink-950" : "border border-ink-700"}`}>{done ? <Check className="h-3 w-3" aria-hidden /> : i + 1}</span>{t.stages[s]}
+                    <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full font-mono text-[11px] ${done ? "bg-accent text-ink-950" : "border border-ink-700"}`}>{done ? <Check className="h-3 w-3" aria-hidden /> : i + 1}</span><span className={at === s ? "" : "max-sm:sr-only"}>{t.stages[s]}</span>
                   </button>
                 </li>
               );

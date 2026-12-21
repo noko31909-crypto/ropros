@@ -42,7 +42,7 @@ export const PARTS: Record<PartId, Part> = {
   deck: { id: "deck", component: "robot-chassis-2wd", needs: [], slot: at(0, 0, 0), tray: { wide: at(0, 142, 1), tall: at(0, 168, 1) }, out: [0, 0, 0], r: 70 },
   motorL: { id: "motorL", component: "dc-motor", needs: ["deck"], slot: at(AXLE.x, 42, AXLE.z), tray: { wide: at(-206, 78, 9.5, 0, -Q), tall: at(-105, 262, 9.5, 0, -Q) }, out: [0, 26, -34], r: 34 },
   motorR: { id: "motorR", component: "dc-motor", needs: ["deck"], slot: at(AXLE.x, -42, AXLE.z), tray: { wide: at(-206, 40, 9.5, 0, Q), tall: at(-15, 262, 9.5, 0, Q) }, out: [0, -26, -34], r: 34 },
-  wheelL: { id: "wheelL", component: "robot-chassis-2wd", needs: ["motorL"], slot: at(AXLE.x, AXLE.y, AXLE.z), tray: { wide: at(176, 74, 13, 0, Q), tall: at(92, 262, 13, 0, Q) }, out: [0, 72, -34], r: 34 },
+  wheelL: { id: "wheelL", component: "robot-chassis-2wd", needs: ["motorL"], slot: at(AXLE.x, AXLE.y, AXLE.z), tray: { wide: at(176, 74, 13, 0, Q), tall: at(24, -128, 13, 0, Q) }, out: [0, 72, -34], r: 34 },
   wheelR: { id: "wheelR", component: "robot-chassis-2wd", needs: ["motorR"], slot: at(AXLE.x, -AXLE.y, AXLE.z), tray: { wide: at(176, 0, 13, 0, -Q), tall: at(110, -132, 13, 0, -Q) }, out: [0, -72, -34], r: 34 },
   caster: { id: "caster", component: "robot-chassis-2wd", needs: ["deck"], slot: at(80, 0, 0), tray: { wide: at(-172, -18, 44), tall: at(-125, -120, 44) }, out: [26, 0, -40], r: 26 },
   battery: { id: "battery", component: "battery-2s-lipo", needs: ["deck"], slot: at(-58, 0, DECK_TOP), tray: { wide: at(-150, -112, 0), tall: at(-85, -196, 0) }, out: [-22, 0, 46], r: 40 },
