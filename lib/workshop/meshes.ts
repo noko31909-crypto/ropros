@@ -3,6 +3,7 @@ import type { V3 } from "../ftc/sim/render3d.ts";
 import { rotX, rotY } from "../ftc/sim/gl/math.ts";
 import type { Color } from "../ftc/sim/gl/mesh.ts";
 import { BOARD_LEFT, BOARD_RIGHT, DRV_LEFT, DRV_RIGHT, STAND_H, type PartId } from "./car.ts";
+import { C, chip, led, legs, smd } from "./details.ts";
 import { M, Shape, bezier, circle, rounded } from "./shapes.ts";
 
 export type MeshId = PartId | "bench" | "arena" | "stand" | "knob" | "screw" | "meter" | "probeRed" | "probeBlack" | "cone" | "gate" | "gateOn";
@@ -14,13 +15,6 @@ export const ART = {
   deck: [1060, 520, 900, 240], shield: [1060, 780, 640, 560], meter: [900, 1360, 500, 800 - 160], chip: [0, 1560, 512, 256],
 } as const satisfies Record<string, readonly [number, number, number, number]>;
 const uv = (k: keyof typeof ART): [number, number, number, number] => { const [x, y, w, h] = ART[k]; return [x / ATLAS, y / ATLAS, (x + w) / ATLAS, (y + h) / ATLAS]; };
-
-const C = {
-  acrylic: [150, 134, 212], slot: [30, 28, 40], yellow: [240, 158, 20], yellowDark: [206, 128, 10], steel: [226, 228, 234], can: [214, 217, 224],
-  dark: [30, 30, 36], black: [18, 18, 22], tyre: [24, 24, 28], white: [236, 236, 240], cream: [226, 220, 205], gold: [232, 190, 96], brass: [214, 170, 82],
-  board: [22, 23, 30], red: [168, 28, 34], blue: [24, 78, 170], lipo: [44, 40, 70], redWire: [214, 40, 48], blackWire: [26, 26, 30], copper: [196, 112, 64],
-  teal: [46, 230, 201], violet: [167, 139, 250],
-} as const satisfies Record<string, Color>;
 
 function deck(s: Shape) {
   s.slab(rounded(220, 110, 16, 0, 0, 10), 0, 3, C.acrylic, M.acrylic, 0.6);
@@ -113,20 +107,6 @@ function sliding(s: Shape) {
 /** The slider: moves along y between contacts 1 (−) and 2 (+). */
 function knob(s: Shape) { s.block(0, 0, 9, 5.4, 6, 4.6, C.white, M.plastic, 1, 0.6); }
 
-const chip = (s: Shape, x: number, y: number, z: number, w: number, h: number, t = 1.4, col: Color = C.black) => s.block(x, y, z, w, h, t, col, M.plastic, 0.3, 0.2);
-/** Rows of small gull-wing legs on two sides of a chip. */
-function legs(s: Shape, x: number, y: number, z: number, n: number, pitch: number, reach: number, along: "x" | "y") {
-  for (let i = 0; i < n; i++) for (const k of [-1, 1]) {
-    const d = (i - (n - 1) / 2) * pitch;
-    const c: V3 = along === "x" ? [x + d, y + k * reach, z + 0.25] : [x + k * reach, y + d, z + 0.25];
-    s.box(c, along === "x" ? [pitch * 0.25, 0.7, 0.18] : [0.7, pitch * 0.25, 0.18], C.steel, M.steel);
-  }
-}
-const led = (s: Shape, x: number, y: number, z: number, col: Color) => { s.block(x, y, z, 2, 1.2, 0.7, C.white, M.plastic, 0.2, 0.1); s.block(x, y, z + 0.6, 1.1, 1, 0.35, col, M.gloss, 0.2, 0.1); };
-const smd = (s: Shape, x: number, y: number, z: number, col: Color = C.black, turn = false) => {
-  s.box([x, y, z + 0.35], turn ? [0.4, 0.8, 0.35] : [0.8, 0.4, 0.35], C.steel, M.steel);
-  s.box([x, y, z + 0.37], turn ? [0.42, 0.45, 0.36] : [0.45, 0.42, 0.36], col, M.plastic);
-};
 /** A row of header pins standing up from a board. */
 function header(s: Shape, n: number, x0: number, dx: number, y: number, z: number, top: number) {
   const len = Math.abs(dx) * n;
@@ -218,10 +198,10 @@ function stand(s: Shape) {
   s.slab(rounded(76, 32, 5, 12, 0, 5), STAND_H - 5, STAND_H - 0.4, C.dark, M.rubber, 0.8);
 }
 
-/** Bench mat 560 × 460 mm on a dark table. */
+/** Bench mat 560 × 460 mm on a light table. */
 export const BENCH = { w: 620, h: 620 };
 function bench(s: Shape) {
-  s.quad([-3000, -3000, -3], [3000, -3000, -3], [3000, 3000, -3], [-3000, 3000, -3], [20, 20, 25], M.matte);
+  s.quad([-3000, -3000, -3], [3000, -3000, -3], [3000, 3000, -3], [-3000, 3000, -3], [236, 235, 241], M.matte);
   s.slab(rounded(BENCH.w, BENCH.h, 14, 0, 0, 6), -3, -0.05, [40, 38, 50], M.matte, 0.5);
   s.quad([-BENCH.w / 2 + 8, -BENCH.h / 2 + 8, 0], [BENCH.w / 2 - 8, -BENCH.h / 2 + 8, 0], [BENCH.w / 2 - 8, BENCH.h / 2 - 8, 0], [-BENCH.w / 2 + 8, BENCH.h / 2 - 8, 0], [255, 255, 255], M.mat);
 }
@@ -230,7 +210,7 @@ function bench(s: Shape) {
 export const ARENA = { w: 3200, h: 2200 };
 function arena(s: Shape) {
   const { w, h } = ARENA;
-  s.quad([-9000, -9000, -4], [9000, -9000, -4], [9000, 9000, -4], [-9000, 9000, -4], [18, 18, 23], M.matte);
+  s.quad([-9000, -9000, -4], [9000, -9000, -4], [9000, 9000, -4], [-9000, 9000, -4], [236, 235, 241], M.matte);
   s.quad([-w / 2, -h / 2, 0], [w / 2, -h / 2, 0], [w / 2, h / 2, 0], [-w / 2, h / 2, 0], [255, 255, 255], M.floor);
   const rail = (cx: number, cy: number, a: number, b: number) => s.slab(rounded(a, b, 8, cx, cy, 4), 0, 42, [52, 48, 68], M.plastic, 4);
   rail(0, h / 2 + 12, w + 48, 24); rail(0, -h / 2 - 12, w + 48, 24); rail(w / 2 + 12, 0, 24, h); rail(-w / 2 - 12, 0, 24, h);

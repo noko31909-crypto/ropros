@@ -17,7 +17,9 @@ import { common } from "@/lib/i18n/messages/common";
 import { guideMessages } from "@/lib/i18n/messages/guide";
 import { trackMessages } from "@/lib/i18n/messages/tracks";
 import { workshopMessages } from "@/lib/i18n/messages/workshop";
-import { GUIDE_SLUG as WORKSHOP_GUIDE } from "@/lib/workshop/car";
+import { roverMessages } from "@/lib/i18n/messages/rover";
+import { GUIDE_SLUG as REPAIR_GUIDE } from "@/lib/workshop/car";
+import { ROVER_GUIDE } from "@/lib/workshop/rover/data";
 import { tracksForGuide } from "@/lib/tracks";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { GuideJsonLd } from "@/components/seo/guide-jsonld";
@@ -135,7 +137,8 @@ export default async function GuidePage({ params }: Props) {
               ))}
             </ul>
             <GuideActions slug={guide.slug}>
-              {guide.slug === WORKSHOP_GUIDE && <Link href="/workshop" className="btn btn-secondary"><Hammer className="h-4 w-4 text-accent" aria-hidden />{workshopMessages[locale].promo.guide}</Link>}
+              {guide.slug === ROVER_GUIDE && <Link href="/workshop" className="btn btn-secondary"><Hammer className="h-4 w-4 text-accent" aria-hidden />{roverMessages[locale].promo.guide}</Link>}
+              {guide.slug === REPAIR_GUIDE && <Link href="/workshop/repair" className="btn btn-secondary"><Hammer className="h-4 w-4 text-accent" aria-hidden />{workshopMessages[locale].promo.guide}</Link>}
             </GuideActions>
           </div>
           <GuideBanner guide={guide} welcome={t.welcome} steps={t.stepsCount(guide.steps.length)} parts={t.partsCount(guide.parts.length)} />

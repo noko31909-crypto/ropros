@@ -7,9 +7,12 @@ import { ease, lerp, lerp3, mul, rotX, rotY, rotZ, transformPoint, translate, ty
 import { PARTS, PART_IDS, PIN, PINS, RIDE_H, STAND_H, type PartId, type Pose, type Wire, type WireColor } from "./car.ts";
 import { mix, solve, type Solution } from "./circuit.ts";
 import { COURSE, startWorld, stepWorld, type World } from "./drive.ts";
-import { UNIT, WorkshopGL, viewProjection, type Item, type Rgba, type Sprite, type View } from "./gl.ts";
-import { LED_AT, METER_AT, SCREW_AT } from "./meshes.ts";
+import { UNIT, WorkshopGL, type Kit, viewProjection, type Item, type Rgba, type Sprite, type View } from "./gl.ts";
+import { LED_AT, METER_AT, SCREW_AT, buildMesh, type MeshId } from "./meshes.ts";
 import { M, Shape, bezier } from "./shapes.ts";
+import { atlasCanvas, drawScreen, floorCanvas, matCanvas } from "./textures.ts";
+
+const KIT: Kit = { build: (id) => buildMesh(id as MeshId), ground: ["bench", "arena"], atlas: atlasCanvas, mat: matCanvas, floor: floorCanvas, screen: { w: 256, h: 128, draw: (c, text) => drawScreen(c, text, "V") } };
 
 export type Mode = "parts" | "buck" | "wires" | "repair" | "drive";
 export type StageState = {
@@ -85,7 +88,7 @@ export class Stage {
   private solved: { key: string; s: Solution } | null = null; private focusKey = "";
 
   static create(cv: HTMLCanvasElement, opts: { lowPower?: boolean; reduced?: boolean } = {}): Stage | null {
-    const gl = WorkshopGL.create(cv, opts);
+    const gl = WorkshopGL.create(cv, KIT, opts);
     return gl ? new Stage(cv, gl, !!opts.lowPower, !!opts.reduced) : null;
   }
   private constructor(cv: HTMLCanvasElement, gl: WorkshopGL, lowPower: boolean, reduced: boolean) {
@@ -371,7 +374,7 @@ export class Stage {
     if (W !== this.size[0] || H !== this.size[1]) { this.cv.width = W; this.cv.height = H; this.size = [W, H]; }
     this.vp = viewProjection(this.view, W / H);
 
-    const s = this.state, car = this.carM(), items: Item[] = [], sprites: Sprite[] = [], sol = this.solution();
+    const s = this.state, car = this.carM(), items: Item<MeshId>[] = [], sprites: Sprite[] = [], sol = this.solution();
     const pulse = this.reduced ? 0.6 : 0.5 + 0.5 * Math.sin(this.t / 260), w = this.world;
     items.push({ mesh: this.driving ? "arena" : "bench", m: translate(0, 0, 0) });
     if (this.driving) {

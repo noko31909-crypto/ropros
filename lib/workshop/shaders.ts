@@ -22,7 +22,7 @@ void main() {
 export const FS = (soft: boolean) => `${soft ? "#define SOFT\n" : ""}${HEAD}
 uniform sampler2D u_shadow; uniform sampler2D u_atlas; uniform sampler2D u_screen; uniform sampler2D u_mat; uniform sampler2D u_floor;
 uniform vec3 u_eye; uniform vec3 u_key; uniform vec3 u_bg; uniform vec2 u_res; uniform float u_shadowSize; uniform float u_fade;
-uniform vec4 u_tint; uniform float u_ghost;
+uniform vec4 u_tint; uniform float u_ghost; uniform float u_alpha;
 varying vec3 v_pos; varying vec3 v_nrm; varying vec4 v_col; varying vec2 v_uv; varying vec4 v_mat; varying vec4 v_ls;
 
 vec3 lin(vec3 c) { return c * c * (c * 0.3 + 0.7); }
@@ -48,16 +48,17 @@ float shadowAt(vec3 n) {
 }
 
 float slab(float x, float w, float e) { return smoothstep(-w - e, -w + e, x) - smoothstep(w - e, w + e, x); }
-/* The room as a reflection sees it: dark walls, a large softbox overhead, a lilac strip at the back, a warm one in front. */
+/* The room as a reflection sees it: a white studio with a large softbox overhead, dark flags at the sides and a lilac one behind. */
 vec3 studio(vec3 d, float rough) {
   float e = 0.05 + rough * 0.55;
-  vec3 c = mix(vec3(0.035, 0.033, 0.045), vec3(0.24, 0.235, 0.27), smoothstep(-0.35, 1.0, d.z));
-  float up = max(d.z, 0.0);
-  vec2 q = d.xy / (up + 0.25);
-  c += vec3(2.5, 2.45, 2.4) * slab(q.x + 0.1, 0.75, e) * slab(q.y + 0.35, 0.42, e) * smoothstep(0.02, 0.35, d.z) / (1.0 + rough * 1.6);
-  float az = atan(d.y, d.x);
-  c += vec3(0.95, 0.8, 1.6) * slab(az - 1.9, 0.5, e) * slab(d.z - 0.3, 0.2, e) * 0.9;
-  c += vec3(1.25, 1.0, 0.8) * slab(az + 0.35, 0.3, e) * slab(d.z - 0.35, 0.28, e) * 0.7;
+  vec3 c = mix(vec3(0.30, 0.29, 0.33), vec3(0.80, 0.80, 0.84), smoothstep(-0.25, 0.7, d.z));
+  vec2 q = d.xy / (max(d.z, 0.0) + 0.25);
+  c += vec3(1.7, 1.68, 1.64) * slab(q.x + 0.1, 0.8, e) * slab(q.y + 0.35, 0.46, e) * smoothstep(0.02, 0.35, d.z) / (1.0 + rough * 1.8);
+  float az = atan(d.y, d.x), low = 1.0 - smoothstep(0.35, 0.75, d.z);
+  c *= 1.0 - 0.72 * slab(az - 0.75, 0.32, e) * low;
+  c *= 1.0 - 0.72 * slab(az + 2.35, 0.36, e) * low;
+  c *= 1.0 - 0.6 * slab(d.z - 0.02, 0.09, e);
+  c += vec3(0.22, 0.12, 0.5) * slab(az - 1.9, 0.45, e) * slab(d.z - 0.3, 0.2, e);
   return c;
 }
 
@@ -68,7 +69,7 @@ void main() {
   if (!gl_FrontFacing) n = -n;
   vec3 V = normalize(u_eye - v_pos);
   float ndv = max(dot(n, V), 0.0);
-  if (u_ghost > 0.5) { float f = pow(1.0 - ndv, 1.6); gl_FragColor = vec4(u_tint.rgb, u_tint.a * (0.22 + 0.78 * f)); return; }
+  if (u_ghost > 0.5) { float f = pow(1.0 - ndv, 1.6); gl_FragColor = vec4(u_tint.rgb, u_tint.a * (0.3 + 0.7 * f)); return; }
   vec3 base = v_col.rgb;
   float metal = v_mat.x, rough = v_mat.y, emit = v_mat.z;
   if (tex > 0.5 && tex < 1.5) { vec4 t = texture2D(u_atlas, v_uv); base = mix(base, t.rgb, t.a); metal *= 1.0 - t.a * 0.7; }
@@ -86,21 +87,19 @@ void main() {
   vec3 F = f0 + (1.0 - f0) * pow(1.0 - max(dot(H, V), 0.0), 5.0);
   vec3 Fe = f0 + (max(vec3(1.0 - rough), f0) - f0) * pow(1.0 - ndv, 5.0);
   /* Things close to the bench get less light from the room, most of all underneath. */
-  float occ = mix(0.35 + 0.65 * smoothstep(0.0, 0.45, v_pos.z), 1.0, clamp(n.z, 0.0, 1.0)) * (0.72 + 0.28 * sh);
-  vec3 amb = mix(vec3(0.10, 0.095, 0.125), vec3(0.46, 0.45, 0.52), n.z * 0.5 + 0.5);
-  amb += vec3(0.16, 0.11, 0.3) * max(dot(n, normalize(vec3(-0.35, 0.85, 0.35))), 0.0) + vec3(0.2, 0.15, 0.1) * max(dot(n, normalize(vec3(0.85, -0.35, 0.3))), 0.0);
-  vec3 keyCol = vec3(2.7, 2.58, 2.45);
+  float occ = mix(0.42 + 0.58 * smoothstep(0.0, 0.5, v_pos.z), 1.0, clamp(n.z, 0.0, 1.0)) * (0.74 + 0.26 * sh);
+  vec3 amb = mix(vec3(0.46, 0.45, 0.50), vec3(0.80, 0.80, 0.85), n.z * 0.5 + 0.5);
+  vec3 keyCol = vec3(1.92, 1.86, 1.78);
   vec3 col = albedo * (1.0 - metal) * (amb * occ + keyCol * ndl * sh / 2.4);
-  col += keyCol * ndl * sh * min(D * G, 14.0) * F;
-  col += studio(reflect(-V, n), rough) * Fe * occ;
-  col = mix(col, albedo * 1.6, emit);
-  col += u_tint.rgb * u_tint.a * (0.18 + 0.9 * pow(1.0 - ndv, 2.0));
-  float far = length(v_pos.xy - u_eye.xy * 0.0);
-  col = mix(col, u_bg, smoothstep(u_fade * 0.55, u_fade, far));
+  col += keyCol * ndl * sh * min(D * G, 12.0) * F;
+  col += studio(reflect(-V, n), rough) * Fe * occ * mix(1.0 - rough * 0.75, 1.0, metal);
+  col = mix(col, albedo * 1.35, emit);
+  col = mix(col, u_tint.rgb, u_tint.a * (0.25 + 0.6 * pow(1.0 - ndv, 1.5)));
+  col = mix(col, u_bg, smoothstep(u_fade * 0.5, u_fade, length(v_pos.xy)));
+  col *= 1.02;
   col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
-  vec2 q = gl_FragCoord.xy / u_res - 0.5;
-  col *= 1.0 - dot(q, q) * 0.75;
-  gl_FragColor = vec4(sqrt(max(col, 0.0)), 1.0);
+  float alpha = v_col.a < 0.99 ? clamp(mix(v_col.a, 1.0, pow(1.0 - ndv, 4.0) * 0.7) + dot(F, vec3(0.33)) * min(D * G, 4.0) * ndl * sh, 0.0, 1.0) : 1.0;
+  gl_FragColor = vec4(sqrt(max(col, 0.0)), alpha * u_alpha);
 }`;
 
 export const SHADOW_VS = `

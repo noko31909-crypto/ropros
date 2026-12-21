@@ -1,35 +1,13 @@
 /** Canvas textures for the workshop: printed boards, the bench mat, the test floor and the multimeter screen. */
+import { MONO, SANS, canvas, regionOf, rr } from "./paint.ts";
 import { ARENA, ART, ATLAS, BENCH } from "./meshes.ts";
 import { BOARD_LEFT, BOARD_RIGHT, DRV_LEFT, DRV_RIGHT } from "./car.ts";
 import { COURSE } from "./drive.ts";
 
-const SANS = "'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif";
-const MONO = "'JetBrains Mono', ui-monospace, monospace";
-type Ctx = CanvasRenderingContext2D;
-
-function canvas(w: number, h: number): [HTMLCanvasElement, Ctx | null] {
-  const c = document.createElement("canvas");
-  c.width = w; c.height = h;
-  return [c, c.getContext("2d")];
-}
-const rr = (x: Ctx, a: number, b: number, w: number, h: number, r: number) => { x.beginPath(); if (typeof x.roundRect === "function") x.roundRect(a, b, w, h, r); else x.rect(a, b, w, h); };
-
-/** Draws into an atlas region with the origin at its centre and `s` pixels per millimetre, y up. */
-function region(x: Ctx, k: keyof typeof ART, s: number, draw: (t: { line: (pts: [number, number][], w: number, col: string) => void; text: (str: string, px: number, py: number, size: number, rot?: number, col?: string, align?: CanvasTextAlign, font?: string) => void; ring: (px: number, py: number, r: number, w: number, col: string) => void; box: (px: number, py: number, w: number, h: number, lw: number, col: string) => void }) => void) {
-  const [ox, oy, w, h] = ART[k];
-  x.save(); x.beginPath(); x.rect(ox, oy, w, h); x.clip(); x.translate(ox + w / 2, oy + h / 2);
-  draw({
-    line: (pts, lw, col) => { x.strokeStyle = col; x.lineWidth = lw * s; x.lineJoin = "round"; x.lineCap = "round"; x.beginPath(); pts.forEach(([a, b], i) => (i ? x.lineTo(a * s, -b * s) : x.moveTo(a * s, -b * s))); x.stroke(); },
-    text: (str, px, py, size, rot = 0, col = "#f1f1f5", align = "center", font = SANS) => { x.save(); x.translate(px * s, -py * s); x.rotate(-rot); x.fillStyle = col; x.textAlign = align; x.textBaseline = "middle"; x.font = `600 ${size * s}px ${font}`; x.fillText(str, 0, 0); x.restore(); },
-    ring: (px, py, r, lw, col) => { x.strokeStyle = col; x.lineWidth = lw * s; x.beginPath(); x.arc(px * s, -py * s, r * s, 0, Math.PI * 2); x.stroke(); },
-    box: (px, py, bw, bh, lw, col) => { x.strokeStyle = col; x.lineWidth = lw * s; x.strokeRect((px - bw / 2) * s, (-py - bh / 2) * s, bw * s, bh * s); },
-  });
-  x.restore();
-}
-
 export function atlasCanvas(): HTMLCanvasElement {
   const [c, x] = canvas(ATLAS, ATLAS);
   if (!x) return c;
+  const region = regionOf(ART);
   const Q = Math.PI / 2;
   region(x, "board", 20, (t) => {
     const trace = "rgba(120,130,170,0.20)";
@@ -73,29 +51,29 @@ export function atlasCanvas(): HTMLCanvasElement {
   return c;
 }
 
-/** The bench mat: a dark cutting mat with a violet-grey grid, rulers on the edges. */
+/** The bench mat: a violet cutting mat with a white grid, rulers on the edges. */
 export function matCanvas(size: number): HTMLCanvasElement {
   const w = BENCH.w - 16, [c, x] = canvas(size, size);
   if (!x) return c;
   const s = size / w;
-  x.fillStyle = "#1f1f26"; x.fillRect(0, 0, size, size);
+  x.fillStyle = "#3c3b57"; x.fillRect(0, 0, size, size);
   const g = x.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size * 0.7);
-  g.addColorStop(0, "rgba(130,120,170,.10)"); g.addColorStop(1, "rgba(0,0,0,.25)");
+  g.addColorStop(0, "rgba(255,255,255,.06)"); g.addColorStop(1, "rgba(30,20,80,.10)");
   x.fillStyle = g; x.fillRect(0, 0, size, size);
   const m = 22 * s;
   for (let i = 0; m + i * 10 * s <= size - m + 1; i++) {
     const p = m + i * 10 * s, major = i % 5 === 0;
-    x.fillStyle = major ? "rgba(190,184,214,.24)" : "rgba(190,184,214,.08)";
+    x.fillStyle = major ? "rgba(255,255,255,.42)" : "rgba(255,255,255,.13)";
     const t = Math.max(1, (major ? 0.45 : 0.3) * s);
     x.fillRect(p, m, t, size - 2 * m); x.fillRect(m, p, size - 2 * m, t);
     if (major) {
-      x.fillStyle = "rgba(205,200,226,.5)"; x.font = `500 ${6 * s}px ${MONO}`; x.textAlign = "center"; x.textBaseline = "middle";
+      x.fillStyle = "rgba(255,255,255,.8)"; x.font = `500 ${6 * s}px ${MONO}`; x.textAlign = "center"; x.textBaseline = "middle";
       x.fillText(String(i), p, m / 2); x.fillText(String(i), p, size - m / 2);
       x.fillText(String(i), m / 2, p); x.fillText(String(i), size - m / 2, p);
     }
   }
-  x.strokeStyle = "rgba(205,200,226,.4)"; x.lineWidth = 0.8 * s; x.strokeRect(m, m, size - 2 * m, size - 2 * m);
-  x.strokeStyle = "rgba(178,166,226,.12)"; x.lineWidth = 0.4 * s; x.beginPath();
+  x.strokeStyle = "rgba(255,255,255,.7)"; x.lineWidth = 0.8 * s; x.strokeRect(m, m, size - 2 * m, size - 2 * m);
+  x.strokeStyle = "rgba(255,255,255,.16)"; x.lineWidth = 0.4 * s; x.beginPath();
   for (const k of [0.25, 0.5, 0.75]) { x.moveTo(m, m + (size - 2 * m) * k); x.lineTo(m + (size - 2 * m) * k, m); x.moveTo(size - m, m + (size - 2 * m) * k); x.lineTo(m + (size - 2 * m) * k, size - m); }
   x.stroke();
   return c;
@@ -106,18 +84,18 @@ export function floorCanvas(w: number): HTMLCanvasElement {
   const h = Math.round((w * ARENA.h) / ARENA.w), [c, x] = canvas(w, h);
   if (!x) return c;
   const s = w / ARENA.w, px = (a: number, b: number): [number, number] => [(a + ARENA.w / 2) * s, (ARENA.h / 2 - b) * s];
-  x.fillStyle = "#292833"; x.fillRect(0, 0, w, h);
-  x.fillStyle = "rgba(178,166,226,.07)";
+  x.fillStyle = "#e6e4ee"; x.fillRect(0, 0, w, h);
+  x.fillStyle = "rgba(90,78,150,.10)";
   for (let a = 0; a <= ARENA.w; a += 100) x.fillRect(a * s, 0, Math.max(1, 2 * s), h);
   for (let b = 0; b <= ARENA.h; b += 100) x.fillRect(0, b * s, w, Math.max(1, 2 * s));
   const path = (width: number, col: string, dash: number[] = []) => {
     x.strokeStyle = col; x.lineWidth = width * s; x.lineJoin = "round"; x.setLineDash(dash.map((d) => d * s)); x.beginPath();
     COURSE.path.forEach((p, i) => { const [a, b] = px(p[0], p[1]); if (i) x.lineTo(a, b); else x.moveTo(a, b); }); x.closePath(); x.stroke(); x.setLineDash([]);
   };
-  path(360, "#1c1b24"); path(372, "rgba(0,0,0,0)"); path(330, "#211f2b"); path(7, "rgba(200,192,236,.45)", [70, 55]);
+  path(360, "#cbc5e2"); path(336, "#8e85b8"); path(7, "rgba(255,255,255,.9)", [70, 55]);
   const [a, b] = px(COURSE.start[0], COURSE.start[1]);
   for (let i = 0; i < 10; i++) for (let j = 0; j < 3; j++) { x.fillStyle = (i + j) % 2 ? "#e9e7f2" : "#17161d"; x.fillRect(a + (130 + j * 33) * s, b + (-165 + i * 33) * s, 33 * s + 1, 33 * s + 1); }
-  x.fillStyle = "rgba(200,192,236,.16)"; x.font = `700 ${230 * s}px ${SANS}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("ropros", w / 2, h / 2);
+  x.fillStyle = "rgba(90,78,150,.20)"; x.font = `700 ${230 * s}px ${SANS}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("ropros", w / 2, h / 2);
   return c;
 }
 
