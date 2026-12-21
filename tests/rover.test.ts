@@ -10,7 +10,7 @@ import { roverMessages } from "../lib/i18n/messages/rover.ts";
 import guide from "../content/guides/four-wheel-drive-rover.ts";
 
 const key = (w: { from: string; to: string; color: string }) => `${w.from}|${w.to}|${w.color}`;
-const code = guide.code[0].source;
+const code = guide.code[0]!.source;
 
 test("the rover's wires are exactly the guide's connections", () => {
   assert.equal(guide.slug, ROVER_GUIDE);

@@ -28,7 +28,7 @@ export default async function WorkshopPage() {
     <Container className="pb-12 pt-6 sm:pt-8">
       <h1 className="text-3xl font-semibold tracking-tight text-fg sm:text-4xl"><span className="font-headline font-normal text-brand-gradient">{t.title}</span></h1>
       <p className="mt-2 max-w-3xl text-fg-muted">{t.lead}</p>
-      <RoverBuilder catalog={catalog} source={guide.code[0].source} />
+      <RoverBuilder catalog={catalog} source={guide.code[0]!.source} />
       <div className="mt-8 grid gap-4 lg:grid-cols-[1fr_25rem]">
         <Link href="/workshop/repair" className="group grid items-center overflow-hidden rounded-[28px] border border-line bg-ink-850 transition-colors hover:border-accent/50 sm:grid-cols-[17rem_1fr]">
           {/* eslint-disable-next-line @next/next/no-img-element -- static render of the 3D scene */}
