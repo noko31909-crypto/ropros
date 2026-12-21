@@ -39,7 +39,7 @@ export const privacyMessages = defineMessages({
     sections: [
       { id: "no-account", title: "Without an account", body: [
         "You can read every guide and use the Project Finder, the workbench, the shopping list and the serial monitor without signing in.",
-        "In that case your saved builds, step checklists and workbench are kept only in your browser’s local storage. They never reach our servers, and clearing your browser data deletes them.",
+        "In that case your saved builds, step checklists, workbench and 3D workshop progress are kept only in your browser’s local storage. They never reach our servers, and clearing your browser data deletes them.",
       ] },
       { id: "account", title: "Your account", body: [
         "To share builds, like, comment and earn XP you create an account with an email address, a password and a maker name.",
@@ -64,7 +64,7 @@ export const privacyMessages = defineMessages({
           "lang: remembers your language.",
           "theme: remembers dark, light or device theme.",
           "Supabase sign-in cookies: keep you signed in.",
-          "Local storage: saved builds, step checklists and, while you’re signed out, your workbench.",
+          "Local storage: saved builds, step checklists, your 3D workshop car and, while you’re signed out, your workbench.",
         ],
       ] },
       { id: "services", title: "Services we use", body: [
@@ -103,7 +103,7 @@ export const privacyMessages = defineMessages({
     sections: [
       { id: "no-account", title: "Без аккаунта", body: [
         "Все гайды, Project Finder, верстак, список покупок и Serial-монитор работают без входа.",
-        "В этом случае сохранённые сборки, отметки шагов и верстак хранятся только в локальном хранилище вашего браузера. Они не попадают на наши серверы, а очистка данных браузера их удаляет.",
+        "В этом случае сохранённые сборки, отметки шагов, верстак и прогресс в 3D-мастерской хранятся только в локальном хранилище вашего браузера. Они не попадают на наши серверы, а очистка данных браузера их удаляет.",
       ] },
       { id: "account", title: "Ваш аккаунт", body: [
         "Чтобы делиться сборками, ставить лайки, комментировать и получать XP, вы создаёте аккаунт с адресом почты, паролем и ником мейкера.",
@@ -128,7 +128,7 @@ export const privacyMessages = defineMessages({
           "lang: запоминает язык.",
           "theme: запоминает тему (тёмная, светлая или как на устройстве).",
           "Cookie входа Supabase: держат вас в аккаунте.",
-          "Локальное хранилище: сохранённые сборки, отметки шагов и, пока вы не вошли, ваш верстак.",
+          "Локальное хранилище: сохранённые сборки, отметки шагов, ваша машинка из 3D-мастерской и, пока вы не вошли, ваш верстак.",
         ],
       ] },
       { id: "services", title: "Сервисы, которые мы используем", body: [
@@ -167,7 +167,7 @@ export const privacyMessages = defineMessages({
     sections: [
       { id: "no-account", title: "Аккаунтсыз", body: [
         "Барлық нұсқаулықтар, Project Finder, верстак, сатып алу тізімі және Serial-монитор кірмей-ақ жұмыс істейді.",
-        "Бұл жағдайда сақталған құрастырулар, қадам белгілері және верстак тек браузеріңіздің жергілікті жадында сақталады. Олар біздің серверлерге жетпейді, ал браузер деректерін тазаласаңыз, жойылады.",
+        "Бұл жағдайда сақталған құрастырулар, қадам белгілері, верстак және 3D шеберханадағы прогресс тек браузеріңіздің жергілікті жадында сақталады. Олар біздің серверлерге жетпейді, ал браузер деректерін тазаласаңыз, жойылады.",
       ] },
       { id: "account", title: "Сіздің аккаунтыңыз", body: [
         "Құрастыруларыңызбен бөлісу, лайк басу, пікір жазу және XP жинау үшін электрондық пошта, құпиясөз және мейкер есімімен аккаунт жасайсыз.",
@@ -192,7 +192,7 @@ export const privacyMessages = defineMessages({
           "lang: тілді есте сақтайды.",
           "theme: тақырыпты есте сақтайды (қараңғы, ашық немесе құрылғыдағыдай).",
           "Supabase кіру cookie-лері: аккаунтта қалуыңызға мүмкіндік береді.",
-          "Жергілікті жад: сақталған құрастырулар, қадам белгілері және кірмеген кезде верстагыңыз.",
+          "Жергілікті жад: сақталған құрастырулар, қадам белгілері, 3D шеберханадағы көлігіңіз және кірмеген кезде верстагыңыз.",
         ],
       ] },
       { id: "services", title: "Біз қолданатын сервистер", body: [
