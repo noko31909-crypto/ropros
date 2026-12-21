@@ -17,4 +17,4 @@ export function siteUrl(): URL {
 }
 
 /** Public pages worth indexing (guides are added from the guide list). */
-export const INDEXED_PAGES = ["/", "/ftc", "/ftc/tools", "/ftc/simulator", "/fll/simulator", "/ftc/teach", "/team-hub", "/first", "/first/club-kit", "/first/kazakhstan", "/teams", "/impact", "/evidence", "/schools", "/connect", "/lab", "/projects", "/tracks", "/components", "/finder", "/community", "/serial", "/about", "/privacy", "/terms"] as const;
+export const INDEXED_PAGES = ["/", "/ftc", "/ftc/tools", "/ftc/simulator", "/fll/simulator", "/ftc/teach", "/team-hub", "/first", "/first/club-kit", "/first/kazakhstan", "/teams", "/impact", "/evidence", "/schools", "/connect", "/lab", "/projects", "/workshop", "/tracks", "/components", "/finder", "/community", "/serial", "/about", "/privacy", "/terms"] as const;

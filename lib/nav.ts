@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { ChartColumn, Bot, Boxes, CircuitBoard, Calculator, ClipboardList, Compass, Gamepad2, GraduationCap, ListOrdered, HeartHandshake, MapPin, School, Trophy, UsersRound, Cpu, Layers, PackageSearch, Radio, Route, ShoppingCart, Usb, Users, Wrench } from "lucide-react";
+import { ChartColumn, Bot, Boxes, CircuitBoard, Calculator, ClipboardList, Compass, Gamepad2, GraduationCap, Hammer, ListOrdered, HeartHandshake, MapPin, School, Trophy, UsersRound, Cpu, Layers, PackageSearch, Radio, Route, ShoppingCart, Usb, Users, Wrench } from "lucide-react";
 import type { common } from "@/lib/i18n/messages/common";
 
 type T = (typeof common)["en"];
@@ -13,6 +13,7 @@ export function buildNav(t: T): NavItem[] {
   return [
     { key: "projects", label: t.nav.hub, icon: CircuitBoard, children: [
       { label: t.nav.allBuilds, href: "/projects", description: t.nav.allBuildsDesc, icon: Layers },
+      { label: t.nav.workshop, href: "/workshop", description: t.nav.workshopDesc, icon: Hammer },
       { label: t.nav.tracks, href: "/tracks", description: t.nav.tracksDesc, icon: Route },
       { label: t.nav.robotics, href: "/projects?category=robotics", description: t.nav.roboticsDesc, icon: Bot },
       { label: "Arduino", href: "/projects?board=arduino", description: t.nav.arduinoDesc, icon: Cpu },
@@ -49,6 +50,7 @@ export function buildFooter(t: T): { title: string; links: NavLink[] }[] {
     { title: t.footer.build, links: [
       { label: t.nav.lab, href: "/lab" },
       { label: t.nav.hub, href: "/projects" },
+      { label: t.nav.workshop, href: "/workshop" },
       { label: t.nav.tracks, href: "/tracks" },
       { label: t.nav.robotics, href: "/projects?category=robotics" },
       { label: t.nav.components, href: "/components" },
@@ -85,7 +87,7 @@ export function buildFooter(t: T): { title: string; links: NavLink[] }[] {
 export function sectionOf(pathname: string): string {
   if (pathname === "/") return "home";
   if (pathname.startsWith("/profile")) return "profile";
-  if (pathname.startsWith("/projects") || pathname.startsWith("/tracks")) return "projects";
+  if (["/projects", "/tracks", "/workshop"].some((p) => pathname.startsWith(p))) return "projects";
   if (pathname.startsWith("/lab")) return "lab";
   if (pathname.startsWith("/ftc") || pathname.startsWith("/fll")) return "ftc";
   if (pathname.startsWith("/first")) return "first";
