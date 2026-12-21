@@ -14,7 +14,7 @@ import { CATALOG_COUNTS, FEATURED, getProject } from "@/lib/projects";
 import { TRACKS } from "@/lib/tracks";
 import { LAB_SKILLS } from "@/content/lab/skills";
 import { labMessages } from "@/lib/i18n/messages/lab";
-import { workshopMessages } from "@/lib/i18n/messages/workshop";
+import { roverMessages } from "@/lib/i18n/messages/rover";
 import { Compass, GraduationCap, PlayCircle, School } from "lucide-react";
 import { PathwayStats } from "@/components/first/pathway-stats";
 import { firstMessages } from "@/lib/i18n/messages/first";
@@ -52,7 +52,7 @@ export default async function HomePage() {
   const tm = trackMessages[locale];
   const lm = labMessages[locale];
   const fm = firstMessages[locale].home;
-  const wm = workshopMessages[locale].promo;
+  const wm = roverMessages[locale].promo;
   // The platforms a track uses, as the same neon pills the cards carry.
   const boardsOf = (guides: readonly string[]) => [...new Set(guides.flatMap((slug) => { const p = getProject(slug); return p ? [p.board] : []; }))];
   // Icons carry the platform colours of the card pills (Arduino teal, ESP32 orange, Raspberry Pi pink).
@@ -100,7 +100,7 @@ export default async function HomePage() {
         <Container>
           <Link href="/workshop" className="group grid items-center overflow-hidden rounded-[28px] border border-line bg-ink-850 transition-colors hover:border-accent/50 lg:grid-cols-[1.35fr_1fr]">
             {/* eslint-disable-next-line @next/next/no-img-element -- static render of the 3D scene */}
-            <img src="/workshop/car.jpg" alt={wm.alt} width={1600} height={900} loading="lazy" className="aspect-video h-full w-full object-cover" />
+            <img src="/workshop/rover.jpg" alt={wm.alt} width={1600} height={900} loading="lazy" className="aspect-video h-full w-full object-cover" />
             <div className="p-6 sm:p-10">
               <h2 id="workshop-title" className="text-[1.75rem] font-semibold leading-tight tracking-tight text-fg sm:text-4xl">{wm.title}</h2>
               <p className="mt-3 text-fg-muted">{wm.body}</p>

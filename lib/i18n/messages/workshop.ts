@@ -3,9 +3,9 @@ import type { PartId } from "../../workshop/car.ts";
 import type { FaultId, Issue, Symptom } from "../../workshop/circuit.ts";
 import type { StageId } from "../../workshop/save.ts";
 
-/** The 3D workshop (/workshop): build the ESP32 Wi-Fi car in 3D, wire it, break it, repair it, drive it. */
+/** The repair bay (/workshop/repair): build the ESP32 Wi-Fi car in 3D, wire it, break it, repair it, drive it. */
 type Msgs = {
-  title: string; lead: string; honest: string; guideLink: string; sceneLabel: string; loading: string;
+  title: string; back: string; lead: string; honest: string; guideLink: string; sceneLabel: string; loading: string;
   modes: { label: string; build: string; repair: string };
   stages: Record<StageId, string>; stageLabel: string;
   view: { reset: string; soundOn: string; soundOff: string; labels: string; explode: string; hint: string };
@@ -23,13 +23,13 @@ type Msgs = {
   drive: { title: string; body: string; gate: (n: number, all: number) => string; time: string; best: string; finish: (s: string) => string; again: string; seconds: string; toBench: string; needPower: string };
   repair: { title: string; lead: string; car: (n: number) => string; fixed: string; progress: (n: number, all: number) => string; owner: string; how: string; hint: string; answer: string; plan: string; planNote: string; solved: string; lesson: string; next: string; all: string; restart: string };
   faults: Record<FaultId, { story: string; hint: string; answer: string; lesson: string }>;
-  promo: { title: string; body: string; cta: string; alt: string; guide: string };
+  promo: { guide: string };
 };
 
 export const workshopMessages = defineMessages<Msgs>({
   en: {
-    title: "3D workshop",
-    lead: "Build a Wi-Fi robot car on ESP32 in your browser: put on the parts, set the voltage, connect 20 wires and drive. Mistakes are allowed here, and you will see what each one does.",
+    title: "Repair bay", back: "3D workshop",
+    lead: "A Wi-Fi robot car on ESP32. Put on the parts, set the voltage, connect 20 wires and drive, or fix six broken cars with a multimeter. Mistakes are allowed here, and you will see what each one does.",
     honest: "A simplified model for learning. The wiring is the same as in the guide, but the car has not been tested as a real build by us, so measure before you power your own.",
     guideLink: "Open the full guide with code", sceneLabel: "3D scene: a workbench with the robot car", loading: "Setting out the parts…",
     modes: { label: "Workshop mode", build: "Build", repair: "Repair" },
@@ -107,11 +107,11 @@ export const workshopMessages = defineMessages<Msgs>({
       vm: { story: "Same as car 3: the light is on, the wheels are dead. I checked STBY, it is fine.", hint: "The driver has two supplies: VCC for logic and VM for motors. Measure both against GND.", answer: "VM is not connected. Run a wire from switch contact 1 to VM.", lesson: "Two cars can fail in the same way for different reasons. The multimeter tells them apart." },
       switch: { story: "I turn it on and nothing happens. I turn it off and the light comes on!", hint: "The switch joins C with contact 1 or contact 2. Which contact are the wires on?", answer: "Both wires are on contact 2. Move them to contact 1.", lesson: "A three-pin switch always connects the middle contact to one of the two sides." },
     },
-    promo: { title: "Build a robot car in 3D", body: "Eleven parts, twenty wires, one multimeter. Put it together, make mistakes safely and drive it. Then repair six broken cars.", cta: "Open the workshop", alt: "A 3D model of the ESP32 robot car with all its wires", guide: "Build it in 3D first" },
+    promo: { guide: "Build it in 3D first" },
   },
   ru: {
-    title: "3D-мастерская",
-    lead: "Соберите Wi-Fi-машинку на ESP32 прямо в браузере: поставьте детали, выставьте напряжение, подключите 20 проводов и поезжайте. Ошибаться здесь можно: вы увидите, к чему ведёт каждая ошибка.",
+    title: "Ремонтный бокс", back: "3D-мастерская",
+    lead: "Wi-Fi-машинка на ESP32. Поставьте детали, выставьте напряжение, подключите 20 проводов и поезжайте или почините шесть сломанных машин с мультиметром. Ошибаться здесь можно: вы увидите, к чему ведёт каждая ошибка.",
     honest: "Это упрощённая модель для обучения. Подключение такое же, как в гайде, но вживую мы эту машинку не проверяли, поэтому перед включением своей всё измерьте.",
     guideLink: "Открыть полный гайд с кодом", sceneLabel: "3D-сцена: верстак с робомашинкой", loading: "Раскладываем детали…",
     modes: { label: "Режим мастерской", build: "Сборка", repair: "Ремонт" },
@@ -189,11 +189,11 @@ export const workshopMessages = defineMessages<Msgs>({
       vm: { story: "Как у машинки 3: лампочка горит, колёса стоят. STBY я проверил, там всё в порядке.", hint: "У драйвера два питания: VCC для логики и VM для моторов. Измерьте оба относительно GND.", answer: "VM не подключён. Проведите провод от контакта 1 выключателя к VM.", lesson: "Две машинки могут ломаться одинаково, а причины разные. Отличить их помогает мультиметр." },
       switch: { story: "Включаю, и ничего. Выключаю, и лампочка загорается!", hint: "Выключатель соединяет C с контактом 1 или с контактом 2. На каком сидят провода?", answer: "Оба провода на контакте 2. Перенесите их на контакт 1.", lesson: "Выключатель с тремя выводами всегда соединяет средний контакт с одним из крайних." },
     },
-    promo: { title: "Соберите робомашинку в 3D", body: "Одиннадцать деталей, двадцать проводов, один мультиметр. Соберите, ошибайтесь без последствий и поезжайте. А потом почините шесть сломанных машинок.", cta: "Открыть мастерскую", alt: "3D-модель робомашинки на ESP32 со всеми проводами", guide: "Сначала собрать в 3D" },
+    promo: { guide: "Сначала собрать в 3D" },
   },
   kk: {
-    title: "3D шеберхана",
-    lead: "ESP32-дегі Wi-Fi көлікті браузерде құрастырыңыз: бөлшектерді орнатыңыз, кернеуді баптаңыз, 20 сымды қосып, жүріп көріңіз. Мұнда қателесуге болады: әр қатенің неге әкелетінін көресіз.",
+    title: "Жөндеу боксы", back: "3D шеберхана",
+    lead: "ESP32-дегі Wi-Fi көлік. Бөлшектерді орнатып, кернеуді баптап, 20 сымды қосып жүргізіңіз немесе алты бұзылған көлікті мультиметрмен жөндеңіз. Мұнда қателесуге болады: әр қатенің неге әкелетінін көресіз.",
     honest: "Бұл оқуға арналған жеңілдетілген модель. Қосылу сызбасы нұсқаулықтағыдай, бірақ біз бұл көлікті шынайы түрде сынаған жоқпыз, сондықтан өзіңіздікін қоспас бұрын бәрін өлшеңіз.",
     guideLink: "Коды бар толық нұсқаулықты ашу", sceneLabel: "3D көрініс: робот көлік тұрған верстак", loading: "Бөлшектерді жайып жатырмыз…",
     modes: { label: "Шеберхана режимі", build: "Құрастыру", repair: "Жөндеу" },
@@ -271,6 +271,6 @@ export const workshopMessages = defineMessages<Msgs>({
       vm: { story: "3-көліктегідей: шам жанып тұр, дөңгелектер тұр. STBY-ді тексердім, ол дұрыс.", hint: "Драйвердің екі қуаты бар: логикаға VCC, моторларға VM. Екеуін де GND бойынша өлшеңіз.", answer: "VM қосылмаған. Ажыратқыштың 1-контактісінен VM-ге сым тартыңыз.", lesson: "Екі көлік бірдей бұзылуы мүмкін, ал себебі әртүрлі. Оларды мультиметр ажыратып береді." },
       switch: { story: "Қосамын, ештеңе болмайды. Өшіремін, шам жанады!", hint: "Ажыратқыш C-ны 1-контактімен немесе 2-контактімен қосады. Сымдар қайсысында тұр?", answer: "Екі сым да 2-контактіде. Оларды 1-контактіге ауыстырыңыз.", lesson: "Үш шығысты ажыратқыш ортаңғы контактіні әрқашан шеткі екеуінің бірімен қосады." },
     },
-    promo: { title: "Робот көлікті 3D-де құрастырыңыз", body: "Он бір бөлшек, жиырма сым, бір мультиметр. Құрастырыңыз, қауіпсіз қателесіңіз, жүргізіп көріңіз. Содан кейін алты бұзылған көлікті жөндеңіз.", cta: "Шеберхананы ашу", alt: "ESP32-дегі робот көліктің барлық сымдары бар 3D моделі", guide: "Алдымен 3D-де құрастыру" },
+    promo: { guide: "Алдымен 3D-де құрастыру" },
   },
 });

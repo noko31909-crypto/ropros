@@ -1,35 +1,49 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Info } from "lucide-react";
+import { ArrowRight, Info, Wrench } from "lucide-react";
 import { Container } from "@/components/ui/container";
-import { Workshop } from "@/components/workshop/workshop";
+import { RoverBuilder } from "@/components/workshop/rover/rover-builder";
+import guide from "@/content/guides/four-wheel-drive-rover";
 import { getLocale } from "@/lib/i18n/server";
-import { workshopMessages } from "@/lib/i18n/messages/workshop";
+import { roverMessages } from "@/lib/i18n/messages/rover";
 import { COMPONENTS } from "@/lib/hardware/components";
 import { isComponentId } from "@/lib/hardware/ids";
-import { GUIDE_SLUG, PARTS, PART_IDS } from "@/lib/workshop/car";
+import { KIT, KIT_PART, ROVER_GUIDE, type KitId } from "@/lib/workshop/rover/data";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = workshopMessages[await getLocale()];
-  const images = [{ url: "/workshop/car.jpg", width: 1600, height: 900 }];
+  const t = roverMessages[await getLocale()];
+  const images = [{ url: "/workshop/rover.jpg", width: 1600, height: 900 }];
   return { title: t.title, description: t.lead, alternates: { canonical: "/workshop" }, openGraph: { type: "website", siteName: "ropros", url: "/workshop", title: t.title, description: t.lead, images }, twitter: { card: "summary_large_image", title: t.title, description: t.lead, images } };
 }
 
-/** Parts-catalog id of each component on the bench, for the "you own it" ticks. */
-const catalog = Object.fromEntries(PART_IDS.flatMap((id) => {
-  const c = PARTS[id].component, part = isComponentId(c) ? COMPONENTS[c].finderPartId : undefined;
-  return part ? [[c, part]] : [];
+/** Parts-catalog id of each row, for the "on your workbench" ticks. */
+const catalog: Partial<Record<KitId, string>> = Object.fromEntries(KIT.flatMap((k) => {
+  const c = KIT_PART[k], part = c && isComponentId(c) ? COMPONENTS[c].finderPartId : undefined;
+  return part ? [[k, part]] : [];
 }));
 
 export default async function WorkshopPage() {
-  const t = workshopMessages[await getLocale()];
+  const t = roverMessages[await getLocale()];
   return (
-    <Container className="py-8 sm:py-12">
-      <h1 className="text-3xl font-semibold tracking-tight text-fg sm:text-5xl"><span className="font-headline font-normal text-brand-gradient">{t.title}</span></h1>
-      <p className="mt-3 max-w-3xl text-fg-muted">{t.lead}</p>
-      <Workshop catalog={catalog} />
-      <p className="mt-6 flex max-w-3xl items-start gap-2 text-sm text-fg-subtle"><Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{t.honest}</p>
-      <Link href={`/projects/${GUIDE_SLUG}`} className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-hover">{t.guideLink}<ArrowRight className="h-4 w-4" aria-hidden /></Link>
+    <Container className="pb-12 pt-6 sm:pt-8">
+      <h1 className="text-3xl font-semibold tracking-tight text-fg sm:text-4xl"><span className="font-headline font-normal text-brand-gradient">{t.title}</span></h1>
+      <p className="mt-2 max-w-3xl text-fg-muted">{t.lead}</p>
+      <RoverBuilder catalog={catalog} source={guide.code[0]!.source} />
+      <div className="mt-8 grid gap-4 lg:grid-cols-[1fr_25rem]">
+        <Link href="/workshop/repair" className="group grid items-center overflow-hidden rounded-[28px] border border-line bg-ink-850 transition-colors hover:border-accent/50 sm:grid-cols-[17rem_1fr]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- static render of the 3D scene */}
+          <img src="/workshop/car.jpg" alt="" width={1600} height={900} loading="lazy" className="aspect-video h-full w-full object-cover" />
+          <span className="block p-5 sm:p-6">
+            <span className="flex items-center gap-2 text-lg font-semibold text-fg"><Wrench className="h-4 w-4 text-accent" aria-hidden />{t.repair.title}</span>
+            <span className="mt-1.5 block text-sm leading-relaxed text-fg-muted">{t.repair.body}</span>
+            <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accent">{t.repair.cta}<ArrowRight className="h-4 w-4" aria-hidden /></span>
+          </span>
+        </Link>
+        <div className="self-center">
+          <p className="flex items-start gap-2 text-sm leading-relaxed text-fg-subtle"><Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{t.honest}</p>
+          <Link href={`/projects/${ROVER_GUIDE}`} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-hover">{t.guide}<ArrowRight className="h-4 w-4" aria-hidden /></Link>
+        </div>
+      </div>
     </Container>
   );
 }

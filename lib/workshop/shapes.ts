@@ -4,7 +4,7 @@ import { MeshBuilder, type Color, type Mat } from "../ftc/sim/gl/mesh.ts";
 
 /** Material: metalness, roughness, glow, texture (0 none, 1 decal atlas, 2 meter screen, 3 bench mat, 4 floor, 5 soft disc, 6 ring). */
 export const M = {
-  matte: [0, 0.85, 0, 0], plastic: [0, 0.42, 0, 0], gloss: [0, 0.16, 0, 0], cable: [0, 0.55, 0, 0], rubber: [0, 0.9, 0, 0], pcb: [0, 0.34, 0, 0],
+  matte: [0, 0.85, 0, 0], plastic: [0, 0.42, 0, 0], gloss: [0, 0.16, 0, 0], cable: [0, 0.8, 0, 0], rubber: [0, 0.9, 0, 0], pcb: [0, 0.34, 0, 0],
   steel: [1, 0.28, 0, 0], brushed: [1, 0.45, 0, 0], gold: [1, 0.24, 0, 0], acrylic: [0, 0.1, 0, 0],
   glow: [0, 1, 1, 0], decal: [0, 0.45, 0, 1], screen: [0, 0.2, 0.9, 2], mat: [0, 0.8, 0, 3], floor: [0, 0.6, 0, 4], sprite: [0, 1, 1, 5],
 } as const satisfies Record<string, Mat>;

@@ -85,10 +85,16 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
   safe Python subset for the SPIKE App 3 API: own tokenizer/parser/interpreter with a step limit, no eval; a project is main.py plus up to 5 own modules, `compileProject()`; examples use a drive.py helper library and no fixed sleeps), UI `components/fll/*`, strings
   `lib/i18n/messages/fll.ts`, tests `tests/fll-sim.test.ts`. Mission models are simplified, practice points only (never official scoring);
   examples are "reviewed", never tested on a real hub. BIOGLOW/FIRST used with permission; LEGO/SPIKE are plain trademark notices only.
-- 3D workshop (`/workshop`): assemble, wire, break, repair and drive the `esp32-wifi-robot-car` in 3D. Pure logic `lib/workshop/car.ts` (parts, pins, `PLAN` = the
-  guide's 20 wires, tests compare them), `circuit.ts` (what a wrong wire or voltage does, multimeter, 6 `FAULTS`), `drive.ts`; own WebGL scene `stage.ts` + `gl.ts`/`meshes.ts`
-  (no three.js, no assets), UI `components/workshop/*`, strings `lib/i18n/messages/workshop.ts`, tests `tests/workshop.test.ts`. Progress only in local storage
-  (`ropros:workshop`), no XP. A simplified model: never call the car tested. Poster `public/workshop/car.jpg` is a render of the scene.
+- 3D workshop (`/workshop`): build the `four-wheel-drive-rover` guide in 3D, 11 steps from the parts to a test drive. Pure data and logic in `lib/workshop/rover/`:
+  `data.ts` (parts, pins, the guide's 23 wires, tasks and a timeline per step: a part's place is a pure function of step and time), `meshes.ts`/`plate.ts`/`art.ts`
+  (all models and labels drawn in code), `sim.ts` (drive physics, sonar and the guide's sketch as a generator, `withTune()`), `save.ts` (local storage `ropros:rover`),
+  `stage.ts` (scene and camera). UI `components/workshop/rover/*`, strings `lib/i18n/messages/rover.ts`, tests `tests/rover.test.ts` (wires, parts and serial lines
+  must match the guide). Step pictures `public/workshop/steps/*.webp` and the poster `public/workshop/rover.jpg` are renders of the scene.
+- Repair bay (`/workshop/repair`): assemble, wire, break, repair and drive the `esp32-wifi-robot-car`. Pure logic `lib/workshop/car.ts` (parts, pins, `PLAN` = the
+  guide's 20 wires, tests compare them), `circuit.ts` (what a wrong wire or voltage does, multimeter, 6 `FAULTS`), `drive.ts`; UI `components/workshop/*.tsx`,
+  strings `lib/i18n/messages/workshop.ts`, tests `tests/workshop.test.ts`, local storage `ropros:workshop`, poster `public/workshop/car.jpg`.
+  Both share our own WebGL engine (`lib/workshop/gl.ts`, `shaders.ts`, `shapes.ts`, `details.ts`, `textures.ts`, `paint.ts`; no three.js, no downloaded models).
+  No XP. Simplified models: never call either car tested.
 - Team Hub (`/team-hub`, 0009, `components/team/team-hub.tsx`, strings `lib/i18n/messages/team.ts`): private team workspaces joined by
   invite code (coach/captain see it). Sustain plan, goals, meeting log, self-assessed skills matrix. Members only, maker names only.
   FTC tools page `/ftc/tools` (`lib/ftc/tools.ts`), level checks `/ftc/check/<n>` saved as `l<n>-check` (not counted as lessons in public

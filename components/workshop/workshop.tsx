@@ -294,7 +294,7 @@ export function Workshop({ catalog }: { catalog: Record<string, string> }) {
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_23rem]">
-        <div className="relative h-[58svh] min-h-[340px] overflow-hidden rounded-[28px] border border-line bg-[#0f0f12] lg:h-[min(74svh,760px)]">
+        <div className="relative h-[58svh] min-h-[340px] overflow-hidden rounded-[28px] border border-line bg-[#e9e9ec] lg:h-[min(74svh,760px)]">
           <WorkshopView state={view} labels={labels} label={t.sceneLabel} stageRef={stage} onReady={() => setReady(true)} onFail={() => setFailed(true)}
             events={{
               part: place, pin: onPin, join: (a, b) => (tool === "meter" ? setProbes([a, b]) : connect(a, b)),
@@ -306,7 +306,7 @@ export function Workshop({ catalog }: { catalog: Record<string, string> }) {
                 if (e === "finish") setSaved((v) => ({ ...v, best: v.best === null || w.time < v.best ? Math.round(w.time * 10) / 10 : v.best }));
               },
             }}>
-            {!ready && <p className="absolute inset-0 flex items-center justify-center text-sm text-[#b4b4bf]">{t.loading}</p>}
+            {!ready && <p className="absolute inset-0 flex items-center justify-center text-sm text-[#4a4a56]">{t.loading}</p>}
             {mode === "drive" && (
               <p className="absolute left-3 top-3 rounded-2xl bg-[#15151a]/75 px-3.5 py-2 text-sm text-[#e6e6ec] backdrop-blur-sm sm:left-5 sm:top-5">
                 <span className="font-mono text-lg font-semibold"><span ref={clock}>0.0</span> {t.drive.seconds}</span>
