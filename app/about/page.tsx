@@ -7,10 +7,13 @@ import { getLocale } from "@/lib/i18n/server";
 import { aboutMessages } from "@/lib/i18n/messages/about";
 import { ISSUES_URL, REPO_URL, contactEmail } from "@/lib/legal";
 import { LOCALE_TAG } from "@/lib/i18n/config";
+import { editionMessages } from "@/lib/i18n/messages/edition";
+import { MAKER } from "@/lib/edition";
 import { TIMELINE, type TimelineEntry } from "@/content/timeline";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = aboutMessages[await getLocale()];
+  const locale = await getLocale();
+  const t = MAKER ? { ...aboutMessages[locale], ...editionMessages[locale].about } : aboutMessages[locale];
   return { title: t.title, description: t.lead };
 }
 
@@ -37,7 +40,7 @@ function byMonth(entries: readonly TimelineEntry[]): [string, TimelineEntry[]][]
 
 export default async function AboutPage() {
   const locale = await getLocale();
-  const t = aboutMessages[locale];
+  const t = MAKER ? { ...aboutMessages[locale], ...editionMessages[locale].about } : aboutMessages[locale];
   const month = new Intl.DateTimeFormat(LOCALE_TAG[locale], { month: "long", year: "numeric", timeZone: "UTC" });
   const email = contactEmail();
   return (
@@ -48,18 +51,19 @@ export default async function AboutPage() {
       <Container className="py-12 sm:py-16">
         <Block id="mission" {...t.mission} />
         <Block id="who" {...t.who} />
-        <Block id="independence" {...t.independence} />
+        {!MAKER && <Block id="independence" {...t.independence} />}
         <Block id="data" {...t.data}>
           <Link href="/privacy" className={more}>{t.privacyLink}<ArrowRight className="h-4 w-4" aria-hidden /></Link>
         </Block>
-        <Block id="numbers" {...t.numbers}>
+        {!MAKER && <Block id="numbers" {...t.numbers}>
           <Link href="/impact" className={more}>{t.impactLink}<ArrowRight className="h-4 w-4" aria-hidden /></Link>
-        </Block>
+        </Block>}
         <Block id="development" {...t.dev}>
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className={more}>{t.repoLink}<ExternalLink className="h-4 w-4" aria-hidden /></a>
         </Block>
         <Block id="ai-assisted" {...t.ai} />
-        <section id="timeline" aria-labelledby="timeline-h" className="scroll-mt-24 border-t border-line py-8">
+        {/* The timeline lists the shared repository's changes, most of them about FTC. */}
+        {!MAKER && <section id="timeline" aria-labelledby="timeline-h" className="scroll-mt-24 border-t border-line py-8">
           <h2 id="timeline-h" className="text-xl font-semibold text-fg sm:text-2xl">{t.timelineTitle}</h2>
           <p className="mt-3 max-w-3xl leading-relaxed text-fg-muted">{t.timelineLead}</p>
           <p className="mt-2 font-mono text-xs text-fg-subtle">{t.timelineCount(TIMELINE.length)}</p>
@@ -80,7 +84,7 @@ export default async function AboutPage() {
               </li>
             ))}
           </ol>
-        </section>
+        </section>}
         <section id="contact" aria-labelledby="contact-h" className="scroll-mt-24 border-t border-line py-8">
           <h2 id="contact-h" className="text-xl font-semibold text-fg sm:text-2xl">{t.contactTitle}</h2>
           {email ? (

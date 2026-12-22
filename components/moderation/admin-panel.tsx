@@ -14,6 +14,7 @@ import { PathwayAdmin } from "@/components/moderation/pathway-admin";
 import { ImpactAdmin } from "@/components/moderation/impact-admin";
 import { OfficialTeamsAdmin } from "@/components/moderation/official-teams-admin";
 import { buttonClass } from "@/components/ui/button";
+import { MAKER } from "@/lib/edition";
 
 type Named = { name: string } | null;
 type ReportRow = {
@@ -199,9 +200,7 @@ export function AdminPanel() {
           )}
         </section>
       </div>
-      <PathwayAdmin />
-      <ImpactAdmin />
-      <OfficialTeamsAdmin />
+      {!MAKER && <><PathwayAdmin /><ImpactAdmin /><OfficialTeamsAdmin /></>}
       <p className="border-t border-line pt-6 text-xs text-fg-subtle">{a.howTo}</p>
     </div>
   );

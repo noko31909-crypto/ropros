@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { AUTH_COOKIE_OPTIONS, supabasePublicConfig } from "@/lib/supabase/public-config";
 import { TURNSTILE_ORIGIN } from "@/lib/turnstile";
 import { GUIDE_SLUG_LIST } from "@/content/guides/slugs";
+import { MAKER, isFullOnly } from "@/lib/edition";
 
 // Guide covers are served from this CDN (content/covers.json).
 const COVER_CDN = "https://d2ol7oe51mr4n9.cloudfront.net";
@@ -44,9 +45,9 @@ export async function proxy(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
   const csp = contentSecurityPolicy(nonce, url);
 
-  // A guide page that does not exist answers a real 404 (the page itself streams, which would lock in a 200).
+  // A guide page that does not exist, or a section this edition does not have, answers a real 404 (the page itself streams, which would lock in a 200).
   const guide = GUIDE_PATH.exec(request.nextUrl.pathname)?.[1];
-  const missing = guide !== undefined && !KNOWN_GUIDES.has(guide);
+  const missing = (guide !== undefined && !KNOWN_GUIDES.has(guide)) || (MAKER && isFullOnly(request.nextUrl.pathname));
 
   // Rebuilt after a session refresh so server components see the new auth cookies and the nonce.
   const forward = () => {

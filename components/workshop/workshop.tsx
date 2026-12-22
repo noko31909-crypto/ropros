@@ -1,5 +1,6 @@
 "use client";
 
+import { MAKER } from "@/lib/edition";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, Cable, Check, Eraser, Eye, Gauge, Hammer, Lightbulb, Minus, Plus, Power, RotateCcw, Rows3, Tag, Undo2, Volume2, VolumeX, Wrench } from "lucide-react";
@@ -19,7 +20,7 @@ type Tab = "build" | "repair";
 type Tool = "wire" | "meter";
 type Mood = "wave" | "think" | "ok" | "oops" | "win" | "fix";
 type Say = { mood: Mood; title: string; body: string; tone?: "bad" | "good" };
-const ART: Record<Mood, string> = { wave: "/switch/wave.webp", think: "/switch/think.webp", ok: "/switch/px-ok.webp", oops: "/switch/px-oops.webp", win: "/switch/px-win.webp", fix: "/switch/px-fix.webp" };
+const ART: Record<Mood, string> = { wave: MAKER ? "/switch/px-cheer.webp" : "/switch/wave.webp", think: MAKER ? "/switch/px-code.webp" : "/switch/think.webp", ok: "/switch/px-ok.webp", oops: "/switch/px-oops.webp", win: "/switch/px-win.webp", fix: "/switch/px-fix.webp" };
 const ALL = new Set<PartId>(PART_IDS);
 const DOT: Record<Wire["color"], string> = { red: "#de2c34", black: "#4a4a56", orange: "#f68c28", yellow: "#f6ce32", green: "#38ba60", blue: "#3e80f6", white: "#ececf2" };
 const inGoodRange = (v: number) => v >= BUCK_GOOD[0] && v <= BUCK_GOOD[1];
