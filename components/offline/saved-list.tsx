@@ -7,11 +7,14 @@ import { useLocale, useMessages } from "@/components/i18n/locale-provider";
 import { buttonClass } from "@/components/ui/button";
 import { LOCALE_TAG } from "@/lib/i18n/config";
 import { offlineMessages } from "@/lib/i18n/messages/offline";
+import { editionMessages } from "@/lib/i18n/messages/edition";
+import { MAKER } from "@/lib/edition";
 import type { SavedEntry } from "@/lib/offline";
 import { mb, offlineSupported, removePage, savedEntries } from "@/lib/offline-store";
 
 export function SavedList() {
   const t = useMessages(offlineMessages);
+  const maker = useMessages(editionMessages).offline;
   const { locale } = useLocale();
   const [entries, setEntries] = useState<SavedEntry[] | null>(null);
   const [usage, setUsage] = useState<{ used: number; quota: number } | null>(null);
@@ -31,7 +34,7 @@ export function SavedList() {
 
   return (
     <div className="mt-4">
-      {entries.length === 0 ? <p className="text-fg-muted">{t.empty}</p> : (
+      {entries.length === 0 ? <p className="text-fg-muted">{MAKER ? maker.empty : t.empty}</p> : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {entries.map((e) => (
             <li key={e.path} className="flex items-start justify-between gap-3 rounded-[28px] border border-line bg-ink-850 p-4">

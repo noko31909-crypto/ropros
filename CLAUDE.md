@@ -29,6 +29,10 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
   switched by `components/i18n/locale-switcher.tsx`. Every new UI string goes into all three languages.
 - `components/auth/auth-provider.tsx` — session, profile (XP/level from `public.users`), sign-in modal (`useAuth()`)
 - `lib/nav.ts` — single nav config (header, mobile, footer)
+- Two sites, one repo (`lib/edition.ts`): `NEXT_PUBLIC_EDITION=maker` (its own Vercel project) is ropros without FTC, FLL and FIRST. `FULL_ONLY` sections
+  answer 404 there (`proxy.ts`), nav, home, about, offline and `/admin` drop them, its own words are in `lib/i18n/messages/edition.ts`, and the mascot is the
+  pixel art without the team number. Anything new about FTC/FLL/FIRST goes under a `FULL_ONLY` path or behind `MAKER`; CI builds that edition and
+  `scripts/check-maker.ts` crawls it. Both sites share one database, so accounts, XP and community posts are the same.
 - `content/guides/*.ts` — the guides. After adding or editing one, run `node --experimental-strip-types scripts/guides-index.ts`:
   it regenerates `index.ts` (all guides, server only), `catalog.ts` (card fields for hub/home/profile), `finder.ts`
   (what the parts finder searches) and `slugs.ts` (the 404 check in `proxy.ts`). Tests fail if they are stale.

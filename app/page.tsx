@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { clsx } from "clsx";
 import { ArrowRight, Bot, Boxes, Cpu, PackageSearch, Radio, Trophy, Users, type LucideIcon } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
@@ -15,10 +16,12 @@ import { TRACKS } from "@/lib/tracks";
 import { LAB_SKILLS } from "@/content/lab/skills";
 import { labMessages } from "@/lib/i18n/messages/lab";
 import { roverMessages } from "@/lib/i18n/messages/rover";
-import { Compass, GraduationCap, PlayCircle, School } from "lucide-react";
+import { Compass, GraduationCap, Hammer, PlayCircle, School } from "lucide-react";
 import { PathwayStats } from "@/components/first/pathway-stats";
 import { firstMessages } from "@/lib/i18n/messages/first";
 import { common } from "@/lib/i18n/messages/common";
+import { editionMessages } from "@/lib/i18n/messages/edition";
+import { MAKER } from "@/lib/edition";
 
 function SectionHeading({ title, href, cta }: { title: string; href: string; cta: string }) {
   return (
@@ -47,7 +50,7 @@ function ToolCard({ href, icon: Icon, title, body, cta }: { href: string; icon: 
 
 export default async function HomePage() {
   const locale = await getLocale();
-  const t = home[locale];
+  const t = MAKER ? { ...home[locale], ...editionMessages[locale].home } : home[locale];
   const lib = components[locale];
   const tm = trackMessages[locale];
   const lm = labMessages[locale];
@@ -80,23 +83,30 @@ export default async function HomePage() {
               <p className="mt-5 max-w-xl text-base leading-relaxed text-fg-muted sm:mt-6 sm:text-lg">{t.subtitle}</p>
               <div className="mt-8 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:flex-wrap">
                 <ButtonLink href="/lab" size="lg">{t.ctaLab}<ArrowRight className="h-4 w-4" aria-hidden /></ButtonLink>
-                <ButtonLink href="/ftc" variant="secondary" size="lg"><Trophy className="h-4 w-4 text-accent" aria-hidden />{t.ctaFtc}</ButtonLink>
+                {MAKER
+                  ? <ButtonLink href="/workshop" variant="secondary" size="lg"><Hammer className="h-4 w-4 text-accent" aria-hidden />{wm.cta}</ButtonLink>
+                  : <ButtonLink href="/ftc" variant="secondary" size="lg"><Trophy className="h-4 w-4 text-accent" aria-hidden />{t.ctaFtc}</ButtonLink>}
                 <ButtonLink href="/finder" variant="secondary" size="lg"><PackageSearch className="h-4 w-4 text-accent" aria-hidden />{t.ctaFinder}</ButtonLink>
               </div>
             </div>
             <div className="relative">
-              <IntroVideo labels={t.video} />
-              {/* Switch, the Quattuor FTC #24881 mascot, hops in front of the video. */}
+              {MAKER ? (
+                <Link href="/workshop" className="block overflow-hidden rounded-[28px] border border-line transition-colors hover:border-accent/50">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- static render of the 3D scene */}
+                  <img src="/workshop/rover.jpg" alt={wm.alt} width={1600} height={900} className="aspect-[4/3] w-full object-cover" />
+                </Link>
+              ) : <IntroVideo labels={t.video} />}
+              {/* Switch hops in front. The maker edition uses the pixel art, which carries no team number. */}
               {/* eslint-disable-next-line @next/next/no-img-element -- small static asset */}
-              <img src="/switch.webp" alt={t.mascotAlt} width={710} height={720}
-                className="pointer-events-none absolute -bottom-10 -left-6 w-28 animate-switch-bob drop-shadow-[0_18px_30px_rgba(167,139,250,.35)] motion-reduce:animate-none sm:-bottom-14 sm:-left-12 sm:w-44" />
+              <img src={MAKER ? "/switch/px-cheer.webp" : "/switch.webp"} alt={t.mascotAlt} width={MAKER ? 135 : 710} height={MAKER ? 126 : 720}
+                className={clsx(MAKER && "[image-rendering:pixelated]", "pointer-events-none absolute -bottom-10 -left-6 w-28 animate-switch-bob drop-shadow-[0_18px_30px_rgba(167,139,250,.35)] motion-reduce:animate-none sm:-bottom-14 sm:-left-12 sm:w-44")} />
               <p className="absolute -bottom-9 left-24 rounded-full border border-accent/40 bg-ink-900/90 px-3 py-1 font-mono text-xs text-accent backdrop-blur sm:-bottom-10 sm:left-36">{t.mascotLine}</p>
             </div>
           </div>
         </Container>
       </section>
 
-      <section className="pt-14 sm:pt-20" aria-labelledby="workshop-title">
+      {!MAKER && <section className="pt-14 sm:pt-20" aria-labelledby="workshop-title">
         <Container>
           <Link href="/workshop" className="group grid items-center overflow-hidden rounded-[28px] border border-line bg-ink-850 transition-colors hover:border-accent/50 lg:grid-cols-[1.35fr_1fr]">
             {/* eslint-disable-next-line @next/next/no-img-element -- static render of the 3D scene */}
@@ -108,9 +118,9 @@ export default async function HomePage() {
             </div>
           </Link>
         </Container>
-      </section>
+      </section>}
 
-      <section className="pt-14 sm:pt-20" aria-labelledby="pathway-title">
+      {!MAKER && <section className="pt-14 sm:pt-20" aria-labelledby="pathway-title">
         <Container>
           <h2 id="pathway-title" className="text-[1.75rem] font-semibold leading-tight tracking-tight text-fg sm:text-4xl">{fm.title}</h2>
           <p className="mt-2 max-w-2xl text-fg-muted">{fm.lead}</p>
@@ -125,7 +135,7 @@ export default async function HomePage() {
           </div>
           <div className="mt-4"><PathwayStats /></div>
         </Container>
-      </section>
+      </section>}
 
       <section className="pt-14 sm:pt-20">
         <Container>

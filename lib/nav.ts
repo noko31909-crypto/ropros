@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import { ChartColumn, Bot, Boxes, CircuitBoard, Calculator, ClipboardList, Compass, Gamepad2, GraduationCap, Hammer, ListOrdered, HeartHandshake, MapPin, School, Trophy, UsersRound, Cpu, Layers, PackageSearch, Radio, Route, ShoppingCart, Usb, Users, Wrench } from "lucide-react";
 import type { common } from "@/lib/i18n/messages/common";
+import { MAKER } from "@/lib/edition";
 
 type T = (typeof common)["en"];
 export type NavLink = { label: string; href: string; description?: string; icon?: LucideIcon; group?: string };
@@ -10,7 +11,7 @@ export type NavItem =
 
 /** Single source of truth for header, mobile sheet and footer, in the current language. */
 export function buildNav(t: T): NavItem[] {
-  return [
+  const items: NavItem[] = [
     { key: "projects", label: t.nav.hub, icon: CircuitBoard, children: [
       { label: t.nav.allBuilds, href: "/projects", description: t.nav.allBuildsDesc, icon: Layers },
       { label: t.nav.workshop, href: "/workshop", description: t.nav.workshopDesc, icon: Hammer },
@@ -43,10 +44,11 @@ export function buildNav(t: T): NavItem[] {
     ]},
     { key: "community", label: t.nav.community, href: "/community", icon: Users },
   ];
+  return MAKER ? items.filter((i) => i.key !== "ftc") : items;
 }
 
 export function buildFooter(t: T): { title: string; links: NavLink[] }[] {
-  return [
+  const cols = [
     { title: t.footer.build, links: [
       { label: t.nav.lab, href: "/lab" },
       { label: t.nav.hub, href: "/projects" },
@@ -81,6 +83,7 @@ export function buildFooter(t: T): { title: string; links: NavLink[] }[] {
       { label: t.footer.about, href: "/about" },
     ]},
   ];
+  return MAKER ? cols.filter((c) => c.title !== t.nav.ftc) : cols;
 }
 
 /** Which top-level section a pathname belongs to (header underline + tab bar). */

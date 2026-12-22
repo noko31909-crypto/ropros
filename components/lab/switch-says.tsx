@@ -1,10 +1,15 @@
 import type { ReactNode } from "react";
 import { clsx } from "clsx";
+import { MAKER } from "@/lib/edition";
 
 export type SwitchPose = "wave" | "think" | "trophy" | "wrench" | "laptop" | "px-ok" | "px-oops" | "px-cheer" | "px-win" | "px-fix";
 
+/** The maker edition shows the pixel art instead: the 3D art carries the team number on its socket. */
+const PIXEL: Partial<Record<SwitchPose, SwitchPose>> = { wave: "px-cheer", think: "px-ok", trophy: "px-win", wrench: "px-fix", laptop: "px-fix" };
+
 /** Switch with a speech bubble. Images live in public/switch (cut from the Quattuor FTC #24881 brand sheet). */
-export function SwitchSays({ pose, alt, children, className, size = "md" }: { pose: SwitchPose; alt: string; children?: ReactNode; className?: string; size?: "sm" | "md" | "lg" }) {
+export function SwitchSays({ pose: asked, alt, children, className, size = "md" }: { pose: SwitchPose; alt: string; children?: ReactNode; className?: string; size?: "sm" | "md" | "lg" }) {
+  const pose = MAKER ? PIXEL[asked] ?? asked : asked;
   const px = pose.startsWith("px-");
   const w = size === "sm" ? "w-16" : size === "lg" ? "w-36 sm:w-44" : "w-24";
   return (

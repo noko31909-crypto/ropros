@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { MAKER, isFullOnly } from "@/lib/edition";
 
 const Origin = z.url({ protocol: /^https?$/ });
 
@@ -17,4 +18,5 @@ export function siteUrl(): URL {
 }
 
 /** Public pages worth indexing (guides are added from the guide list). */
-export const INDEXED_PAGES = ["/", "/ftc", "/ftc/tools", "/ftc/simulator", "/fll/simulator", "/ftc/teach", "/team-hub", "/first", "/first/club-kit", "/first/kazakhstan", "/teams", "/impact", "/evidence", "/schools", "/connect", "/lab", "/projects", "/workshop", "/workshop/repair", "/tracks", "/components", "/finder", "/community", "/serial", "/about", "/privacy", "/terms"] as const;
+const PAGES = ["/", "/ftc", "/ftc/tools", "/ftc/simulator", "/fll/simulator", "/ftc/teach", "/team-hub", "/first", "/first/club-kit", "/first/kazakhstan", "/teams", "/impact", "/evidence", "/schools", "/connect", "/lab", "/projects", "/workshop", "/workshop/repair", "/tracks", "/components", "/finder", "/community", "/serial", "/about", "/privacy", "/terms"];
+export const INDEXED_PAGES = MAKER ? PAGES.filter((p) => !isFullOnly(p)) : PAGES;
