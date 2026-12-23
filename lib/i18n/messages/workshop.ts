@@ -23,7 +23,6 @@ type Msgs = {
   drive: { title: string; body: string; gate: (n: number, all: number) => string; time: string; best: string; finish: (s: string) => string; again: string; seconds: string; toBench: string; needPower: string };
   repair: { title: string; lead: string; car: (n: number) => string; fixed: string; progress: (n: number, all: number) => string; owner: string; how: string; hint: string; answer: string; plan: string; planNote: string; solved: string; lesson: string; next: string; all: string; restart: string };
   faults: Record<FaultId, { story: string; hint: string; answer: string; lesson: string }>;
-  promo: { guide: string };
 };
 
 export const workshopMessages = defineMessages<Msgs>({
@@ -107,7 +106,6 @@ export const workshopMessages = defineMessages<Msgs>({
       vm: { story: "Same as car 3: the light is on, the wheels are dead. I checked STBY, it is fine.", hint: "The driver has two supplies: VCC for logic and VM for motors. Measure both against GND.", answer: "VM is not connected. Run a wire from switch contact 1 to VM.", lesson: "Two cars can fail in the same way for different reasons. The multimeter tells them apart." },
       switch: { story: "I turn it on and nothing happens. I turn it off and the light comes on!", hint: "The switch joins C with contact 1 or contact 2. Which contact are the wires on?", answer: "Both wires are on contact 2. Move them to contact 1.", lesson: "A three-pin switch always connects the middle contact to one of the two sides." },
     },
-    promo: { guide: "Build it in 3D first" },
   },
   ru: {
     title: "Ремонтный бокс", back: "3D-мастерская",
@@ -189,7 +187,6 @@ export const workshopMessages = defineMessages<Msgs>({
       vm: { story: "Как у машинки 3: лампочка горит, колёса стоят. STBY я проверил, там всё в порядке.", hint: "У драйвера два питания: VCC для логики и VM для моторов. Измерьте оба относительно GND.", answer: "VM не подключён. Проведите провод от контакта 1 выключателя к VM.", lesson: "Две машинки могут ломаться одинаково, а причины разные. Отличить их помогает мультиметр." },
       switch: { story: "Включаю, и ничего. Выключаю, и лампочка загорается!", hint: "Выключатель соединяет C с контактом 1 или с контактом 2. На каком сидят провода?", answer: "Оба провода на контакте 2. Перенесите их на контакт 1.", lesson: "Выключатель с тремя выводами всегда соединяет средний контакт с одним из крайних." },
     },
-    promo: { guide: "Сначала собрать в 3D" },
   },
   kk: {
     title: "Жөндеу боксы", back: "3D шеберхана",
@@ -271,6 +268,5 @@ export const workshopMessages = defineMessages<Msgs>({
       vm: { story: "3-көліктегідей: шам жанып тұр, дөңгелектер тұр. STBY-ді тексердім, ол дұрыс.", hint: "Драйвердің екі қуаты бар: логикаға VCC, моторларға VM. Екеуін де GND бойынша өлшеңіз.", answer: "VM қосылмаған. Ажыратқыштың 1-контактісінен VM-ге сым тартыңыз.", lesson: "Екі көлік бірдей бұзылуы мүмкін, ал себебі әртүрлі. Оларды мультиметр ажыратып береді." },
       switch: { story: "Қосамын, ештеңе болмайды. Өшіремін, шам жанады!", hint: "Ажыратқыш C-ны 1-контактімен немесе 2-контактімен қосады. Сымдар қайсысында тұр?", answer: "Екі сым да 2-контактіде. Оларды 1-контактіге ауыстырыңыз.", lesson: "Үш шығысты ажыратқыш ортаңғы контактіні әрқашан шеткі екеуінің бірімен қосады." },
     },
-    promo: { guide: "Алдымен 3D-де құрастыру" },
   },
 });

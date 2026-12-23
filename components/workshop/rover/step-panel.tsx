@@ -9,7 +9,7 @@ import { roverMessages } from "@/lib/i18n/messages/rover";
 import { KIT, KIT_QTY, WIRES, needsFor, type KitId, type StepId, type WireColor } from "@/lib/workshop/rover/data";
 import type { RoverSaved } from "@/lib/workshop/rover/save";
 
-export const WIRE_DOT: Record<WireColor, string> = { red: "#e02830", black: "#3a3a44", cyan: "#12bad4", pink: "#f062aa", purple: "#9454de", blue: "#3070f0", orange: "#f68820", gray: "#8e92a0", yellow: "#f6c824", green: "#30b258" };
+export const WIRE_DOT: Record<WireColor | "white" | "brown", string> = { red: "#e02830", black: "#3a3a44", cyan: "#12bad4", pink: "#f062aa", purple: "#9454de", blue: "#3070f0", orange: "#f68820", gray: "#8e92a0", yellow: "#f6c824", green: "#30b258", white: "#eeeef4", brown: "#885430" };
 
 export function useCopy(): [string | null, (key: string, text: string) => void] {
   const [copied, setCopied] = useState<string | null>(null);
@@ -18,10 +18,10 @@ export function useCopy(): [string | null, (key: string, text: string) => void] 
   return [copied, (key, text) => { void navigator.clipboard?.writeText(text).then(() => { setCopied(key); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setCopied(null), 1600); }, () => undefined); }];
 }
 
-function Heading({ children, note }: { children: string; note?: string }) {
+export function Heading({ children, note }: { children: string; note?: string }) {
   return <div className="mt-6 flex items-center justify-between gap-3 border-b border-line pb-2"><h3 className="text-sm font-semibold text-fg">{children}</h3>{note && <span className="font-mono text-xs text-fg-subtle">{note}</span>}</div>;
 }
-function Tick({ on, label, onClick, children }: { on: boolean; label: string; onClick: () => void; children?: string }) {
+export function Tick({ on, label, onClick, children }: { on: boolean; label: string; onClick: () => void; children?: string }) {
   return (
     <button type="button" role="checkbox" aria-checked={on} aria-label={label} onClick={onClick} className="group -m-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full">
       <span className={`inline-flex h-7 w-7 items-center justify-center rounded-full font-mono text-xs font-semibold transition-colors ${on ? "bg-accent text-ink-950" : "border border-ink-700 text-fg-muted group-hover:border-accent"}`}>{on ? <Check className="h-3.5 w-3.5" aria-hidden /> : children}</span>

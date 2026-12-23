@@ -6,6 +6,7 @@ import type { V3 } from "../../ftc/sim/render3d.ts";
 import { ease, identity, lerp, lerp3, mul, rotX, rotY, rotZ, transformPoint, translate, type M4 } from "../../ftc/sim/gl/math.ts";
 import type { Color } from "../../ftc/sim/gl/mesh.ts";
 import { UNIT, WorkshopGL, viewProjection, type Item, type Kit, type Rgba, type Sprite, type View } from "../gl.ts";
+import { fitPoints } from "../camera.ts";
 import { M, Shape } from "../shapes.ts";
 import { atlas, floor, mat, screen } from "./art.ts";
 import { KIT, LOOSE, PART, PARTS, PIN, SENSOR_AT, TIMELINES, UNO_AT, DRV_AT, UPPER_Z, WIRES, progressOf, stepIndex, taskAt, type Inst, type KitId, type MeshId, type Pose, type StepId, type Wire } from "./data.ts";
@@ -242,21 +243,7 @@ export class RoverStage {
 
   /* ---------- camera ---------- */
 
-  private fit(pts: V3[], yaw: number, pitch: number, fov: number, pad: number): { target: V3; dist: number } {
-    const h = Math.max(1, this.cv.clientHeight), aspect = this.cv.clientWidth / h, [over, under] = this.inset, free = clamp((h - over - under) / h, 0.4, 1);
-    const f: V3 = [-Math.cos(pitch) * Math.cos(yaw), -Math.cos(pitch) * Math.sin(yaw), -Math.sin(pitch)], r: V3 = [-Math.sin(yaw), Math.cos(yaw), 0];
-    const up: V3 = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]], dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-    const ty = Math.tan(fov / 2), tx = ty * aspect;
-    let target: V3 = pts.reduce<V3>((s, p) => add(s, p, 1 / pts.length), [0, 0, 0]), dist = 0;
-    for (let k = 0; k < 5; k++) {
-      dist = 0;
-      const q = pts.map((p): V3 => { const d = add(p, target, -1); return [dot(d, r), dot(d, up), dot(d, f)]; });
-      for (const [x, y, z] of q) dist = Math.max(dist, Math.abs(x) / tx - z, Math.abs(y) / (ty * free) - z);
-      const xs = q.map(([x, , z]) => x / (dist + z)), ys = q.map(([, y, z]) => y / (dist + z));
-      if (k < 4) target = add(add(target, r, ((Math.min(...xs) + Math.max(...xs)) / 2) * dist), up, ((Math.min(...ys) + Math.max(...ys)) / 2) * dist);
-    }
-    return { target: add(target, up, ((over - under) / h) * ty * dist * pad), dist: dist * pad };
-  }
+  private fit(pts: V3[], yaw: number, pitch: number, fov: number, pad: number) { return fitPoints(pts, yaw, pitch, fov, pad, this.cv.clientWidth, this.cv.clientHeight, this.inset); }
   private want(): Cam {
     const s = this.state, q = this.user;
     if (this.driving) {

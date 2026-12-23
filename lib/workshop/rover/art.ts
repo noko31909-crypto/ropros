@@ -104,5 +104,5 @@ export function screen(c: HTMLCanvasElement, text: string) {
   x.fillStyle = "#17161f"; x.fillRect(0, 0, W, H); x.fillStyle = "#24222f"; x.fillRect(0, 0, W, 62); x.fillStyle = "#a78bfa"; x.fillRect(0, H - 54, W, 54);
   x.textBaseline = "middle"; x.textAlign = "left"; x.fillStyle = "#f4f4f6"; x.font = `600 30px ${SANS}`; x.fillText(file, 30, 32); x.fillStyle = "#17161f"; x.fillText(status, 30, H - 26);
   x.font = `500 27px ${MONO}`;
-  lines.slice(-12).forEach((l, i) => { x.fillStyle = l.startsWith("//") ? "#8f8f9c" : l.startsWith("#") ? "#2ee6c9" : "#d9d3f2"; x.fillText(l.replace(/^#/, ""), 30, 100 + i * 41); });
+  lines.slice(-12).forEach((l, i) => { x.fillStyle = l.startsWith("//") ? "#8f8f9c" : l.startsWith("#") ? "#2ee6c9" : "#d9d3f2"; x.fillText(l.replace(/^#(?=[A-Z0-9])/, ""), 30, 100 + i * 41); });
 }

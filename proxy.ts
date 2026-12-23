@@ -37,7 +37,7 @@ function contentSecurityPolicy(nonce: string, supabaseUrl: string): string {
  * sees a valid JWT, and sets the Content-Security-Policy. Does not make authorization decisions:
  * route handlers still call getUser().
  */
-const GUIDE_PATH = /^\/projects\/([^/]+)\/?$/;
+const GUIDE_PATH = /^\/(?:projects|workshop\/build)\/([^/]+)\/?$/;
 const KNOWN_GUIDES: ReadonlySet<string> = new Set(GUIDE_SLUG_LIST);
 
 export async function proxy(request: NextRequest) {
@@ -45,7 +45,7 @@ export async function proxy(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
   const csp = contentSecurityPolicy(nonce, url);
 
-  // A guide page that does not exist, or a section this edition does not have, answers a real 404 (the page itself streams, which would lock in a 200).
+  // A guide or 3D build page that does not exist, or a section this edition does not have, answers a real 404 (the page itself streams, which would lock in a 200).
   const guide = GUIDE_PATH.exec(request.nextUrl.pathname)?.[1];
   const missing = (guide !== undefined && !KNOWN_GUIDES.has(guide)) || (MAKER && isFullOnly(request.nextUrl.pathname));
 

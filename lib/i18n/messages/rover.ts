@@ -23,7 +23,7 @@ type Msgs = {
   };
   repair: { title: string; body: string; cta: string };
   noGl: { title: string; body: string };
-  promo: { title: string; body: string; cta: string; alt: string; guide: string };
+  promo: { title: string; body: string; cta: string; alt: string };
 };
 
 export const roverMessages = defineMessages<Msgs>({
@@ -106,7 +106,7 @@ export const roverMessages = defineMessages<Msgs>({
     },
     repair: { title: "Repair bay", body: "A Wi-Fi car on ESP32 with 20 wires to connect, a multimeter and six broken cars to fix.", cta: "Open the repair bay" },
     noGl: { title: "3D is not available here", body: "This browser or device has WebGL turned off. You can still read the steps below or open the guide with its wiring diagram." },
-    promo: { title: "Build a rover in 3D", body: "Eleven steps from bare parts to a car that drives itself. Watch each part go in, follow all 23 wires, then change the sketch and see what happens on the floor.", cta: "Open the workshop", alt: "3D model of a four-wheel-drive Arduino rover with all its wires", guide: "Build it in 3D first" },
+    promo: { title: "Build a rover in 3D", body: "Eleven steps from bare parts to a car that drives itself. Watch each part go in, follow all 23 wires, then change the sketch and see what happens on the floor.", cta: "Open the workshop", alt: "3D model of a four-wheel-drive Arduino rover with all its wires" },
   },
   ru: {
     title: "3D-мастерская",
@@ -187,7 +187,7 @@ export const roverMessages = defineMessages<Msgs>({
     },
     repair: { title: "Ремонтный бокс", body: "Wi-Fi-машинка на ESP32: 20 проводов, мультиметр и шесть сломанных машин, которые нужно починить.", cta: "Открыть ремонтный бокс" },
     noGl: { title: "3D здесь недоступно", body: "В этом браузере или устройстве выключен WebGL. Шаги можно прочитать ниже, а в гайде есть схема подключения." },
-    promo: { title: "Соберите ровер в 3D", body: "Одиннадцать шагов от россыпи деталей до машины, которая ездит сама. Посмотрите, как встаёт каждая деталь, проследите все 23 провода, а потом измените скетч и проверьте его на полу.", cta: "Открыть мастерскую", alt: "3D-модель полноприводного ровера на Arduino со всеми проводами", guide: "Сначала собрать в 3D" },
+    promo: { title: "Соберите ровер в 3D", body: "Одиннадцать шагов от россыпи деталей до машины, которая ездит сама. Посмотрите, как встаёт каждая деталь, проследите все 23 провода, а потом измените скетч и проверьте его на полу.", cta: "Открыть мастерскую", alt: "3D-модель полноприводного ровера на Arduino со всеми проводами" },
   },
   kk: {
     title: "3D шеберхана",
@@ -268,6 +268,6 @@ export const roverMessages = defineMessages<Msgs>({
     },
     repair: { title: "Жөндеу боксы", body: "ESP32-дегі Wi-Fi көлік: 20 сым, мультиметр және жөндеуді күтіп тұрған алты бұзылған көлік.", cta: "Жөндеу боксын ашу" },
     noGl: { title: "Мұнда 3D жұмыс істемейді", body: "Бұл браузерде немесе құрылғыда WebGL өшірулі. Қадамдарды төменнен оқи аласыз, ал нұсқаулықта қосылу сызбасы бар." },
-    promo: { title: "Роверді 3D-де құрастырыңыз", body: "Шашылған бөлшектерден өзі жүретін көлікке дейін он бір қадам. Әр бөлшектің қалай орнайтынын көріп, 23 сымның бәрін қадағалаңыз, содан кейін скетчті өзгертіп, еденде сынаңыз.", cta: "Шеберхананы ашу", alt: "Arduino-дағы төрт доңғалақты ровердің барлық сымдары бар 3D моделі", guide: "Алдымен 3D-де құрастыру" },
+    promo: { title: "Роверді 3D-де құрастырыңыз", body: "Шашылған бөлшектерден өзі жүретін көлікке дейін он бір қадам. Әр бөлшектің қалай орнайтынын көріп, 23 сымның бәрін қадағалаңыз, содан кейін скетчті өзгертіп, еденде сынаңыз.", cta: "Шеберхананы ашу", alt: "Arduino-дағы төрт доңғалақты ровердің барлық сымдары бар 3D моделі" },
   },
 });

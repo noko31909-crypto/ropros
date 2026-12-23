@@ -1,45 +1,50 @@
 "use client";
 
 import { useEffect, useRef, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
-import { RoverStage, type RoverEvents, type RoverState } from "@/lib/workshop/rover/stage";
 
-export type RoverLabel = { kind: "kit" | "pin"; id: string; text: string; hot?: boolean };
+export type SceneLabel = { /** Labels of kind `pin` sit above their point, the others below. */ kind: string; id: string; text: string; hot?: boolean };
+/** What the view needs from a scene; RoverStage and BenchStage both fit. */
+export type SceneStage = {
+  state: unknown; events: { frame?: () => void; lost?: () => void }; inset: [number, number]; reduced: boolean;
+  start(): void; stop(): void; dispose(): void; orbit(dx: number, dy: number): void; zoomBy(k: number): void; tap(x: number, y: number): void;
+  labelAt(kind: string, id: string): [number, number] | null;
+};
+type Options = { lowPower: boolean; reduced: boolean };
 
-/** The rover's canvas: hands state to the scene, turns pointers into orbit, zoom and taps, and moves the labels. */
-export function RoverView({ state, inset, events, labels, label, stageRef, onReady, onFail, children }: {
-  state: RoverState; inset: [number, number]; events: RoverEvents; labels: RoverLabel[]; label: string; stageRef: RefObject<RoverStage | null>;
+/** The canvas of a 3D build: hands state to the scene, turns pointers into orbit, zoom and taps, and moves the labels. `create` is read once. */
+export function SceneView<T extends SceneStage>({ create, state, inset, events, labels, label, stageRef, onReady, onFail, children }: {
+  create: (cv: HTMLCanvasElement, opts: Options) => T | null; state: T["state"]; inset: [number, number]; events: T["events"]; labels: SceneLabel[]; label: string; stageRef: RefObject<T | null>;
   onReady: () => void; onFail: () => void; children?: ReactNode;
 }) {
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const spans = useRef(new Map<string, HTMLSpanElement>());
-  const latest = useRef({ state, inset, events, labels, onReady, onFail });
-  useEffect(() => { latest.current = { state, inset, events, labels, onReady, onFail }; if (stageRef.current) { stageRef.current.state = state; stageRef.current.inset = inset; } });
+  const latest = useRef({ create, state, inset, events, labels, onReady, onFail });
+  /** Hands the newest props to the scene; its frame and loss events pass through the view first. */
+  const sync = useRef<(() => void) | null>(null);
+  useEffect(() => { latest.current = { create, state, inset, events, labels, onReady, onFail }; sync.current?.(); });
 
   useEffect(() => {
     const cv = canvas.current;
     if (!cv) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const stage = RoverStage.create(cv, { lowPower: (navigator.hardwareConcurrency ?? 8) <= 4, reduced: motion.matches });
+    const stage = latest.current.create(cv, { lowPower: (navigator.hardwareConcurrency ?? 8) <= 4, reduced: motion.matches });
     if (!stage) { latest.current.onFail(); return; }
     stageRef.current = stage;
-    stage.state = latest.current.state; stage.inset = latest.current.inset;
     let first = true;
-    stage.events = {
-      end: () => latest.current.events.end?.(), kit: (id) => latest.current.events.kit?.(id), print: (s) => latest.current.events.print?.(s),
-      land: (w) => latest.current.events.land?.(w), lost: () => latest.current.onFail(),
-      frame: () => {
-        if (first) { first = false; latest.current.onReady(); }
-        latest.current.events.frame?.();
-        const w = cv.clientWidth, h = cv.clientHeight;
-        for (const l of latest.current.labels) {
-          const el = spans.current.get(`${l.kind}:${l.id}`);
-          if (!el) continue;
-          const p = stage.labelAt(l.kind, l.id), show = p !== null && p[0] > 4 && p[0] < w - 4 && p[1] > 12 && p[1] < h - 4;
-          el.style.opacity = show ? "1" : "0";
-          if (show) el.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translate(-50%, ${l.kind === "pin" ? "-120%" : "0"})`;
-        }
-      },
+    const lost = () => latest.current.onFail(), frame = () => {
+      if (first) { first = false; latest.current.onReady(); }
+      latest.current.events.frame?.();
+      const w = cv.clientWidth, h = cv.clientHeight;
+      for (const l of latest.current.labels) {
+        const el = spans.current.get(`${l.kind}:${l.id}`);
+        if (!el) continue;
+        const p = stage.labelAt(l.kind, l.id), show = p !== null && p[0] > 4 && p[0] < w - 4 && p[1] > 12 && p[1] < h - 4;
+        el.style.opacity = show ? "1" : "0";
+        if (show) el.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translate(-50%, ${l.kind === "pin" ? "-120%" : "0"})`;
+      }
     };
+    sync.current = () => { const v = latest.current; stage.state = v.state; stage.inset = v.inset; stage.events = { ...v.events, frame, lost } as T["events"]; };
+    sync.current();
     const vis = () => (document.hidden ? stage.stop() : stage.start());
     const onMotion = () => { stage.reduced = motion.matches; };
     // Off screen the scene rests.
@@ -55,7 +60,7 @@ export function RoverView({ state, inset, events, labels, label, stageRef, onRea
       motion.removeEventListener("change", onMotion);
       cv.removeEventListener("wheel", onWheel);
       stage.dispose();
-      stageRef.current = null;
+      stageRef.current = null; sync.current = null;
     };
   }, [stageRef]);
 
