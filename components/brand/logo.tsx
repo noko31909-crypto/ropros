@@ -18,7 +18,7 @@ export function RobotMark({ className }: { className?: string }) {
 /** Wordmark: r + robot "o" + pros, lowercase, in the display serif with the brand gradient. */
 export function Logo({ className, href = "/" }: { className?: string; href?: string }) {
   return (
-    <Link href={href} aria-label="ropros home" className={clsx("group inline-flex items-end gap-[0.04em] leading-none", className)}>
+    <Link href={href} aria-label="ropros home" className={clsx("group inline-flex shrink-0 items-end gap-[0.04em] leading-none", className)}>
       <span className="font-display text-[1.65rem] text-brand-gradient">r</span>
       <RobotMark className="mb-[0.08em] h-[1.35rem] w-[1.35rem] transition-transform duration-300 group-hover:-rotate-6" />
       <span className="font-display text-[1.65rem] text-brand-gradient">pros</span>

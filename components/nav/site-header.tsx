@@ -13,7 +13,7 @@ import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { Logo } from "@/components/brand/logo";
 import { Container } from "@/components/ui/container";
 import { Avatar } from "@/components/auth/avatar";
-import { levelBand, useAuth } from "@/components/auth/auth-provider";
+import { useAuth } from "@/components/auth/auth-provider";
 import { SiteSearch } from "@/components/search/site-search";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 
@@ -94,18 +94,8 @@ function AuthChip() {
       </span>
     );
   }
-  const band = levelBand(profile);
   return (
-    <Link href="/profile" className="flex items-center gap-3 rounded-xl px-1.5 py-1 transition-colors hover:bg-ink-850" title={`@${profile.name}`}>
-      <span className="hidden text-right xl:block">
-        <span className="block text-xs font-semibold text-fg">{t.auth.level} {profile.level} • {t.levels[band.idx]}</span>
-        <span className="mt-1 flex items-center gap-2">
-          <span className="h-1.5 w-24 overflow-hidden rounded-full bg-ink-800">
-            <span className="block h-full rounded-full bg-gradient-to-r from-signal to-accent transition-all duration-700" style={{ width: `${band.pct}%` }} />
-          </span>
-          <span className="font-mono text-[10px] text-fg-subtle">{profile.xp}{band.next !== undefined ? `/${band.next}` : ""} XP</span>
-        </span>
-      </span>
+    <Link href="/profile" className="flex items-center gap-3 rounded-xl px-1.5 py-1 transition-colors hover:bg-ink-850" title={`@${profile.name} · ${t.auth.level} ${profile.level}`}>
       <Avatar name={profile.name} level={profile.level} />
     </Link>
   );
@@ -124,7 +114,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-line bg-ink-950/80 backdrop-blur-xl">
       <Container className="flex h-16 items-center gap-6">
         <Logo className="py-2.5" />
-        <nav aria-label={t.nav.main} className="ml-4 hidden items-center gap-1 lg:flex">
+        <nav aria-label={t.nav.main} className="ml-4 hidden items-center gap-1 xl:flex">
           {nav.map((item) =>
             "href" in item ? (
               <Link key={item.key} href={item.href} aria-current={section === item.key ? "page" : undefined}
@@ -157,14 +147,14 @@ export function SiteHeader() {
           )}
           <AuthChip />
           <button type="button" onClick={() => setMobileOpen((v) => !v)} aria-expanded={mobileOpen} aria-controls="mobile-nav" aria-label={mobileOpen ? t.nav.close : t.nav.menu}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line text-fg lg:hidden">
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line text-fg xl:hidden">
             {mobileOpen ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
           </button>
         </div>
       </Container>
 
       {mobileOpen && (
-        <div id="mobile-nav" className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-ink-950 lg:hidden">
+        <div id="mobile-nav" className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-ink-950 xl:hidden">
           <Container className="space-y-6 py-6">
             <div className="flex flex-wrap gap-2"><LocaleSwitcher /><ThemeSwitcher /></div>
             {nav.map((item) => (
