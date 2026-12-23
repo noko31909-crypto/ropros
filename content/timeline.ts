@@ -3,6 +3,8 @@
 export type TimelineEntry = { date: string; number: number; title: string };
 
 export const TIMELINE: readonly TimelineEntry[] = [
+  { date: "2026-12-23", number: 91, title: "Header: keep the logo in one piece on narrow desktops" },
+  { date: "2026-12-23", number: 90, title: "Update the development timeline" },
   { date: "2026-12-23", number: 89, title: "3D build for every guide" },
   { date: "2026-12-22", number: 88, title: "Update the development timeline" },
   { date: "2026-12-22", number: 87, title: "Maker edition: the same site without FTC, FLL and FIRST" },
