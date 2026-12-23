@@ -1,20 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Check, Layers, Minus, Pause, Play, Plus, RotateCcw, Tag, Volume2, VolumeX } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Layers, Minus, Play, Plus, RotateCcw, Tag, Volume2, VolumeX } from "lucide-react";
 import { useMessages } from "@/components/i18n/locale-provider";
 import { roverMessages } from "@/lib/i18n/messages/rover";
 import { KIT, PIN, STEPS, TASKS, TIMELINES, WIRES, stepIndex, type KitId, type StepId } from "@/lib/workshop/rover/data";
 import { ALL_TASKS, FRESH_ROVER, readRover, writeRover, type RoverSaved } from "@/lib/workshop/rover/save";
 import { explored } from "@/lib/workshop/rover/sim";
-import { START, type DriveMode, type RoverStage, type RoverState } from "@/lib/workshop/rover/stage";
+import { START, type DriveMode, RoverStage, type RoverState } from "@/lib/workshop/rover/stage";
 import { play } from "@/lib/workshop/sound";
 import { DrivePad } from "../drive-pad";
+import { Player, SceneButton, StepStrip } from "../player";
+import { SceneView, type SceneLabel } from "../scene-view";
 import { DrivePanel } from "./drive-panel";
 import { StepPanel } from "./step-panel";
-import { RoverView, type RoverLabel } from "./rover-view";
 
-const SPEEDS = [0.5, 1, 2];
 const GOAL = 0.6, MAX_LOG = 80;
 
 /** The rover build on /workshop: the scene, its player, the steps and the test drive. `catalog` maps a row to its parts-catalog id. */
@@ -45,7 +45,6 @@ export function RoverBuilder({ catalog, source }: { catalog: Partial<Record<KitI
   const [log, setLog] = useState<string[]>([]);
   const step = saved.step, at = stepIndex(step), driving = step === "drive", text = t.steps[step];
   const scrub = useRef<HTMLInputElement | null>(null);
-  const strip = useRef<HTMLOListElement | null>(null);
   const hud = useRef<Record<string, HTMLSpanElement | null>>({});
   const onDraw = useRef<(() => void) | null>(null);
   const seen = useRef(0);
@@ -58,11 +57,6 @@ export function RoverBuilder({ catalog, source }: { catalog: Partial<Record<KitI
     return () => mq.removeEventListener("change", on);
   }, []);
   useEffect(() => { if (loaded) writeRover(saved); }, [loaded, saved]);
-  // The open step stays in view in the strip, without moving the page.
-  useEffect(() => {
-    const box = strip.current, el = box?.children[at] as HTMLElement | undefined;
-    if (box && el) box.scrollTo({ left: el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }, [at]);
 
   const go = useCallback((s: StepId) => {
     setSaved((v) => ({ ...v, step: s }));
@@ -84,7 +78,7 @@ export function RoverBuilder({ catalog, source }: { catalog: Partial<Record<KitI
   const pinName = useCallback((id: string) => { const p = PIN[id]!; return `${t.owners[p.owner]} ${p.label}`; }, [t]);
   const wire = hover ?? pinned;
   const state = useMemo<RoverState>(() => ({ ...START, step, playing, speed, explode: apart ? 1 : 0, kit, wires: wire === null ? null : [wire], drive: mode, stick, pwm, top, tune: saved.tune }), [step, playing, speed, apart, kit, wire, mode, stick, pwm, top, saved.tune]);
-  const labels = useMemo<RoverLabel[]>(() => (step === "parts"
+  const labels = useMemo<SceneLabel[]>(() => (step === "parts"
     ? KIT.filter((k) => k === kit || (labelsOn && wide)).map((k) => ({ kind: "kit", id: k, text: t.kit[k].name, hot: k === kit }))
     : labelsOn && pinKey ? pinKey.split("|").map((id) => ({ kind: "pin", id, text: PIN[id]!.label, hot: true })) : []), [step, kit, labelsOn, wide, pinKey, t]);
 
@@ -138,7 +132,7 @@ export function RoverBuilder({ catalog, source }: { catalog: Partial<Record<KitI
           {failed ? (
             <div className="flex h-full flex-col items-center justify-center gap-2 bg-ink-850 p-6 text-center"><p className="font-semibold text-fg">{t.noGl.title}</p><p className="max-w-md text-sm text-fg-muted">{t.noGl.body}</p></div>
           ) : (
-            <RoverView state={state} inset={driving || !TASKS[step] ? [8, 8] : wide ? [14, 72] : [10, 112]} labels={labels} label={t.scene(text.title)} stageRef={stage} onReady={() => setReady(true)} onFail={() => setFailed(true)}
+            <SceneView create={RoverStage.create} state={state} inset={driving || !TASKS[step] ? [8, 8] : wide ? [14, 72] : [10, 112]} labels={labels} label={t.scene(text.title)} stageRef={stage} onReady={() => setReady(true)} onFail={() => setFailed(true)}
               events={{
                 frame, end: () => { setPlaying(false); setEnded(true); }, kit: setKit, land: (w) => { if (sound) play(w === "wire" ? "plug" : "snap"); },
                 print: (l) => setLog((v) => [...v.slice(1 - MAX_LOG), l]),
@@ -170,40 +164,13 @@ export function RoverBuilder({ catalog, source }: { catalog: Partial<Record<KitI
                   {!chosen && <span className="mr-1.5 font-mono font-semibold text-[#6d28d9]">{task + 1}/{TASKS[step]}</span>}{caption}
                 </p>
               )}
-              {TASKS[step] > 0 && (
-                <div className="absolute inset-x-3 bottom-3 z-10 flex items-center gap-2 rounded-full bg-white/90 py-1 pl-1 pr-2 text-[#26262e] sm:inset-x-5 sm:bottom-4">
-                  <button type="button" onClick={playOrPause} aria-label={ended ? t.view.again : playing ? t.view.pause : t.view.play} title={ended ? t.view.again : playing ? t.view.pause : t.view.play}
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#7c3aed] text-white transition-colors hover:bg-[#6d28d9] [&_svg]:h-4 [&_svg]:w-4">{ended ? <RotateCcw aria-hidden /> : playing ? <Pause aria-hidden /> : <Play aria-hidden />}</button>
-                  <div className="relative min-w-0 flex-1">
-                    <input ref={scrub} type="range" min={0} max={1} step={0.001} defaultValue={0} aria-label={t.view.time}
-                      onChange={(e) => { const s = stage.current; if (!s) return; s.seek(Number(e.target.value) * s.total); setPlaying(false); setEnded(false); }} onPointerUp={(e) => e.currentTarget.blur()}
-                      className="block h-10 w-full cursor-pointer accent-[#7c3aed]" />
-                    {TIMELINES[step].tasks.slice(1).map((x, i) => <span key={i} aria-hidden className="pointer-events-none absolute top-[1.72rem] h-1.5 w-0.5 rounded-full bg-[#8f8f9c]" style={{ left: `calc(${(x.t0 / TIMELINES[step].total) * 100}% + ${(8 - (x.t0 / TIMELINES[step].total) * 16).toFixed(1)}px)` }} />)}
-                  </div>
-                  <button type="button" onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]!)} aria-label={`${t.view.speed}: ${speed}×`} title={t.view.speed}
-                    className="inline-flex h-10 min-w-11 shrink-0 items-center justify-center rounded-full px-2 font-mono text-sm font-semibold hover:bg-black/5">{speed}×</button>
-                </div>
-              )}
-            </RoverView>
+              {TASKS[step] > 0 && <Player scrub={scrub} playing={playing} ended={ended} speed={speed} marks={TIMELINES[step].tasks.slice(1).map((x) => x.t0 / TIMELINES[step].total)} toggle={playOrPause} setSpeed={setSpeed}
+                seek={(k) => { const s = stage.current; if (!s) return; s.seek(k * s.total); setPlaying(false); setEnded(false); }} />}
+            </SceneView>
           )}
         </div>
 
-        <nav aria-label={t.stepsLabel} className="order-first -mx-5 sm:-mx-8 lg:order-none lg:mx-0">
-          <ol ref={strip} className="relative flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:thin] sm:px-8 lg:px-0">
-            {STEPS.map((s, i) => (
-              <li key={s} className="shrink-0">
-                <button type="button" onClick={() => go(s)} aria-current={s === step ? "step" : undefined}
-                  className={`flex w-[7.4rem] flex-col overflow-hidden rounded-2xl border text-left transition-colors ${s === step ? "border-accent bg-accent-soft" : "border-line bg-ink-850 hover:border-accent/50"}`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- small static renders of the scene */}
-                  <img src={`/workshop/steps/${s}.webp`} alt="" width={236} height={140} loading="lazy" className="hidden aspect-[236/140] w-full object-cover sm:block" />
-                  <span className="flex min-h-11 items-center gap-1.5 px-2.5 py-1 text-xs font-medium leading-tight text-fg sm:min-h-10">
-                    <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[11px] ${finished(s) ? "bg-accent text-ink-950" : "border border-ink-700 text-fg-muted"}`}>{finished(s) ? <Check className="h-3 w-3" aria-hidden /> : i + 1}</span>{t.steps[s].short}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </nav>
+        <StepStrip at={at} go={(i) => go(STEPS[i]!)} steps={STEPS.map((x) => ({ id: x, short: t.steps[x].short, done: finished(x), image: `/workshop/steps/${x}.webp` }))} />
       </div>
 
       <section aria-label={text.title} className="flex min-w-0 flex-col overflow-hidden rounded-[28px] border border-line bg-ink-850 lg:min-h-0">
@@ -229,12 +196,5 @@ export function RoverBuilder({ catalog, source }: { catalog: Partial<Record<KitI
         </div>
       </section>
     </div>
-  );
-}
-
-function SceneButton({ label, onClick, pressed, className = "", children }: { label: string; onClick: () => void; pressed?: boolean; className?: string; children: ReactNode }) {
-  return (
-    <button type="button" aria-label={label} title={label} aria-pressed={pressed} onClick={onClick}
-      className={`inline-flex h-10 w-10 items-center justify-center rounded-xl shadow-sm transition-colors [&_svg]:h-4 [&_svg]:w-4 ${pressed ? "bg-[#7c3aed] text-white" : "bg-white/90 text-[#26262e] hover:bg-white"} ${className}`}>{children}</button>
   );
 }

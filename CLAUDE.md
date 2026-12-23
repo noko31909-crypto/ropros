@@ -97,8 +97,13 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
 - Repair bay (`/workshop/repair`): assemble, wire, break, repair and drive the `esp32-wifi-robot-car`. Pure logic `lib/workshop/car.ts` (parts, pins, `PLAN` = the
   guide's 20 wires, tests compare them), `circuit.ts` (what a wrong wire or voltage does, multimeter, 6 `FAULTS`), `drive.ts`; UI `components/workshop/*.tsx`,
   strings `lib/i18n/messages/workshop.ts`, tests `tests/workshop.test.ts`, local storage `ropros:workshop`, poster `public/workshop/car.jpg`.
-  Both share our own WebGL engine (`lib/workshop/gl.ts`, `shaders.ts`, `shapes.ts`, `details.ts`, `textures.ts`, `paint.ts`; no three.js, no downloaded models).
-  No XP. Simplified models: never call either car tested.
+- 3D builds of every guide (`/workshop/build`, `/workshop/build/<slug>`; the rover and the repair car redirect to their own scenes, `lib/workshop/bench/builds.ts`): generated from the
+  guide's `instances` and `connections`, nothing is drawn by hand per guide. `lib/workshop/bench/`: `plan.ts` (breadboard holes, places, feeders, order of work; one wire per connection), `geo.ts` (real sizes and pin
+  positions), `meshes.ts`/`art.ts` (part models and prints), `stage.ts` (scene; the last step is an illustration, never the sketch), `words.ts` (all texts, run on the server), `save.ts` (local storage `ropros:bench`).
+  UI `components/workshop/bench/*`, shared `components/workshop/{scene-view,player}.tsx`, strings `lib/i18n/messages/bench.ts`, tests `tests/bench.test.ts` (nets equal the guide's, no hole used twice, no overlaps).
+  A new guide gets its build by itself, but needs a picture `public/workshop/builds/<slug>.webp` (480×360 render of the scene), and a new component needs a model in `meshes.ts` and a size in `geo.ts`.
+  All of them share our own WebGL engine (`lib/workshop/gl.ts`, `shaders.ts`, `shapes.ts`, `details.ts`, `textures.ts`, `paint.ts`; no three.js, no downloaded models).
+  No XP. Simplified models: never call any of these builds tested.
 - Team Hub (`/team-hub`, 0009, `components/team/team-hub.tsx`, strings `lib/i18n/messages/team.ts`): private team workspaces joined by
   invite code (coach/captain see it). Sustain plan, goals, meeting log, self-assessed skills matrix. Members only, maker names only.
   FTC tools page `/ftc/tools` (`lib/ftc/tools.ts`), level checks `/ftc/check/<n>` saved as `l<n>-check` (not counted as lessons in public

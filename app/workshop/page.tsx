@@ -5,9 +5,11 @@ import { Container } from "@/components/ui/container";
 import { RoverBuilder } from "@/components/workshop/rover/rover-builder";
 import guide from "@/content/guides/four-wheel-drive-rover";
 import { getLocale } from "@/lib/i18n/server";
+import { benchMessages } from "@/lib/i18n/messages/bench";
 import { roverMessages } from "@/lib/i18n/messages/rover";
 import { COMPONENTS } from "@/lib/hardware/components";
 import { isComponentId } from "@/lib/hardware/ids";
+import { BUILD_COUNT } from "@/lib/workshop/bench/builds";
 import { KIT, KIT_PART, ROVER_GUIDE, type KitId } from "@/lib/workshop/rover/data";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,13 +25,22 @@ const catalog: Partial<Record<KitId, string>> = Object.fromEntries(KIT.flatMap((
 }));
 
 export default async function WorkshopPage() {
-  const t = roverMessages[await getLocale()];
+  const locale = await getLocale(), t = roverMessages[locale], builds = benchMessages[locale].promo;
   return (
     <Container className="pb-12 pt-6 sm:pt-8">
       <h1 className="text-3xl font-semibold tracking-tight text-fg sm:text-4xl"><span className="font-headline font-normal text-brand-gradient">{t.title}</span></h1>
       <p className="mt-2 max-w-3xl text-fg-muted">{t.lead}</p>
       <RoverBuilder catalog={catalog} source={guide.code[0]!.source} />
-      <div className="mt-8 grid gap-4 lg:grid-cols-[1fr_25rem]">
+      <Link href="/workshop/build" className="group mt-8 grid items-center overflow-hidden rounded-[28px] border border-line bg-ink-850 transition-colors hover:border-accent/50 lg:grid-cols-[1.35fr_1fr]">
+        {/* eslint-disable-next-line @next/next/no-img-element -- static render of the 3D scenes */}
+        <img src="/workshop/builds.jpg" alt="" width={1600} height={900} loading="lazy" className="aspect-video h-full w-full object-cover" />
+        <span className="block p-6 sm:p-10">
+          <span className="block text-2xl font-semibold leading-tight tracking-tight text-fg sm:text-3xl">{builds.title}</span>
+          <span className="mt-3 block text-fg-muted">{builds.body(BUILD_COUNT)}</span>
+          <span className="btn btn-primary mt-6">{builds.cta}<ArrowRight className="h-4 w-4" aria-hidden /></span>
+        </span>
+      </Link>
+      <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_25rem]">
         <Link href="/workshop/repair" className="group grid items-center overflow-hidden rounded-[28px] border border-line bg-ink-850 transition-colors hover:border-accent/50 sm:grid-cols-[17rem_1fr]">
           {/* eslint-disable-next-line @next/next/no-img-element -- static render of the 3D scene */}
           <img src="/workshop/car.jpg" alt="" width={1600} height={900} loading="lazy" className="aspect-video h-full w-full object-cover" />

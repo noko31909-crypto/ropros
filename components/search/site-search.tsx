@@ -43,6 +43,8 @@ export function SiteSearch() {
     { href: "/serial", title: c.nav.serial, note: c.nav.serialDesc },
     { href: "/projects", title: c.nav.hub, note: c.nav.allBuildsDesc },
     { href: "/projects?category=robotics", title: c.nav.robotics, note: c.nav.roboticsDesc },
+    { href: "/workshop", title: c.nav.workshop },
+    { href: "/workshop/build", title: c.nav.workshop, note: c.nav.workshopDesc, keywords: "3d build assembly сборка құрастыру" },
     { href: "/components", title: c.nav.components },
     { href: "/community", title: c.nav.community },
     { href: "/profile", title: c.auth.profile },
