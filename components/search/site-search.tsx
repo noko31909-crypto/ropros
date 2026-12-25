@@ -45,6 +45,7 @@ export function SiteSearch() {
     { href: "/projects?category=robotics", title: c.nav.robotics, note: c.nav.roboticsDesc },
     { href: "/workshop", title: c.nav.workshop },
     { href: "/workshop/build", title: c.nav.workshop, note: c.nav.workshopDesc, keywords: "3d build assembly сборка құрастыру" },
+    { href: "/classes", title: c.nav.classes, note: c.nav.classesDesc, keywords: "teacher student school учитель ученик школа мұғалім оқушы мектеп" },
     { href: "/components", title: c.nav.components },
     { href: "/community", title: c.nav.community },
     { href: "/profile", title: c.auth.profile },

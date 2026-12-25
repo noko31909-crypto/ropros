@@ -22,7 +22,7 @@ function OwnToggle({ part }: { part: Part }) {
   return (
     <button type="button" disabled={!bench.ready} aria-pressed={owned} onClick={() => (owned ? bench.remove(key) : bench.add([key]))}
       aria-label={owned ? w.removeAria(part.name) : w.addAria(part.name)} title={owned ? w.have : undefined}
-      className={clsx("inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-colors disabled:opacity-40",
+      className={clsx("relative inline-flex h-7 w-7 shrink-0 before:absolute before:-inset-2 before:content-[''] items-center justify-center rounded-lg border transition-colors disabled:opacity-40",
         owned ? "border-signal/50 bg-signal-soft text-signal" : "border-ink-700 text-transparent hover:border-signal/50 hover:text-signal/60")}>
       <Check className="h-4 w-4" aria-hidden />
     </button>

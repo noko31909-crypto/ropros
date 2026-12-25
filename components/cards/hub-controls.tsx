@@ -93,7 +93,7 @@ export function HubFilters() {
             ))}
           </div>
         </fieldset>
-        <button type="button" onClick={() => set({ board: null, difficulty: null, category: null, q: null })} className="text-left text-xs text-fg-subtle hover:text-fg">{t.reset}</button>
+        <button type="button" disabled={count === 0 && !params.get("q")} onClick={() => set({ board: null, difficulty: null, category: null, q: null })} className="text-left text-xs text-fg-subtle hover:text-fg disabled:opacity-50 disabled:hover:text-fg-subtle pointer-coarse:min-h-11">{t.reset}</button>
       </aside>
     </div>
   );

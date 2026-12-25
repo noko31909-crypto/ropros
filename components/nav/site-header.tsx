@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { clsx } from "clsx";
 import { Bookmark, ChevronDown, Menu, X } from "lucide-react";
 import { buildNav, sectionOf, type NavItem, type NavLink } from "@/lib/nav";
@@ -33,7 +33,10 @@ function MenuLink({ label, href, description, icon: Icon }: NavLink) {
   );
 }
 
-/** Accessible dropdown: opens on click, closes on Escape, outside click or route change. */
+/** True when a click landed on a link: menus close then, also when only the ?filter of the same page changes. */
+const onLink = (e: ReactMouseEvent) => (e.target as Element).closest("a") !== null;
+
+/** Accessible dropdown: opens on click, closes on Escape, outside click, a chosen link or route change. */
 function NavDropdown({ item, active }: { item: Extract<NavItem, { children: unknown }>; active: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -55,7 +58,7 @@ function NavDropdown({ item, active }: { item: Extract<NavItem, { children: unkn
   }, {}));
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative" onClick={(e) => { if (onLink(e)) setOpen(false); }}>
       <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)}
         className={clsx("relative inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors",
           active || open ? "text-fg" : "text-fg-muted hover:text-fg",
@@ -108,7 +111,14 @@ export function SiteHeader() {
   const section = sectionOf(pathname);
   const { profile, openAuth, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   useEffect(() => setMobileOpen(false), [pathname]);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setMobileOpen(false); menuButton.current?.focus(); } };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [mobileOpen]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-ink-950/80 backdrop-blur-xl">
@@ -146,7 +156,7 @@ export function SiteHeader() {
             </button>
           )}
           <AuthChip />
-          <button type="button" onClick={() => setMobileOpen((v) => !v)} aria-expanded={mobileOpen} aria-controls="mobile-nav" aria-label={mobileOpen ? t.nav.close : t.nav.menu}
+          <button ref={menuButton} type="button" onClick={() => setMobileOpen((v) => !v)} aria-expanded={mobileOpen} aria-controls="mobile-nav" aria-label={mobileOpen ? t.nav.close : t.nav.menu}
             className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line text-fg xl:hidden">
             {mobileOpen ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
           </button>
@@ -154,8 +164,10 @@ export function SiteHeader() {
       </Container>
 
       {mobileOpen && (
-        <div id="mobile-nav" className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-ink-950 xl:hidden">
-          <Container className="space-y-6 py-6">
+        <div id="mobile-nav" onClick={(e) => { if (onLink(e)) setMobileOpen(false); }}
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-line bg-ink-950 xl:hidden">
+          {/* Below lg the tab bar covers the bottom of the screen, so the last button needs room above it. */}
+          <Container className="space-y-6 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] pt-6 lg:pb-6">
             <div className="flex flex-wrap gap-2"><LocaleSwitcher /><ThemeSwitcher /></div>
             {nav.map((item) => (
               <div key={item.key}>
@@ -181,7 +193,7 @@ export function SiteHeader() {
                   <Avatar name={profile.name} level={profile.level} />
                   <span className="text-sm font-semibold text-fg">@{profile.name}</span>
                 </Link>
-                <button type="button" onClick={() => void signOut()} className="text-sm text-fg-muted hover:text-fg">{t.auth.signOut}</button>
+                <button type="button" onClick={() => void signOut()} className="min-h-11 px-2 text-sm text-fg-muted hover:text-fg">{t.auth.signOut}</button>
               </div>
             ) : (
               <button type="button" onClick={() => openAuth()} className="btn btn-primary w-full">{t.auth.signIn}</button>

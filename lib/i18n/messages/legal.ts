@@ -39,7 +39,7 @@ export const privacyMessages = defineMessages({
     sections: [
       { id: "no-account", title: "Without an account", body: [
         "You can read every guide and use the Project Finder, the workbench, the shopping list and the serial monitor without signing in.",
-        "In that case your saved builds, step checklists, workbench and 3D workshop progress are kept only in your browser’s local storage. They never reach our servers, and clearing your browser data deletes them.",
+        "In that case your saved builds, step checklists, workbench and 3D workshop progress are kept only in your browser’s local storage. They never reach our servers, and clearing your browser data deletes them. The one exception is a class you join: see Classes.",
       ] },
       { id: "account", title: "Your account", body: [
         "To share builds, like, comment and earn XP you create an account with an email address, a password and a maker name.",
@@ -58,12 +58,23 @@ export const privacyMessages = defineMessages({
         "When you’re signed in we store your progress in guides, your XP history and the parts on your workbench. Only you can see them. XP and levels are calculated by the database, never by your browser.",
         "Learning tracks use the same progress: when every guide in a track is built, you can claim its bonus, which is added to your XP. Which tracks you finished is visible only to you.",
       ] },
+      { id: "classes", title: "Classes", body: [
+        "A teacher with an account can create a class. Students join it without an account.",
+        [
+          "Students: we store the nickname they choose, the class, which steps of the assigned guides they ticked and when they started and finished them, and whether the teacher marked the build as working. We don’t ask for a name, email or photo.",
+          "Who sees it: only the teacher of the class. Students see only themselves. The CSV export holds totals only.",
+          "Student key: a personal code that opens the student’s progress. We store only its hash.",
+          "Wrong class codes: to stop guessing, the database counts them per network. It keeps only a hash of the IP address and deletes it at the first join attempt after 10 minutes.",
+        ],
+        "A student can delete themselves from the class at any time. Deleting the class or the teacher’s account deletes all of its students and their progress.",
+      ] },
       { id: "cookies", title: "Cookies and local storage", body: [
         "We use only what the site needs to work. There are no advertising or cross-site tracking cookies.",
         [
           "lang: remembers your language.",
           "theme: remembers dark, light or device theme.",
           "Supabase sign-in cookies: keep you signed in.",
+          "ropros_class: keeps a student logged in to their class on this device.",
           "Local storage: saved builds, step checklists, your 3D workshop car and, while you’re signed out, your workbench.",
         ],
       ] },
@@ -91,6 +102,7 @@ export const privacyMessages = defineMessages({
       ] },
       { id: "children", title: "Children", body: [
         "You need to be at least 13 to create an account. If you’re under the age of majority where you live, ask a parent or guardian first. If you think a child under 13 has an account, contact us and we’ll delete it.",
+        "Classes work without an account, so younger students can join with a nickname when their teacher invites them. If a nickname shows a real name, the teacher can change it or remove the student.",
       ] },
       { id: "changes", title: "Changes", body: [
         "When this policy changes we update this page and the date at the top.",
@@ -103,7 +115,7 @@ export const privacyMessages = defineMessages({
     sections: [
       { id: "no-account", title: "Без аккаунта", body: [
         "Все гайды, Project Finder, верстак, список покупок и Serial-монитор работают без входа.",
-        "В этом случае сохранённые сборки, отметки шагов, верстак и прогресс в 3D-мастерской хранятся только в локальном хранилище вашего браузера. Они не попадают на наши серверы, а очистка данных браузера их удаляет.",
+        "В этом случае сохранённые сборки, отметки шагов, верстак и прогресс в 3D-мастерской хранятся только в локальном хранилище вашего браузера. Они не попадают на наши серверы, а очистка данных браузера их удаляет. Исключение одно: класс, в который вы вошли (см. «Классы»).",
       ] },
       { id: "account", title: "Ваш аккаунт", body: [
         "Чтобы делиться сборками, ставить лайки, комментировать и получать XP, вы создаёте аккаунт с адресом почты, паролем и ником мейкера.",
@@ -122,12 +134,23 @@ export const privacyMessages = defineMessages({
         "Когда вы вошли, мы храним ваш прогресс в гайдах, историю XP и детали на вашем верстаке. Видите их только вы. XP и уровни считает база данных, а не ваш браузер.",
         "Учебные треки используют тот же прогресс: когда все гайды трека собраны, можно забрать бонус, он добавляется к вашему XP. Какие треки вы прошли, видите только вы.",
       ] },
+      { id: "classes", title: "Классы", body: [
+        "Учитель с аккаунтом может создать класс. Ученики входят в него без аккаунта.",
+        [
+          "Ученики: мы храним придуманный ник, класс, отмеченные шаги назначенных гайдов, время начала и окончания и отметку учителя, что сборка работает. Имя, почту и фото мы не спрашиваем.",
+          "Кто это видит: только учитель класса. Ученик видит только себя. В CSV попадают только итоги.",
+          "Ключ ученика: личный код, который открывает его прогресс. Мы храним только хеш.",
+          "Неверные коды класса: чтобы их нельзя было подбирать, база считает их для каждой сети. Она хранит только хеш IP-адреса и удаляет его при первой попытке входа спустя 10 минут.",
+        ],
+        "Ученик может удалить себя из класса в любой момент. Вместе с классом или аккаунтом учителя удаляются все его ученики и их прогресс.",
+      ] },
       { id: "cookies", title: "Cookie и локальное хранилище", body: [
         "Мы используем только то, без чего сайт не работает. Рекламных и следящих cookie нет.",
         [
           "lang: запоминает язык.",
           "theme: запоминает тему (тёмная, светлая или как на устройстве).",
           "Cookie входа Supabase: держат вас в аккаунте.",
+          "ropros_class: оставляет ученика в его классе на этом устройстве.",
           "Локальное хранилище: сохранённые сборки, отметки шагов, ваша машинка из 3D-мастерской и, пока вы не вошли, ваш верстак.",
         ],
       ] },
@@ -155,6 +178,7 @@ export const privacyMessages = defineMessages({
       ] },
       { id: "children", title: "Дети", body: [
         "Создать аккаунт можно с 13 лет. Если вы младше возраста совершеннолетия в вашей стране, сначала спросите разрешения у родителей или опекуна. Если вы считаете, что аккаунт есть у ребёнка младше 13 лет, напишите нам, и мы его удалим.",
+        "Классы работают без аккаунта, поэтому младшие ученики могут войти под ником по приглашению учителя. Если в нике указано настоящее имя, учитель может изменить ник или удалить ученика.",
       ] },
       { id: "changes", title: "Изменения", body: [
         "Если политика изменится, мы обновим эту страницу и дату вверху.",
@@ -167,7 +191,7 @@ export const privacyMessages = defineMessages({
     sections: [
       { id: "no-account", title: "Аккаунтсыз", body: [
         "Барлық нұсқаулықтар, Project Finder, верстак, сатып алу тізімі және Serial-монитор кірмей-ақ жұмыс істейді.",
-        "Бұл жағдайда сақталған құрастырулар, қадам белгілері, верстак және 3D шеберханадағы прогресс тек браузеріңіздің жергілікті жадында сақталады. Олар біздің серверлерге жетпейді, ал браузер деректерін тазаласаңыз, жойылады.",
+        "Бұл жағдайда сақталған құрастырулар, қадам белгілері, верстак және 3D шеберханадағы прогресс тек браузеріңіздің жергілікті жадында сақталады. Олар біздің серверлерге жетпейді, ал браузер деректерін тазаласаңыз, жойылады. Жалғыз ерекшелік: сіз кірген сынып («Сыныптар» бөлімін қараңыз).",
       ] },
       { id: "account", title: "Сіздің аккаунтыңыз", body: [
         "Құрастыруларыңызбен бөлісу, лайк басу, пікір жазу және XP жинау үшін электрондық пошта, құпиясөз және мейкер есімімен аккаунт жасайсыз.",
@@ -186,12 +210,23 @@ export const privacyMessages = defineMessages({
         "Кірген кезде біз нұсқаулықтардағы прогресіңізді, XP тарихын және верстагыңыздағы бөлшектерді сақтаймыз. Оларды тек сіз көресіз. XP мен деңгейлерді браузеріңіз емес, дерекқор есептейді.",
         "Оқу тректері сол прогресті пайдаланады: тректің барлық нұсқаулығы құрастырылғанда, бонусты алуға болады, ол XP-ңызға қосылады. Қай тректерді өткеніңізді тек сіз көресіз.",
       ] },
+      { id: "classes", title: "Сыныптар", body: [
+        "Аккаунты бар мұғалім сынып құра алады. Оқушылар оған аккаунтсыз кіреді.",
+        [
+          "Оқушылар: біз таңдалған лақап атты, сыныпты, тағайындалған нұсқаулықтардың белгіленген қадамдарын, басталған және аяқталған уақытын және мұғалімнің құрастыру жұмыс істейді деген белгісін сақтаймыз. Аты-жөнін, поштасын және фотосын сұрамаймыз.",
+          "Кім көреді: тек сынып мұғалімі. Оқушы тек өзін көреді. CSV файлында тек қорытынды сандар болады.",
+          "Оқушы кілті: оның прогресін ашатын жеке код. Біз тек оның хешін сақтаймыз.",
+          "Қате сынып кодтары: оларды іріктеп табуға жол бермеу үшін дерекқор әр желі бойынша санайды. Ол IP мекенжайының тек хешін сақтайды және 10 минуттан кейінгі алғашқы кіру әрекетінде жояды.",
+        ],
+        "Оқушы өзін сыныптан кез келген уақытта өшіре алады. Сынып немесе мұғалім аккаунты жойылса, оның барлық оқушысы мен олардың прогресі де жойылады.",
+      ] },
       { id: "cookies", title: "Cookie және жергілікті жад", body: [
         "Біз тек сайттың жұмысына қажет нәрселерді қолданамыз. Жарнамалық немесе бақылаушы cookie жоқ.",
         [
           "lang: тілді есте сақтайды.",
           "theme: тақырыпты есте сақтайды (қараңғы, ашық немесе құрылғыдағыдай).",
           "Supabase кіру cookie-лері: аккаунтта қалуыңызға мүмкіндік береді.",
+          "ropros_class: оқушыны осы құрылғыда өз сыныбында қалдырады.",
           "Жергілікті жад: сақталған құрастырулар, қадам белгілері, 3D шеберханадағы көлігіңіз және кірмеген кезде верстагыңыз.",
         ],
       ] },
@@ -219,6 +254,7 @@ export const privacyMessages = defineMessages({
       ] },
       { id: "children", title: "Балалар", body: [
         "Аккаунтты 13 жастан бастап жасауға болады. Еліңіздегі кәмелет жасына толмаған болсаңыз, алдымен ата-анаңыздан немесе қамқоршыңыздан рұқсат сұраңыз. 13 жасқа толмаған баланың аккаунты бар деп ойласаңыз, бізге жазыңыз, біз оны жоямыз.",
+        "Сыныптар аккаунтсыз жұмыс істейді, сондықтан кіші оқушылар мұғалімнің шақыруымен лақап атпен кіре алады. Лақап атта шын аты көрсетілсе, мұғалім оны өзгерте немесе оқушыны өшіре алады.",
       ] },
       { id: "changes", title: "Өзгерістер", body: [
         "Саясат өзгерсе, біз осы бетті және жоғарыдағы күнді жаңартамыз.",

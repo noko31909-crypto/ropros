@@ -101,7 +101,7 @@ export function ProjectFinder({ initialParts = [] }: { initialParts?: string[] }
             ) : (
               <>
                 <HardDrive className="h-3.5 w-3.5" aria-hidden />{w.savedDevice}
-                <button type="button" onClick={() => openAuth()} className="font-semibold text-accent hover:text-accent-hover">{w.signInToSync}</button>
+                <button type="button" onClick={() => openAuth()} className="text-left font-semibold text-accent hover:text-accent-hover pointer-coarse:min-h-11">{w.signInToSync}</button>
               </>
             )}
           </p>
@@ -112,12 +112,12 @@ export function ProjectFinder({ initialParts = [] }: { initialParts?: string[] }
           {STARTER_KITS.map((k) => (
             <button key={k.key} type="button" disabled={busy}
               onClick={() => setParts(Array.from(new Set([...parts, ...k.ids])))}
-              className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 text-xs text-fg-muted transition-colors hover:border-accent/50 hover:text-fg disabled:opacity-50">
+              className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 text-xs pointer-coarse:min-h-11 text-fg-muted transition-colors hover:border-accent/50 hover:text-fg disabled:opacity-50">
               <PackagePlus className="h-3.5 w-3.5" aria-hidden />{t.kits[k.key]}
             </button>
           ))}
           {parts.length > 0 && !confirmClear && (
-            <button type="button" disabled={busy} onClick={() => (fromLink ? clearAll() : setConfirmClear(true))} className="ml-auto text-xs text-fg-subtle hover:text-fg">
+            <button type="button" disabled={busy} onClick={() => (fromLink ? clearAll() : setConfirmClear(true))} className="ml-auto text-xs text-fg-subtle hover:text-fg pointer-coarse:min-h-11">
               {fromLink ? t.clearAll : w.clear}
             </button>
           )}
@@ -125,7 +125,7 @@ export function ProjectFinder({ initialParts = [] }: { initialParts?: string[] }
             <span role="group" aria-label={w.clear} className="ml-auto inline-flex items-center gap-2 text-xs">
               <span className="text-fg">{w.clearConfirm(parts.length)}</span>
               <button type="button" onClick={clearAll} autoFocus className="btn btn-danger btn-sm">{w.clearYes}</button>
-              <button type="button" onClick={() => setConfirmClear(false)} className="h-8 rounded-lg border border-line px-3 text-fg-muted hover:text-fg">{w.cancel}</button>
+              <button type="button" onClick={() => setConfirmClear(false)} className="btn btn-secondary btn-sm">{w.cancel}</button>
             </span>
           )}
         </div>

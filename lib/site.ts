@@ -18,5 +18,5 @@ export function siteUrl(): URL {
 }
 
 /** Public pages worth indexing (guides are added from the guide list). */
-const PAGES = ["/", "/ftc", "/ftc/tools", "/ftc/simulator", "/fll/simulator", "/ftc/teach", "/team-hub", "/first", "/first/club-kit", "/first/kazakhstan", "/teams", "/impact", "/evidence", "/schools", "/connect", "/lab", "/projects", "/workshop", "/workshop/repair", "/workshop/build", "/tracks", "/components", "/finder", "/community", "/serial", "/about", "/privacy", "/terms"];
+const PAGES = ["/", "/ftc", "/ftc/tools", "/ftc/simulator", "/fll/simulator", "/ftc/teach", "/team-hub", "/first", "/first/club-kit", "/first/kazakhstan", "/teams", "/impact", "/evidence", "/schools", "/connect", "/lab", "/projects", "/workshop", "/workshop/repair", "/workshop/build", "/tracks", "/classes", "/components", "/finder", "/community", "/serial", "/about", "/privacy", "/terms"];
 export const INDEXED_PAGES = MAKER ? PAGES.filter((p) => !isFullOnly(p)) : PAGES;

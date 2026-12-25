@@ -90,7 +90,7 @@ export function FtcQuiz({ lesson, questions, pre }: { lesson: string; questions:
           </>
         )}
         {!signedIn && (
-          <button type="button" onClick={() => openAuth()} className="text-sm text-accent underline-offset-4 hover:underline">{t.quizSignIn}</button>
+          <button type="button" onClick={() => openAuth()} className="text-left text-sm text-accent underline-offset-4 hover:underline pointer-coarse:min-h-11">{t.quizSignIn}</button>
         )}
       </div>
     </div>

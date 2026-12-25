@@ -19,7 +19,7 @@ test("public/sw.js uses the same cache rules as lib/offline.ts", () => {
 
 test("the service worker never stores personal pages, API calls or other sites", () => {
   const o = "https://ropros.example";
-  for (const p of ["/api/progress", "/profile", "/profile/edit", "/admin", "/team-hub", "/team-hub/portfolio?team=1", "/shopping", "/makers/nabi", "/sw.js"]) {
+  for (const p of ["/api/progress", "/profile", "/profile/edit", "/admin", "/team-hub", "/team-hub/portfolio?team=1", "/classes", "/class", "/shopping", "/makers/nabi", "/sw.js"]) {
     assert.equal(classify(o + p, o, "GET", true), "skip", p);
   }
   assert.equal(classify("https://x.supabase.co/rest/v1/users", o, "GET", false), "skip");

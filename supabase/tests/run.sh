@@ -1,7 +1,7 @@
 #!/bin/bash
 # Attack tests for the database rules, run against a throwaway local PostgreSQL (16+) set up like Supabase.
 #   PGHOST=/tmp PGPORT=5432 PGUSER=postgres supabase/tests/run.sh [after|before]
-# after (default) = 0001 + 0002 + 0003 + 0004 + 0005 + 0006 + 0007 + 0008 + 0009 + 0010 + 0011 + 0012, before = 0001 only. Each check states the secure expectation, so a FAIL line
+# after (default) = 0001 + 0002 + 0003 + 0004 + 0005 + 0006 + 0007 + 0008 + 0009 + 0010 + 0011 + 0012 + 0013, before = 0001 only. Each check states the secure expectation, so a FAIL line
 # is a weakness. The parallel checks at the end fire requests at the same instant, so every limit is proven
 # under concurrency. In "after" mode the script exits non-zero if any check fails, which is what CI relies on.
 # It drops and recreates $TEST_DB (default ropros_test): never point it at production.
@@ -27,6 +27,7 @@ $P -f "$R/migrations/0001_init.sql"
 [ "$MODE" = after ] && $P -f "$R/migrations/0010_assessments_stories.sql"
 [ "$MODE" = after ] && $P -f "$R/migrations/0011_team_robots.sql"
 [ "$MODE" = after ] && $P -f "$R/migrations/0012_official_teams.sql"
+[ "$MODE" = after ] && $P -f "$R/migrations/0013_classes.sql"
 $P -f "$R/seed.sql"
 $P -f "$D/01_qa.sql"
 $P -f "$D/02_attacks.sql" >/dev/null
@@ -41,6 +42,7 @@ $P -f "$D/02_attacks.sql" >/dev/null
 [ "$MODE" = after ] && $P -f "$D/11_assessments.sql" >/dev/null
 [ "$MODE" = after ] && $P -f "$D/12_team_robots.sql" >/dev/null
 [ "$MODE" = after ] && $P -f "$D/13_official_teams.sql" >/dev/null
+[ "$MODE" = after ] && $P -f "$D/14_classes.sql" >/dev/null
 $P -c "select case when pass then 'PASS' else 'FAIL' end as result, name, left(detail, 70) as detail from qa.results order by n"
 FAILED=$($P -tA -c "select count(*) from qa.results where not pass")
 $P -tA -c "select count(*) filter (where pass) || ' passed, ' || count(*) filter (where not pass) || ' failed' from qa.results"
@@ -184,6 +186,50 @@ if [ "$MODE" = after ]; then
   $P -c "insert into public.team_edits (team_id, user_id) select '$OE', '$OE' from generate_series(1, 4)"
   for i in $(seq 1 20); do $P -c "$(as $OE) select public.update_team('$OE', 'Race edits $i', $i, null, true);" >/dev/null 2>&1 & done; wait
   expect "20 simultaneous team edits after 4 today (limit 10 a day), stored" "$($P -tA -c "select count(*) from public.team_edits where team_id = '$OE'")" 10
+  # Classes: every limit under parallel requests, and a whole class joining from one school address.
+  KC=99999999-0000-4000-8000-000000000050
+  visitor() { echo "set role anon; select set_config('request.headers','{\"cf-connecting-ip\":\"$1\"}',false);"; }
+  $P -c "insert into auth.users (id, email) values ('$KC', 'kc@example.com')"
+  for i in $(seq 1 20); do $P -c "$(as $KC) select public.create_class('Race class $i');" >/dev/null 2>&1 & done; wait
+  expect "20 simultaneous new classes (limit 3 a day), stored" "$($P -tA -c "select count(*) from public.classes where teacher_id = '$KC'")" 3
+  KID=$($P -tA -c "select id from public.classes where teacher_id = '$KC' order by id limit 1")
+  KCODE=$($P -tA -c "select invite_code from public.classes where id = '$KID'")
+  KID2=$($P -tA -c "select id from public.classes where teacher_id = '$KC' order by id offset 1 limit 1")
+  KCODE2=$($P -tA -c "select invite_code from public.classes where id = '$KID2'")
+  # 40 students behind one address: each mistypes the code once, then all join. It must take under 5 minutes.
+  T0=$(date +%s)
+  for i in $(seq 1 40); do $P -c "$(visitor 198.51.100.7) select public.join_class('ZZZZZZZZ', 'Student $i');" >/dev/null 2>&1 & done; wait
+  for i in $(seq 1 40); do $P -c "$(visitor 198.51.100.7) select public.join_class('$KCODE', 'Student $i');" >/dev/null 2>&1 & done; wait
+  T1=$(($(date +%s) - T0))
+  expect "40 students from one address after 40 typos, joined" "$($P -tA -c "select count(*) from public.class_students where class_id = '$KID'")" 40
+  expect "40 students from one address, done within 5 minutes" "$([ "$T1" -lt 300 ] && echo yes || echo "no: $T1 s")" yes
+  for i in $(seq 41 50); do $P -c "$(visitor 198.51.100.8) select public.join_class('$KCODE', 'Student $i');" >/dev/null 2>&1 & done; wait
+  expect "10 simultaneous joins of a full class (limit 40), students" "$($P -tA -c "select count(*) from public.class_students where class_id = '$KID'")" 40
+  # Guessing codes: 90 misses are on record, 30 more arrive at the same instant, 10 are let through.
+  $P -c "$(visitor 198.51.100.9) select count(public.join_class('ZZZZZZZZ', 'Guess')) from generate_series(1, 90);" >/dev/null
+  for i in $(seq 1 30); do $P -c "$(visitor 198.51.100.9) select public.join_class('ZZZZZZZZ', 'Guess');" >/dev/null 2>&1 & done; wait
+  expect "30 simultaneous code guesses onto 90 (limit 100 per address), counted" "$($P -tA -c "select count(*) from public.class_code_misses where addr = sha256(convert_to('198.51.100.9/32', 'UTF8'))")" 100
+  $P -c "$(visitor 198.51.100.9) select public.join_class('$KCODE2', 'Lucky guess');" >/dev/null 2>&1 || true
+  expect "after 100 misses even the correct code is refused, joined" "$($P -tA -c "select count(*) from public.class_students where class_id = '$KID2'")" 0
+  $P -c "$(visitor 198.51.100.7) select public.join_class('$KCODE2', 'Neighbour');" >/dev/null 2>&1 || true
+  expect "another address is not affected, joined" "$($P -tA -c "select count(*) from public.class_students where class_id = '$KID2'")" 1
+  $P -c "update public.class_code_misses set at = at - interval '11 minutes'"
+  $P -c "$(visitor 198.51.100.9) select public.join_class('$KCODE2', 'Patient');" >/dev/null 2>&1 || true
+  expect "the address may join again after 10 minutes, joined" "$($P -tA -c "select count(*) from public.class_students where class_id = '$KID2'")" 2
+  expect "old misses are removed, kept" "$($P -tA -c "select count(*) from public.class_code_misses")" 0
+  for i in $(seq 1 15); do $P -c "$(visitor 198.51.100.10) select public.join_class('$KCODE2', 'Same name');" >/dev/null 2>&1 & done; wait
+  expect "15 simultaneous joins with one nickname, stored" "$($P -tA -c "select count(*) from public.class_students where class_id = '$KID2' and nickname = 'Same name'")" 1
+  # Guides: 15 are assigned, 10 more arrive at the same instant.
+  $P -c "insert into public.projects (slug, title, platform, difficulty, components_required, is_published) select 'race-guide-' || g, 'Race ' || g, 'arduino', 'beginner', '{led}', true from generate_series(1, 25) g"
+  $P -c "insert into public.class_guides (class_id, slug) select '$KID', 'race-guide-' || g from generate_series(1, 15) g"
+  for i in $(seq 16 25); do $P -c "$(as $KC) select public.set_class_guide('$KID', 'race-guide-$i', true);" >/dev/null 2>&1 & done; wait
+  expect "10 simultaneous guides onto 15 (limit 20 per class), stored" "$($P -tA -c "select count(*) from public.class_guides where class_id = '$KID'")" 20
+  # A new key: of 10 keys issued at the same instant exactly one opens the class.
+  KS=$($P -tA -c "select id from public.class_students where class_id = '$KID2' and nickname = 'Patient'")
+  KEYS=$(mktemp)
+  for i in $(seq 1 10); do $P -tA -c "$(as $KC) select public.reset_student_key('$KID2', '$KS');" 2>/dev/null | tail -1 >> "$KEYS" & done; wait
+  expect "10 simultaneous new keys for one student, working" "$(while read -r k; do $P -tA -c "select count(*) from (select public.class_me('$k') as me) x where me is not null"; done < "$KEYS" | paste -sd+ | bc)" 1
+  rm -f "$KEYS"
   [ "$FAILED" = 0 ] || problems+=("$FAILED attack check(s) failed")
   if [ ${#problems[@]} -gt 0 ]; then printf 'FAILED: %s\n' "${problems[@]}" >&2; exit 1; fi
   echo "All database checks hold."

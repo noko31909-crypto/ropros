@@ -16,6 +16,7 @@ export function buildNav(t: T): NavItem[] {
       { label: t.nav.allBuilds, href: "/projects", description: t.nav.allBuildsDesc, icon: Layers },
       { label: t.nav.workshop, href: "/workshop", description: t.nav.workshopDesc, icon: Hammer },
       { label: t.nav.tracks, href: "/tracks", description: t.nav.tracksDesc, icon: Route },
+      { label: t.nav.classes, href: "/classes", description: t.nav.classesDesc, icon: School },
       { label: t.nav.robotics, href: "/projects?category=robotics", description: t.nav.roboticsDesc, icon: Bot },
       { label: "Arduino", href: "/projects?board=arduino", description: t.nav.arduinoDesc, icon: Cpu },
       { label: "ESP32", href: "/projects?board=esp32", description: t.nav.esp32Desc, icon: Radio },
@@ -54,6 +55,7 @@ export function buildFooter(t: T): { title: string; links: NavLink[] }[] {
       { label: t.nav.hub, href: "/projects" },
       { label: t.nav.workshop, href: "/workshop" },
       { label: t.nav.tracks, href: "/tracks" },
+      { label: t.nav.classes, href: "/classes" },
       { label: t.nav.robotics, href: "/projects?category=robotics" },
       { label: t.nav.components, href: "/components" },
     ]},
@@ -90,6 +92,7 @@ export function buildFooter(t: T): { title: string; links: NavLink[] }[] {
 export function sectionOf(pathname: string): string {
   if (pathname === "/") return "home";
   if (pathname.startsWith("/profile")) return "profile";
+  if (pathname === "/class" || pathname === "/classes") return "projects";
   if (["/projects", "/tracks", "/workshop"].some((p) => pathname.startsWith(p))) return "projects";
   if (pathname.startsWith("/lab")) return "lab";
   if (pathname.startsWith("/ftc") || pathname.startsWith("/fll")) return "ftc";

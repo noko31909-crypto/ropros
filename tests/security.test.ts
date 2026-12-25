@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isCrossSiteRequest, isJsonRequest } from "../lib/request-guard.ts";
+import { pageOnly } from "../lib/page-only.ts";
 
 const req = (headers: Record<string, string>) => new Request("http://localhost/api/progress", { method: "POST", headers });
 
@@ -35,4 +36,9 @@ test("every page sends the baseline security headers", async () => {
   assert.match(h.get("strict-transport-security") ?? "", /max-age=\d{8,}/);
   assert.match(h.get("permissions-policy") ?? "", /camera=\(\)/);
   assert.equal(config.poweredByHeader, false);
+});
+
+test("page statistics never receive the class code, a query or a sign-in code", () => {
+  assert.equal(pageOnly("https://ropros.example/class#ABCD2345"), "https://ropros.example/class");
+  assert.equal(pageOnly("https://ropros.example/?code=secret&next=%2Fx#t"), "https://ropros.example/");
 });
