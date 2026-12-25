@@ -258,7 +258,7 @@ export function FtcSimulator() {
         )}
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="order-2 lg:order-1">
           <label htmlFor={ids.code} className="block font-semibold text-fg">{t.editor}</label>
           <p className="mt-1 text-xs text-fg-subtle">{t.editorHint}</p>

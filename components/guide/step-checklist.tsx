@@ -48,7 +48,7 @@ export function StepChecklist({ slug, steps }: { slug: string; steps: LocalizedG
         </div>
         <span className="font-mono text-xs tabular-nums text-fg-muted">{count}/{n}</span>
         {count > 0 && (
-          <button type="button" onClick={() => update(done.map(() => false))} className="inline-flex items-center gap-1.5 text-xs text-fg-subtle hover:text-fg">
+          <button type="button" onClick={() => update(done.map(() => false))} className="inline-flex items-center gap-1.5 text-xs text-fg-subtle hover:text-fg pointer-coarse:min-h-11">
             <RotateCcw className="h-3.5 w-3.5" aria-hidden />{t.reset}
           </button>
         )}

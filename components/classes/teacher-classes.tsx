@@ -177,7 +177,7 @@ function ClassView({ id, onBack }: { id: string; onBack: () => void }) {
             <p className="mt-1 text-xs text-fg-subtle">{t.codeHint}</p>
             <p className="mt-3 text-sm text-fg-muted">{board.join_open ? t.joinOpen : t.joinClosed}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              {/* The code sits after # so it never reaches server logs or page statistics. */}
+              {/* The code sits after # so it never reaches server logs. Page statistics drop it too (lib/page-only.ts). */}
               <button type="button" onClick={() => void copy(`${window.location.origin}/class#${board.invite_code}`)} className={ghost}><Link2 className="h-4 w-4" aria-hidden />{t.copyLink}</button>
               <button type="button" disabled={busy} onClick={() => { if (window.confirm(t.newCodeConfirm)) void run("rotate_class_code"); }} className={ghost}><RefreshCw className="h-4 w-4" aria-hidden />{t.newCode}</button>
               <button type="button" disabled={busy} onClick={() => void run("set_class_joining", { p_open: !board.join_open })} className={ghost}>{board.join_open ? t.closeJoin : t.openJoin}</button>
