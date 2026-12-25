@@ -8,7 +8,7 @@ test("the default build is the full edition", () => assert.equal(MAKER, false));
 
 test("only the FTC, FLL and FIRST sections are left out of the maker edition", () => {
   for (const p of ["/ftc", "/ftc/l1-sensors", "/fll/simulator", "/first/kazakhstan#x", "/team-hub/portfolio?team=1", "/teams", "/impact", "/api/admin/ftc-teams/sync"]) assert.ok(isFullOnly(p), p);
-  for (const p of ["/", "/lab", "/projects/four-wheel-drive-rover", "/workshop/repair", "/finder", "/community", "/api/finder", "/connected", "/firstaid"]) assert.ok(!isFullOnly(p), p);
+  for (const p of ["/", "/lab", "/projects/four-wheel-drive-rover", "/workshop/repair", "/finder", "/community", "/api/finder", "/connected", "/firstaid", "/classes", "/class", "/api/class/session"]) assert.ok(!isFullOnly(p), p);
 });
 
 test("guide cards and Switch Lab lessons, which both editions share, do not mention FTC or FIRST", () => {

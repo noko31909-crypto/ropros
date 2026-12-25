@@ -10,7 +10,7 @@ export const CACHE_SAVED = "ropros-saved";
 export const OFFLINE_URL = "/offline";
 
 /** Personal or live pages and endpoints: never stored, always from the network. */
-export const NEVER_CACHE = ["/api/", "/auth/", "/profile", "/admin", "/team-hub", "/shopping", "/makers/", "/sw.js"];
+export const NEVER_CACHE = ["/api/", "/auth/", "/profile", "/admin", "/team-hub", "/classes", "/class", "/shopping", "/makers/", "/sw.js"];
 /** Fingerprinted or rarely changing files: served from the cache first. */
 export const STATIC_PREFIXES = ["/_next/static/", "/switch/", "/switch.webp", "/fonts/", "/ftc/videos/", "/lab/videos/", "/intro/"];
 /** Pages kept from normal browsing (newest first); saved lessons do not count. */

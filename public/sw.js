@@ -5,7 +5,7 @@ const CACHE_PAGES = `ropros-pages-${SW_VERSION}`;
 const CACHE_STATIC = `ropros-static-${SW_VERSION}`;
 const CACHE_SAVED = "ropros-saved";
 const OFFLINE_URL = "/offline";
-const NEVER_CACHE = ["/api/", "/auth/", "/profile", "/admin", "/team-hub", "/shopping", "/makers/", "/sw.js"];
+const NEVER_CACHE = ["/api/", "/auth/", "/profile", "/admin", "/team-hub", "/classes", "/class", "/shopping", "/makers/", "/sw.js"];
 const STATIC_PREFIXES = ["/_next/static/", "/switch/", "/switch.webp", "/fonts/", "/ftc/videos/", "/lab/videos/", "/intro/"];
 const MAX_PAGES = 60;
 

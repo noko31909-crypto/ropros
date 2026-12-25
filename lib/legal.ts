@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 
 /** The day the privacy policy and the terms last changed (shown at the top of both pages). */
-export const LEGAL_UPDATED = "2026-12-21";
+export const LEGAL_UPDATED = "2026-12-25";
 
 /** Public issue tracker: the contact on the legal pages until CONTACT_EMAIL is set. */
 export const REPO_URL = "https://github.com/noko31909-crypto/ropros";

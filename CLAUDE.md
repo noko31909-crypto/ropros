@@ -8,7 +8,7 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
 ## Stack
 - Next.js (App Router) + TypeScript (strict) + Tailwind CSS v4 + lucide-react
 - Supabase (Postgres + Auth + Storage). Schema: `supabase/migrations/0001_init.sql` + `0002_security_hardening.sql`
-  + `0003_workbench_comments.sql` + `0004_moderation_notifications.sql` + `0005_tracks_and_makers.sql` + `0006_lab_mastery.sql` + `0007_first_pathway.sql` + `0008_impact_hub.sql` + `0009_team_hub.sql` + `0010_assessments_stories.sql` + `0011_team_robots.sql` + `0012_official_teams.sql` (dashboard copies in `supabase/dashboard/` (6a–6e, 7a–7b, 8a–8g, 9a, 10a–10e, 11a, 12a–12e, 13a–13i, 14a–14j, 15a–15f, 16a–16d, 17a–17e, run in order; max 2 functions per file, unique dollar tags — the SQL editor mis-parses bigger scripts); keep their comments free of quotes and semicolons for the SQL editor).
+  + `0003_workbench_comments.sql` + `0004_moderation_notifications.sql` + `0005_tracks_and_makers.sql` + `0006_lab_mastery.sql` + `0007_first_pathway.sql` + `0008_impact_hub.sql` + `0009_team_hub.sql` + `0010_assessments_stories.sql` + `0011_team_robots.sql` + `0012_official_teams.sql` + `0013_classes.sql` (dashboard copies in `supabase/dashboard/` (6a–6e, 7a–7b, 8a–8g, 9a, 10a–10e, 11a, 12a–12e, 13a–13i, 14a–14j, 15a–15f, 16a–16d, 17a–17e, 18a–18k, run in order; max 2 functions per file, unique dollar tags — the SQL editor mis-parses bigger scripts); keep their comments free of quotes and semicolons for the SQL editor).
   Attack tests: `supabase/tests/run.sh` against a throwaway local Postgres (CI runs it); every new rule or limit gets a check there, limits also a parallel one.
 - zod for every external input. Versions are pinned exactly in package.json; verify they are current before installing.
 
@@ -108,6 +108,12 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
   invite code (coach/captain see it). Sustain plan, goals, meeting log, self-assessed skills matrix. Members only, maker names only.
   FTC tools page `/ftc/tools` (`lib/ftc/tools.ts`), level checks `/ftc/check/<n>` saved as `l<n>-check` (not counted as lessons in public
   numbers), completion record `/ftc/certificate` (never call it an official FIRST certification).
+- Classes (0013, both editions): `/classes` (teacher, needs an account, `components/classes/teacher-classes.tsx`) and `/class` (student, no account:
+  invite code + nickname, `student-class.tsx`), strings `lib/i18n/messages/classes.ts`, zod in `lib/classes/schemas.ts`. No client role can read the tables, everything
+  goes through functions. A student is identified by a 12-character key: only its hash is stored, on the device it sits in the HttpOnly cookie `ropros_class`
+  (`lib/classes/session.ts`, `app/api/class/*`); a teacher can issue a new one, which kills the old. `join_class()` is called straight from the browser, because it counts
+  wrong codes per network address (100 in 10 minutes; correct codes are never counted, so 40 students behind one address can join). Step ticks of an assigned guide live in the
+  class, not in local storage (`use-class-steps.ts`). "Build works" is written only by the teacher. The CSV holds totals only. Never ask students for an email, name or photo. No XP.
 - Teacher lesson plans (`/ftc/teach`, `/ftc/teach/<lesson>`): built from each FTC lesson by `lib/ftc/lesson-plan.ts` (pure, tested;
   related titles resolved in `lib/ftc/plan-data.ts`), strings `lib/i18n/messages/teach.ts`, Markdown downloads from
   `app/ftc/teach/download/[file]/route.ts` (`<lesson>.md`, `level-<n>.md`). Suggestions only, never "official FIRST curriculum".
@@ -147,7 +153,7 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
 5. Done: daily cap of 3 rewarded posts per user (`reward_post()`).
 6. Rate limiter in `lib/rate-limit.ts` is in-memory (per-instance burst control only). Daily limits that matter live in
    Postgres (0002): 10 posts, 5 photos waiting without a post, 3 completed / 5 simulated guides paying XP; (0003) 50 comments a day,
-   200 workbench parts; (0004) 300 saved builds, 20 reports a day; (0005) one track bonus a day; (0007) 150 FTC lessons, 3 help requests a day; (0008) 10 outreach events, 2 school applications, 3 mentorship requests a day; (0009) 3 teams per maker, 2 new teams a day, 40 members, 10 join attempts a day, 20 meetings per team a day, 100 goals per team; (0011) 10 robots per team, 5 robot uploads per maker a day; (0012) 5000 official teams per sync, 10 team detail edits per team a day. The `assistant_usage` table and `consume_assistant_quota()` from 0002 are no longer used by the app.
+   200 workbench parts; (0004) 300 saved builds, 20 reports a day; (0005) one track bonus a day; (0007) 150 FTC lessons, 3 help requests a day; (0008) 10 outreach events, 2 school applications, 3 mentorship requests a day; (0009) 3 teams per maker, 2 new teams a day, 40 members, 10 join attempts a day, 20 meetings per team a day, 100 goals per team; (0011) 10 robots per team, 5 robot uploads per maker a day; (0012) 5000 official teams per sync, 10 team detail edits per team a day; (0013) 10 classes per teacher, 3 new classes a day, 40 students and 20 guides per class, 100 wrong class codes per network address in 10 minutes. The `assistant_usage` table and `consume_assistant_quota()` from 0002 are no longer used by the app.
 7. Not built: flashing ESP32 firmware from the browser. It needs Espressif's `esptool-js` (install it through the Socket npm
    firewall, not straight from npmjs) and firmware to flash: the guides ship source code, not binaries.
 8. Shopping list prices: none on purpose (no price source); the links open each shop's own search.
