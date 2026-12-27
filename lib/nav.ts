@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { ChartColumn, Bot, Boxes, CircuitBoard, Calculator, ClipboardList, Compass, Gamepad2, GraduationCap, Hammer, ListOrdered, HeartHandshake, MapPin, School, Trophy, UsersRound, Cpu, Layers, PackageSearch, Radio, Route, ShoppingCart, Usb, Users, Wrench } from "lucide-react";
+import { ChartColumn, Bot, Boxes, CircuitBoard, Calculator, ClipboardList, Compass, Gamepad2, GraduationCap, Hammer, ListOrdered, HeartHandshake, MapPin, School, Trophy, UsersRound, Cpu, Layers, PackageSearch, Plug, Radio, Route, ShoppingCart, Usb, Users, Wrench } from "lucide-react";
 import type { common } from "@/lib/i18n/messages/common";
 import { MAKER } from "@/lib/edition";
 
@@ -38,10 +38,11 @@ export function buildNav(t: T): NavItem[] {
     ]},
     { key: "lab", label: t.nav.lab, href: "/lab", icon: GraduationCap },
     { key: "components", label: t.nav.components, href: "/components", icon: Boxes },
-    { key: "tools", label: t.nav.tools, icon: Wrench, sections: ["finder", "serial"], children: [
+    { key: "tools", label: t.nav.tools, icon: Wrench, sections: ["finder", "serial", "mcp"], children: [
       { label: t.nav.finder, href: "/finder", description: t.nav.finderDesc, icon: PackageSearch },
       { label: t.nav.shopping, href: "/shopping", description: t.nav.shoppingDesc, icon: ShoppingCart },
       { label: t.nav.serial, href: "/serial", description: t.nav.serialDesc, icon: Usb },
+      { label: t.nav.mcp, href: "/mcp", description: t.nav.mcpDesc, icon: Plug },
     ]},
     { key: "community", label: t.nav.community, href: "/community", icon: Users },
   ];
@@ -78,6 +79,7 @@ export function buildFooter(t: T): { title: string; links: NavLink[] }[] {
       { label: t.nav.finder, href: "/finder" },
       { label: t.nav.shopping, href: "/shopping" },
       { label: t.nav.serial, href: "/serial" },
+      { label: t.nav.mcp, href: "/mcp" },
     ]},
     { title: t.footer.community, links: [
       { label: t.footer.buildLogs, href: "/community" },
@@ -102,6 +104,7 @@ export function sectionOf(pathname: string): string {
   if (pathname.startsWith("/components")) return "components";
   if (pathname.startsWith("/finder") || pathname.startsWith("/shopping")) return "finder";
   if (pathname.startsWith("/serial")) return "serial";
+  if (pathname === "/mcp") return "mcp";
   if (pathname.startsWith("/community")) return "community";
   return "";
 }
