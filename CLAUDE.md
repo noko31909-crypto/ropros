@@ -3,7 +3,7 @@
 ropros is a premium maker platform: a repository of hardware builds (166 Arduino/ESP32/Raspberry Pi builds, 40 robotics guides)
 with a Project Finder (match the parts you own, kept as your workbench), a shopping list, a browser serial monitor,
 site search, a component library and a community showcase with comments. No AI features: the assistant and the project
-generator were removed; don't add AI wording or AI-styled UI back without the owner asking.
+generator were removed; don't add AI wording or AI-styled UI back without the owner asking (the `/mcp` page was asked for).
 
 ## Stack
 - Next.js (App Router) + TypeScript (strict) + Tailwind CSS v4 + lucide-react
@@ -44,6 +44,9 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
   guide parts tables tick owned parts; `WorkbenchSummary` on home and profile.
 - `/shopping` — missing parts for saved builds (`lib/saved.ts`) minus the workbench (`lib/shopping.ts`, store search links, no affiliate tags).
 - `/serial` — Web Serial monitor (`components/serial/serial-monitor.tsx`, `lib/serial.ts`); guide code tabs link to it with the sketch's baud.
+- MCP server (owner request 2026-12, the one place where the site talks about Claude): `POST /api/mcp`, page `/mcp`, strings `lib/i18n/messages/mcp.ts`. Hand-written, no SDK: `lib/mcp/protocol.ts`
+  (stateless JSON-RPC, revisions 2026-07-28, 2025-11-25 and 2025-06-18), `lib/mcp/tools.ts` (6 read-only tools over the guides, finder, shopping list and circuit checker). It never reads cookies, accounts or the database.
+  No model runs on ropros. Tests `tests/mcp.test.ts`.
 - Search: `components/search/site-search.tsx` (header button, Ctrl/⌘+K, "/"), index in `lib/search.ts` (lazy-loaded).
 - Community: `components/community/*` — feed, share modal, `post-dialog.tsx` + `comments.tsx` (comments), `build-logs.tsx`
   ("Built by the community" + "I built this" on guide pages; posts link to a guide through `community_posts.project_id`).

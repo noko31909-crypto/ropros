@@ -41,6 +41,7 @@ export function SiteSearch() {
     { href: "/finder", title: c.nav.finder, note: c.nav.finderDesc },
     { href: "/shopping", title: c.nav.shopping, note: c.nav.shoppingDesc },
     { href: "/serial", title: c.nav.serial, note: c.nav.serialDesc },
+    { href: "/mcp", title: c.nav.mcp, note: c.nav.mcpDesc, keywords: "mcp connector коннектор" },
     { href: "/projects", title: c.nav.hub, note: c.nav.allBuildsDesc },
     { href: "/projects?category=robotics", title: c.nav.robotics, note: c.nav.roboticsDesc },
     { href: "/workshop", title: c.nav.workshop },

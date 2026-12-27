@@ -94,6 +94,9 @@ export const privacyMessages = defineMessages({
       { id: "serial", title: "Serial monitor", body: [
         "The serial monitor talks to your board over USB directly from your browser. What the board sends and what you type stay on your computer. Nothing is uploaded.",
       ] },
+      { id: "mcp", title: "ropros in Claude", body: [
+        "If you connect ropros to Claude or another app (/mcp), that app sends us only what a request needs: the parts, search words or wiring to look up. We answer and don’t store them, and the connection has no access to your account. What you write in the app is covered by that app’s own privacy policy.",
+      ] },
       { id: "retention", title: "How long we keep data", body: [
         "Account data is kept while your account exists. Posts and comments stay until you delete them or the account is deleted. Hosting logs are kept for the short period the provider sets.",
       ] },
@@ -170,6 +173,9 @@ export const privacyMessages = defineMessages({
       { id: "serial", title: "Serial-монитор", body: [
         "Serial-монитор общается с платой по USB прямо из вашего браузера. То, что присылает плата, и то, что вы вводите, остаётся на вашем компьютере. Ничего не загружается на сервер.",
       ] },
+      { id: "mcp", title: "ropros в Claude", body: [
+        "Если вы подключите ropros к Claude или другому приложению (/mcp), оно присылает нам только то, что нужно для ответа: детали, слова поиска или схему. Мы отвечаем и не храним их, а доступа к вашему аккаунту у подключения нет. То, что вы пишете в самом приложении, регулирует его политика конфиденциальности.",
+      ] },
       { id: "retention", title: "Сколько мы храним данные", body: [
         "Данные аккаунта хранятся, пока существует аккаунт. Посты и комментарии остаются, пока вы их не удалите или пока не будет удалён аккаунт. Журналы хостинга хранятся недолго, столько, сколько задаёт провайдер.",
       ] },
@@ -245,6 +251,9 @@ export const privacyMessages = defineMessages({
       ] },
       { id: "serial", title: "Serial-монитор", body: [
         "Serial-монитор тақтаңызбен USB арқылы тікелей браузеріңізден байланысады. Тақта жіберетін және сіз енгізетін деректер компьютеріңізде қалады. Ештеңе серверге жүктелмейді.",
+      ] },
+      { id: "mcp", title: "Claude ішіндегі ropros", body: [
+        "ropros-ты Claude-қа немесе басқа қолданбаға қоссаңыз (/mcp), ол бізге жауапқа қажет деректі ғана жібереді: бөлшектер, іздеу сөздері немесе схема. Біз жауап береміз, бірақ оларды сақтамаймыз, қосылымның аккаунтыңызға қолы жетпейді. Қолданбаның өзінде жазғаныңызға сол қолданбаның құпиялық саясаты қолданылады.",
       ] },
       { id: "retention", title: "Деректерді қанша сақтаймыз", body: [
         "Аккаунт деректері аккаунт бар кезде сақталады. Посттар мен пікірлер оларды өзіңіз жойғанша немесе аккаунт жойылғанша қалады. Хостинг журналдары провайдер белгілеген қысқа мерзімде сақталады.",
