@@ -38,7 +38,7 @@ export const privacyMessages = defineMessages({
     lead: "What ropros stores about you, why, and how to get it removed. We collect only what the features need.",
     sections: [
       { id: "no-account", title: "Without an account", body: [
-        "You can read every guide and use the Project Finder, the workbench, the shopping list and the serial monitor without signing in.",
+        "You can read every guide and use the Project Finder, the workbench, the shopping list and the serial monitor without signing in. The robot simulators and the 3D builds open once you sign in or join a class.",
         "In that case your saved builds, step checklists, workbench and 3D workshop progress are kept only in your browser’s local storage. They never reach our servers, and clearing your browser data deletes them. The one exception is a class you join: see Classes.",
       ] },
       { id: "account", title: "Your account", body: [
@@ -117,7 +117,7 @@ export const privacyMessages = defineMessages({
     lead: "Что ropros хранит о вас, зачем и как это удалить. Мы собираем только то, что нужно для работы функций.",
     sections: [
       { id: "no-account", title: "Без аккаунта", body: [
-        "Все гайды, Project Finder, верстак, список покупок и Serial-монитор работают без входа.",
+        "Все гайды, Project Finder, верстак, список покупок и Serial-монитор работают без входа. Симуляторы роботов и 3D-сборки открываются после входа в аккаунт или в класс.",
         "В этом случае сохранённые сборки, отметки шагов, верстак и прогресс в 3D-мастерской хранятся только в локальном хранилище вашего браузера. Они не попадают на наши серверы, а очистка данных браузера их удаляет. Исключение одно: класс, в который вы вошли (см. «Классы»).",
       ] },
       { id: "account", title: "Ваш аккаунт", body: [
@@ -196,7 +196,7 @@ export const privacyMessages = defineMessages({
     lead: "ropros сіз туралы не сақтайды, не үшін және оны қалай жоюға болады. Біз тек функцияларға қажет деректерді жинаймыз.",
     sections: [
       { id: "no-account", title: "Аккаунтсыз", body: [
-        "Барлық нұсқаулықтар, Project Finder, верстак, сатып алу тізімі және Serial-монитор кірмей-ақ жұмыс істейді.",
+        "Барлық нұсқаулықтар, Project Finder, верстак, сатып алу тізімі және Serial-монитор кірмей-ақ жұмыс істейді. Робот симуляторлары мен 3D құрастырулар аккаунтқа немесе сыныпқа кіргеннен кейін ашылады.",
         "Бұл жағдайда сақталған құрастырулар, қадам белгілері, верстак және 3D шеберханадағы прогресс тек браузеріңіздің жергілікті жадында сақталады. Олар біздің серверлерге жетпейді, ал браузер деректерін тазаласаңыз, жойылады. Жалғыз ерекшелік: сіз кірген сынып («Сыныптар» бөлімін қараңыз).",
       ] },
       { id: "account", title: "Сіздің аккаунтыңыз", body: [

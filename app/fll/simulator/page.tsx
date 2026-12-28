@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Info } from "lucide-react";
+import { SignInGate } from "@/components/auth/sign-in-gate";
 import { Container } from "@/components/ui/container";
 import { FllSimulator } from "@/components/fll/fll-simulator";
 import { getLocale } from "@/lib/i18n/server";
@@ -24,7 +25,7 @@ export default async function FllSimulatorPage() {
       <p className="mt-2 max-w-3xl pl-6 text-sm text-fg-subtle">{t.trademark}</p>
       <p className="mt-3 text-sm"><Link href="/ftc/simulator" className="text-accent hover:underline">{t.ftcSim}</Link></p>
 
-      <FllSimulator />
+      <SignInGate kind="simulator"><FllSimulator /></SignInGate>
 
       <section aria-labelledby="fll-docs" className="mt-12 max-w-4xl">
         <h2 id="fll-docs" className="text-xl font-semibold text-fg">{t.docsTitle}</h2>
