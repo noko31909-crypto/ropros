@@ -1,4 +1,4 @@
-import { defineMessages } from "../config";
+import { defineMessages } from "../config.ts";
 
 export const gateMessages = defineMessages({
   en: {
