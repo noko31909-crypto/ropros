@@ -14,6 +14,8 @@ import { Turnstile } from "@/components/auth/turnstile";
 /** Public profile row from public.users. XP and level are written only by database functions. */
 export type Profile = { id: string; name: string; xp: number; level: number };
 
+type AuthMode = "signin" | "register";
+
 type AuthCtx = {
   ready: boolean;
   userId: string | null;
@@ -21,7 +23,7 @@ type AuthCtx = {
   refreshProfile: () => Promise<void>;
   /** Apply XP/level returned by a DB function (e.g. record_progress) without a refetch. */
   applyProgress: (xp: number, level: number) => void;
-  openAuth: (reason?: string) => void;
+  openAuth: (reason?: string, mode?: AuthMode) => void;
   signOut: () => Promise<void>;
 };
 
@@ -46,7 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [modal, setModal] = useState<{ open: boolean; reason?: string }>({ open: false });
+  const [modal, setModal] = useState<{ open: boolean; reason?: string; mode?: AuthMode }>({ open: false });
   const toast = useToast();
   const t = useMessages(authMessages);
 
@@ -59,7 +61,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let supabase;
     try { supabase = getSupabaseBrowserClient(); } catch { setReady(true); return; } // env missing: run signed-out
-    void supabase.auth.getUser().then(({ data }) => { const uid = data.user?.id ?? null; setUserId(uid); void load(uid).finally(() => setReady(true)); });
+    const client = supabase;
+    void (async () => {
+      const { data, error } = await client.auth.getUser();
+      // No network is not a sign-out: keep the stored session, so a weak connection does not lock a maker out.
+      const uid = error?.name === "AuthRetryableFetchError" ? (await client.auth.getSession()).data.session?.user.id ?? null : data.user?.id ?? null;
+      setUserId(uid);
+      void load(uid).finally(() => setReady(true));
+    })();
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
       const uid = session?.user.id ?? null;
       setUserId(uid);
@@ -72,24 +81,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ready, userId, profile,
     refreshProfile: () => load(userId),
     applyProgress: (xp, level) => setProfile((p) => (p ? { ...p, xp, level } : p)),
-    openAuth: (reason) => setModal({ open: true, reason }),
+    openAuth: (reason, mode) => setModal({ open: true, reason, mode }),
     signOut: async () => { await getSupabaseBrowserClient().auth.signOut(); toast(t.signedOut); },
   };
 
   return (
     <AuthContext.Provider value={value}>
       {children}
-      {modal.open && <AuthModal reason={modal.reason} onClose={() => setModal({ open: false })} />}
+      {modal.open && <AuthModal reason={modal.reason} initialMode={modal.mode} onClose={() => setModal({ open: false })} />}
     </AuthContext.Provider>
   );
 }
 
 const field = "h-11 w-full rounded-xl border border-ink-700 bg-ink-950 px-4 text-base text-fg sm:text-sm placeholder:text-fg-subtle focus:border-accent focus:outline-none";
 
-function AuthModal({ reason, onClose }: { reason?: string; onClose: () => void }) {
+function AuthModal({ reason, initialMode = "signin", onClose }: { reason?: string; initialMode?: AuthMode; onClose: () => void }) {
   const t = useMessages(authMessages);
   const toast = useToast();
-  const [mode, setMode] = useState<"signin" | "register">("signin");
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");

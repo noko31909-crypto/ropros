@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowLeft, ArrowRight, Info } from "lucide-react";
+import { SignInGate } from "@/components/auth/sign-in-gate";
 import { Container } from "@/components/ui/container";
 import { BenchBuilder } from "@/components/workshop/bench/bench-builder";
 import { getGuide } from "@/lib/guides";
@@ -32,9 +33,11 @@ export default async function BuildPage({ params }: Props) {
       <Link href="/workshop/build" className="-mt-2 mb-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-hover"><ArrowLeft className="h-4 w-4" aria-hidden />{t.all}</Link>
       <h1 className="text-balance text-3xl font-semibold tracking-tight text-fg sm:text-4xl">{guide.title[locale]}</h1>
       <p className="mt-2 max-w-3xl text-fg-muted">{t.lead}</p>
+      <SignInGate kind="build" poster={`/workshop/builds/${slug}.webp`}>
       <BenchBuilder key={`${slug}:${locale}`} slug={slug} plan={plan} words={words}
         program={{ file: main.filename, code: lines.slice(first, first + 12), lines: guide.simulation.lines, baud: guide.simulation.baud, board: guide.board, pi }}
         source={{ files: guide.code.map((c) => ({ filename: c.filename, source: c.source })), lines: guide.simulation.lines, baud: pi ? null : guide.simulation.baud }} />
+      </SignInGate>
       <div className="mt-6 max-w-3xl">
         <p className="flex items-start gap-2 text-sm leading-relaxed text-fg-subtle"><Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{t.honest}</p>
         <Link href={`/projects/${slug}`} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-hover">{t.guide}<ArrowRight className="h-4 w-4" aria-hidden /></Link>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Info, Wrench } from "lucide-react";
+import { SignInGate } from "@/components/auth/sign-in-gate";
 import { Container } from "@/components/ui/container";
 import { RoverBuilder } from "@/components/workshop/rover/rover-builder";
 import guide from "@/content/guides/four-wheel-drive-rover";
@@ -30,7 +31,7 @@ export default async function WorkshopPage() {
     <Container className="pb-12 pt-6 sm:pt-8">
       <h1 className="text-3xl font-semibold tracking-tight text-fg sm:text-4xl"><span className="font-headline font-normal text-brand-gradient">{t.title}</span></h1>
       <p className="mt-2 max-w-3xl text-fg-muted">{t.lead}</p>
-      <RoverBuilder catalog={catalog} source={guide.code[0]!.source} />
+      <SignInGate kind="build" poster="/workshop/rover.jpg"><RoverBuilder catalog={catalog} source={guide.code[0]!.source} /></SignInGate>
       <Link href="/workshop/build" className="group mt-8 grid items-center overflow-hidden rounded-[28px] border border-line bg-ink-850 transition-colors hover:border-accent/50 lg:grid-cols-[1.35fr_1fr]">
         {/* eslint-disable-next-line @next/next/no-img-element -- static render of the 3D scenes */}
         <img src="/workshop/builds.jpg" alt="" width={1600} height={900} loading="lazy" className="aspect-video h-full w-full object-cover" />

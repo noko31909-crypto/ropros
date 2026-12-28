@@ -28,6 +28,8 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
   Server components: `ns[await getLocale()]` (`lib/i18n/server.ts`); client: `useMessages(ns)`. Locale = `lang` cookie,
   switched by `components/i18n/locale-switcher.tsx`. Every new UI string goes into all three languages.
 - `components/auth/auth-provider.tsx` — session, profile (XP/level from `public.users`), sign-in modal (`useAuth()`)
+- Sign-in to try (owner request 2026-12): the FTC and FLL simulators and every 3D build sit in `components/auth/sign-in-gate.tsx` (strings `lib/i18n/messages/gate.ts`). Students of a class pass without an
+  account. Guides, lessons, calculators, finder and serial monitor stay open. It is only a page gate, never use it to protect data.
 - `lib/nav.ts` — single nav config (header, mobile, footer)
 - Two sites, one repo (`lib/edition.ts`): `NEXT_PUBLIC_EDITION=maker` (its own Vercel project) is ropros without FTC, FLL and FIRST. `FULL_ONLY` sections
   answer 404 there (`proxy.ts`), nav, home, about, offline and `/admin` drop them, its own words are in `lib/i18n/messages/edition.ts`, and the mascot is the
