@@ -2,7 +2,7 @@ import { defineMessages } from "../config";
 
 export const home = defineMessages({
   en: {
-    video: { title: "ropros intro video", unmute: "Turn sound on", mute: "Turn sound off", play: "Play video", pause: "Pause video" },
+    video: { title: "ropros in one minute: the 3D builds of the site, cut to a track", watch: "Watch with sound", play: "Play video", pause: "Pause video" },
     eyebrow: (b: number, r: number) => `${b} ${b === 1 ? "build" : "builds"} · ${r} robotics ${r === 1 ? "guide" : "guides"}`,
     titleA: "Robotics education for everyone.", titleB: "A pathway into FIRST.",
     subtitle: "Making robotics education accessible and creating pathways into FIRST. Free lessons, an FTC Academy and hands-on builds for Arduino, ESP32 and Raspberry Pi.", ctaFtc: "FTC Academy",
@@ -17,7 +17,7 @@ export const home = defineMessages({
     communityTitle: "Share your build log", communityBody: "Photos, mods and lessons learned. Real builds only: no fake likes, no bots.", communityCta: "Join",
   },
   ru: {
-    video: { title: "Видео о ropros", unmute: "Включить звук", mute: "Выключить звук", play: "Воспроизвести видео", pause: "Пауза" },
+    video: { title: "ropros за одну минуту: 3D-сборки сайта под музыку", watch: "Смотреть со звуком", play: "Воспроизвести видео", pause: "Пауза" },
     eyebrow: (b: number, r: number) => `Сборок: ${b} · гайдов по робототехнике: ${r}`,
     titleA: "Робототехника для всех.", titleB: "Путь в FIRST.",
     subtitle: "Делаем обучение робототехнике доступным и открываем путь в FIRST. Бесплатные уроки, FTC Academy и практические проекты на Arduino, ESP32 и Raspberry Pi.", ctaFtc: "FTC Academy",
@@ -32,7 +32,7 @@ export const home = defineMessages({
     communityTitle: "Поделитесь журналом сборки", communityBody: "Фото, доработки и выводы. Только реальные сборки: без накруток и ботов.", communityCta: "Присоединиться",
   },
   kk: {
-    video: { title: "ropros туралы бейне", unmute: "Дыбысты қосу", mute: "Дыбысты өшіру", play: "Бейнені ойнату", pause: "Кідірту" },
+    video: { title: "ropros бір минутта: сайттың 3D құрастырмалары музыкамен", watch: "Дыбыспен көру", play: "Бейнені ойнату", pause: "Кідірту" },
     eyebrow: (b: number, r: number) => `Құрастыру: ${b} · робототехника нұсқаулығы: ${r}`,
     titleA: "Робототехника баршаға.", titleB: "FIRST-ке апаратын жол.",
     subtitle: "Робототехниканы оқуды қолжетімді етіп, FIRST-ке жол ашамыз. Тегін сабақтар, FTC Academy және Arduino, ESP32, Raspberry Pi бойынша практикалық жобалар.", ctaFtc: "FTC Academy",

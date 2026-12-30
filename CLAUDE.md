@@ -31,6 +31,8 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
 - Sign-in to try (owner request 2026-12): the FTC and FLL simulators and every 3D build sit in `components/auth/sign-in-gate.tsx` (strings `lib/i18n/messages/gate.ts`). Students of a class pass without an
   account. Guides, lessons, calculators, finder and serial monitor stay open. It is only a page gate, never use it to protect data.
 - `lib/nav.ts` — single nav config (header, mobile, footer)
+- Home film (`components/home/intro-video.tsx`, `public/intro/`): `ropros-edit-loop.mp4` plays silently, `ropros-edit.mp4` (one minute, our own synthesized track) starts on
+  "Watch with sound". Both are renders of the workshop's 3D scenes; the wire count in them comes from the guides. The maker edition shows the rover picture instead.
 - Two sites, one repo (`lib/edition.ts`): `NEXT_PUBLIC_EDITION=maker` (its own Vercel project) is ropros without FTC, FLL and FIRST. `FULL_ONLY` sections
   answer 404 there (`proxy.ts`), nav, home, about, offline and `/admin` drop them, its own words are in `lib/i18n/messages/edition.ts`, and the mascot is the
   pixel art without the team number. Anything new about FTC/FLL/FIRST goes under a `FULL_ONLY` path or behind `MAKER`; CI builds that edition and

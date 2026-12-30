@@ -72,7 +72,7 @@ export default async function HomePage() {
         <div className="pointer-events-none absolute inset-0 bg-grid [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
         <div className="pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[900px] -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" />
         <Container>
-          <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-10 py-10 sm:gap-14 sm:py-32 lg:grid-cols-[1.15fr_1fr]">
+          <div className={clsx(MAKER ? "py-10" : "pb-24 pt-10", "relative grid grid-cols-[minmax(0,1fr)] items-center gap-10 sm:gap-14 sm:py-32 lg:grid-cols-[1.15fr_1fr]")}>
             <div className="animate-fade-up">
               <p className="inline-flex items-center gap-2 rounded-full border border-line bg-ink-900 px-3 py-1 font-mono text-xs text-fg-muted">
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" />{t.eyebrow(CATALOG_COUNTS.builds, CATALOG_COUNTS.robotics)}
@@ -89,7 +89,7 @@ export default async function HomePage() {
                 <ButtonLink href="/finder" variant="secondary" size="lg"><PackageSearch className="h-4 w-4 text-accent" aria-hidden />{t.ctaFinder}</ButtonLink>
               </div>
             </div>
-            <div className="relative">
+            <div className="group/film relative">
               {MAKER ? (
                 <Link href="/workshop" className="block overflow-hidden rounded-[28px] border border-line transition-colors hover:border-accent/50">
                   {/* eslint-disable-next-line @next/next/no-img-element -- static render of the 3D scene */}
@@ -99,8 +99,8 @@ export default async function HomePage() {
               {/* Switch hops in front. The maker edition uses the pixel art, which carries no team number. */}
               {/* eslint-disable-next-line @next/next/no-img-element -- small static asset */}
               <img src={MAKER ? "/switch/px-cheer.webp" : "/switch.webp"} alt={t.mascotAlt} width={MAKER ? 135 : 710} height={MAKER ? 126 : 720}
-                className={clsx(MAKER && "[image-rendering:pixelated]", "pointer-events-none absolute -bottom-10 -left-6 w-28 animate-switch-bob drop-shadow-[0_18px_30px_rgba(167,139,250,.35)] motion-reduce:animate-none sm:-bottom-14 sm:-left-12 sm:w-44")} />
-              <p className="absolute -bottom-9 left-24 rounded-full border border-accent/40 bg-ink-900/90 px-3 py-1 font-mono text-xs text-accent backdrop-blur sm:-bottom-10 sm:left-36">{t.mascotLine}</p>
+                className={clsx(MAKER ? "-bottom-10 [image-rendering:pixelated] sm:-bottom-14" : "-bottom-20 sm:-bottom-28", "pointer-events-none absolute -left-6 w-28 animate-switch-bob drop-shadow-[0_18px_30px_rgba(167,139,250,.35)] transition-opacity group-has-[.film-full]/film:opacity-0 motion-reduce:animate-none sm:-left-12 sm:w-44")} />
+              <p className={clsx(MAKER ? "-bottom-9 sm:-bottom-10" : "-bottom-12 sm:-bottom-14", "absolute left-24 rounded-full border border-accent/40 bg-ink-900/90 px-3 py-1 font-mono text-xs text-accent backdrop-blur transition-opacity group-has-[.film-full]/film:opacity-0 sm:left-36")}>{t.mascotLine}</p>
             </div>
           </div>
         </Container>
