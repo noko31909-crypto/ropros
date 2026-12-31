@@ -1,7 +1,8 @@
 import type { LucideIcon } from "lucide-react";
-import { ChartColumn, Bot, Boxes, CircuitBoard, Calculator, ClipboardList, Compass, Gamepad2, GraduationCap, Hammer, ListOrdered, HeartHandshake, MapPin, School, Trophy, UsersRound, Cpu, Layers, PackageSearch, Plug, Radio, Route, ShoppingCart, Usb, Users, Wrench } from "lucide-react";
+import { ChartColumn, Bot, Boxes, CircuitBoard, Calculator, Cog, ClipboardList, Compass, Gamepad2, GraduationCap, Hammer, ListOrdered, HeartHandshake, MapPin, School, Trophy, UsersRound, Cpu, Layers, PackageSearch, Plug, Radio, Route, ShoppingCart, Usb, Users, Wrench } from "lucide-react";
 import type { common } from "@/lib/i18n/messages/common";
 import { MAKER } from "@/lib/edition";
+import { UNDERLINGS_URL } from "@/lib/underlings";
 
 type T = (typeof common)["en"];
 export type NavLink = { label: string; href: string; description?: string; icon?: LucideIcon; group?: string };
@@ -15,6 +16,7 @@ export function buildNav(t: T): NavItem[] {
     { key: "projects", label: t.nav.hub, icon: CircuitBoard, children: [
       { label: t.nav.allBuilds, href: "/projects", description: t.nav.allBuildsDesc, icon: Layers },
       { label: t.nav.workshop, href: "/workshop", description: t.nav.workshopDesc, icon: Hammer },
+      { label: t.nav.turn, href: "/turn", description: t.nav.turnDesc, icon: Cog },
       { label: t.nav.tracks, href: "/tracks", description: t.nav.tracksDesc, icon: Route },
       { label: t.nav.classes, href: "/classes", description: t.nav.classesDesc, icon: School },
       { label: t.nav.robotics, href: "/projects?category=robotics", description: t.nav.roboticsDesc, icon: Bot },
@@ -55,6 +57,7 @@ export function buildFooter(t: T): { title: string; links: NavLink[] }[] {
       { label: t.nav.lab, href: "/lab" },
       { label: t.nav.hub, href: "/projects" },
       { label: t.nav.workshop, href: "/workshop" },
+      { label: t.nav.turn, href: "/turn" },
       { label: t.nav.tracks, href: "/tracks" },
       { label: t.nav.classes, href: "/classes" },
       { label: t.nav.robotics, href: "/projects?category=robotics" },
@@ -85,6 +88,7 @@ export function buildFooter(t: T): { title: string; links: NavLink[] }[] {
       { label: t.footer.buildLogs, href: "/community" },
       { label: t.footer.guides, href: "/projects" },
       { label: t.footer.about, href: "/about" },
+      { label: "Underlings", href: UNDERLINGS_URL },
     ]},
   ];
   return MAKER ? cols.filter((c) => c.title !== t.nav.ftc) : cols;

@@ -16,12 +16,14 @@ import { TRACKS } from "@/lib/tracks";
 import { LAB_SKILLS } from "@/content/lab/skills";
 import { labMessages } from "@/lib/i18n/messages/lab";
 import { roverMessages } from "@/lib/i18n/messages/rover";
+import { turnMessages } from "@/lib/i18n/messages/turn";
 import { Compass, GraduationCap, Hammer, PlayCircle, School } from "lucide-react";
 import { PathwayStats } from "@/components/first/pathway-stats";
 import { firstMessages } from "@/lib/i18n/messages/first";
 import { common } from "@/lib/i18n/messages/common";
 import { editionMessages } from "@/lib/i18n/messages/edition";
 import { MAKER } from "@/lib/edition";
+import { UNDERLINGS_URL } from "@/lib/underlings";
 
 function SectionHeading({ title, href, cta }: { title: string; href: string; cta: string }) {
   return (
@@ -56,6 +58,7 @@ export default async function HomePage() {
   const lm = labMessages[locale];
   const fm = firstMessages[locale].home;
   const wm = roverMessages[locale].promo;
+  const turn = turnMessages[locale];
   // The platforms a track uses, as the same neon pills the cards carry.
   const boardsOf = (guides: readonly string[]) => [...new Set(guides.flatMap((slug) => { const p = getProject(slug); return p ? [p.board] : []; }))];
   // Icons carry the platform colours of the card pills (Arduino teal, ESP32 orange, Raspberry Pi pink).
@@ -72,6 +75,13 @@ export default async function HomePage() {
         <div className="pointer-events-none absolute inset-0 bg-grid [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
         <div className="pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[900px] -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" />
         <Container>
+          {/* People who come from the videos look for the machine in them first. */}
+          <Link href="/turn" className="relative mt-4 flex min-h-12 items-center gap-3 rounded-full border border-line bg-ink-900 py-1.5 pl-3 pr-5 text-sm leading-snug text-fg transition-colors hover:border-accent/50 sm:mt-6 sm:w-fit">
+            {/* eslint-disable-next-line @next/next/no-img-element -- small static render */}
+            <img src="/turn/duck.webp" alt="" width={36} height={38} className="h-9 w-9 shrink-0 object-contain" />
+            <span className="min-w-0 flex-1">{turn.bar}</span>
+            <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-accent">{turn.barCta}<ArrowRight className="h-4 w-4" aria-hidden /></span>
+          </Link>
           <div className={clsx(MAKER ? "py-10" : "pb-24 pt-10", "relative grid grid-cols-[minmax(0,1fr)] items-center gap-10 sm:gap-14 sm:py-32 lg:grid-cols-[1.15fr_1fr]")}>
             <div className="animate-fade-up">
               <p className="inline-flex items-center gap-2 rounded-full border border-line bg-ink-900 px-3 py-1 font-mono text-xs text-fg-muted">
@@ -103,6 +113,20 @@ export default async function HomePage() {
               <p className={clsx(MAKER ? "-bottom-9 sm:-bottom-10" : "-bottom-12 sm:-bottom-14", "absolute left-24 rounded-full border border-accent/40 bg-ink-900/90 px-3 py-1 font-mono text-xs text-accent backdrop-blur transition-opacity group-has-[.film-full]/film:opacity-0 sm:left-36")}>{t.mascotLine}</p>
             </div>
           </div>
+        </Container>
+      </section>
+
+      <section className="pt-14 sm:pt-20" aria-labelledby="underlings-title">
+        <Container>
+          <Link href={UNDERLINGS_URL} className="group grid items-center overflow-hidden rounded-[28px] border border-line bg-ink-850 transition-colors hover:border-accent/50 lg:grid-cols-[1.35fr_1fr]">
+            {/* eslint-disable-next-line @next/next/no-img-element -- static render of the 3D scene */}
+            <img src="/turn/underlings-wide.webp" alt={turn.officeAlt} width={864} height={486} loading="lazy" className="aspect-video h-full w-full object-cover" />
+            <div className="p-6 sm:p-10">
+              <h2 id="underlings-title" className="text-[1.75rem] font-semibold leading-tight tracking-tight text-fg sm:text-4xl">{turn.officeTitle}</h2>
+              <p className="mt-3 text-fg-muted">{turn.officeBody}</p>
+              <span className="btn btn-primary mt-6">{turn.officeCta}<ArrowRight className="h-4 w-4" aria-hidden /></span>
+            </div>
+          </Link>
         </Container>
       </section>
 

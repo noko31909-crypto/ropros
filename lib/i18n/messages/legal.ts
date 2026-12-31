@@ -68,6 +68,10 @@ export const privacyMessages = defineMessages({
         ],
         "A student can delete themselves from the class at any time. Deleting the class or the teacher’s account deletes all of its students and their progress.",
       ] },
+      { id: "turn", title: "The 10 billion turn machine", body: [
+        "On the /turn page everyone turns one machine. We store only sums: how many turns were made per country and per day. The country comes from the network address, and no turn is linked to a person or an account.",
+        "To stop robots from turning, the database counts turns per network and minute. It keeps only a hash of the IP address, and the next turns delete it once it is 5 minutes old. How many turns you made is kept in your browser.",
+      ] },
       { id: "cookies", title: "Cookies and local storage", body: [
         "We use only what the site needs to work. There are no advertising or cross-site tracking cookies.",
         [
@@ -147,6 +151,10 @@ export const privacyMessages = defineMessages({
         ],
         "Ученик может удалить себя из класса в любой момент. Вместе с классом или аккаунтом учителя удаляются все его ученики и их прогресс.",
       ] },
+      { id: "turn", title: "Машина на 10 миллиардов оборотов", body: [
+        "На странице /turn все крутят одну машину. Мы храним только суммы: сколько оборотов сделано по странам и по дням. Страна определяется по сетевому адресу, и ни один оборот не связан с человеком или аккаунтом.",
+        "Чтобы машину не крутили роботы, база считает обороты для каждой сети по минутам. Она хранит только хеш IP-адреса, и следующие обороты стирают его, когда ему больше 5 минут. Сколько оборотов сделал ты, хранится в твоём браузере.",
+      ] },
       { id: "cookies", title: "Cookie и локальное хранилище", body: [
         "Мы используем только то, без чего сайт не работает. Рекламных и следящих cookie нет.",
         [
@@ -225,6 +233,10 @@ export const privacyMessages = defineMessages({
           "Қате сынып кодтары: оларды іріктеп табуға жол бермеу үшін дерекқор әр желі бойынша санайды. Ол IP мекенжайының тек хешін сақтайды және 10 минуттан кейінгі алғашқы кіру әрекетінде жояды.",
         ],
         "Оқушы өзін сыныптан кез келген уақытта өшіре алады. Сынып немесе мұғалім аккаунты жойылса, оның барлық оқушысы мен олардың прогресі де жойылады.",
+      ] },
+      { id: "turn", title: "10 миллиард айналымдық машина", body: [
+        "/turn бетінде барлығы бір машинаны айналдырады. Біз тек қосындыларды сақтаймыз: ел және күн бойынша қанша айналым жасалғанын. Ел желілік мекенжай бойынша анықталады, бірде-бір айналым адаммен немесе аккаунтпен байланыстырылмайды.",
+        "Машинаны роботтар айналдырмауы үшін дерекқор әр желінің айналымын минут сайын санайды. Ол IP мекенжайының тек хешін сақтайды, 5 минуттан асқанда келесі айналымдар оны өшіреді. Өзің қанша айналым жасағаның браузеріңде сақталады.",
       ] },
       { id: "cookies", title: "Cookie және жергілікті жад", body: [
         "Біз тек сайттың жұмысына қажет нәрселерді қолданамыз. Жарнамалық немесе бақылаушы cookie жоқ.",
