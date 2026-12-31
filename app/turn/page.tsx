@@ -26,10 +26,10 @@ export default async function TurnPage() {
     { href: "/projects", title: t.guidesTitle, body: t.guidesBody, cta: t.guidesCta, image: "/workshop/rover.jpg" },
   ];
   return (
-    <Container className="pb-20 pt-6 sm:pt-14">
-      <header className="mb-5 sm:mb-10">
+    <Container className="pb-20 pt-4 sm:pt-14">
+      <header className="mb-2 sm:mb-10">
         <h1 className="text-[2rem] font-semibold leading-tight tracking-tight text-fg sm:text-6xl">{t.title}</h1>
-        <p className="mt-2 max-w-2xl text-fg-muted sm:mt-4 sm:text-lg">{t.lead}</p>
+        <p className="mt-1.5 max-w-2xl leading-snug text-fg-muted sm:mt-4 sm:text-lg sm:leading-normal">{t.lead}</p>
       </header>
       <TurnMachine />
       <div className="mt-12 grid gap-3 sm:mt-16 sm:gap-4 lg:grid-cols-3">

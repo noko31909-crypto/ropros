@@ -233,7 +233,7 @@ export function TurnMachine() {
           className="absolute -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none rounded-full active:cursor-grabbing"
           style={{ left: `${((VIEW.cx + o.x) / VIEW.w) * 100}%`, top: `${((VIEW.cy + o.y) / VIEW.h) * 100}%`, width: `${(hit / VIEW.w) * 100}%`, aspectRatio: "1" }} />
         {!touched && (
-          <p className="pointer-events-none absolute left-[46%] top-[96%] whitespace-nowrap rounded-full bg-[#ffd21f] px-3.5 py-1.5 text-sm font-bold text-[#17131f] motion-safe:animate-pulse">{t.grab}</p>
+          <p className="pointer-events-none absolute left-[47%] top-[93.5%] whitespace-nowrap rounded-full bg-[#ffd21f] px-3.5 py-1.5 text-sm font-bold text-[#17131f] motion-safe:animate-pulse">{t.grab}</p>
         )}
       </div>
 
@@ -246,7 +246,7 @@ export function TurnMachine() {
           </Button>
           {speed > 0 && <Button size="lg" variant="ghost" aria-pressed={duck} onClick={() => setDuck((v) => !v)}>{duck ? t.duckOn : t.duckOff}</Button>}
         </div>
-        <dl className="grid grid-cols-[1fr_1fr_1.7fr] gap-2.5 sm:grid-cols-3 sm:gap-3">
+        <dl className="grid grid-cols-[1fr_1fr_1.7fr] gap-2.5 sm:gap-3">
           {([[t.you, ui.mine], [t.today, ui.today], [t.left, ui.ready ? Math.max(0, GOAL - ui.total) : null]] as const).map(([label, n]) => (
             <div key={label} className="rounded-2xl border border-line bg-ink-850 p-3.5 sm:p-4">
               <dt className="text-sm text-fg-muted">{label}</dt>
