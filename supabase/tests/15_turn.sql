@@ -1,0 +1,35 @@
+-- 0014: the machine that every visitor turns. Totals only move through add_turns(), at most 6000 turns a minute per network.
+select set_config('request.jwt.claim.sub', '', false);
+select set_config('request.headers', '{"cf-connecting-ip":"203.0.113.70","cf-ipcountry":"KZ"}', false);
+set role anon;
+select qa.eq('turn: nobody has turned it yet', $q$select public.turn_stats() ->> 'total'$q$, '0');
+select qa.eq('turn: a visitor adds turns', $q$select public.add_turns(25) ->> 'counted'$q$, '25');
+select qa.eq('turn: the total and the day follow', $q$select (public.turn_stats() ->> 'total') || '/' || (public.turn_stats() ->> 'today')$q$, '25/25');
+select qa.eq('turn: the country comes from the network', $q$select public.turn_stats() #>> '{countries,0,c}'$q$, 'KZ');
+select qa.deny('turn: no turns is refused', $q$select public.add_turns(0)$q$);
+select qa.deny('turn: turning back is refused', $q$select public.add_turns(-5)$q$);
+select qa.deny('turn: more than 600 at once is refused', $q$select public.add_turns(601)$q$);
+select qa.deny('turn: an empty batch is refused', $q$select public.add_turns(null)$q$);
+select qa.deny('turn: visitors cannot read the counters', $q$select count(*) from public.turn_counts$q$);
+select qa.deny('turn: visitors cannot write the counters', $q$insert into public.turn_counts (country, shard, turns) values ('KZ', 1, 1000000)$q$);
+select qa.deny('turn: visitors cannot change the counters', $q$update public.turn_days set turns = 10000000000$q$);
+select qa.deny('turn: visitors cannot see the addresses', $q$select count(*) from public.turn_limits$q$);
+select set_config('request.headers', '{"cf-connecting-ip":"203.0.113.71","cf-ipcountry":"<b>"}', false);
+select qa.eq('turn: a strange country is counted as unknown', $q$select public.add_turns(3) ->> 'counted'$q$, '3');
+select qa.eq('turn: unknown country is XX', $q$select public.turn_stats() #>> '{countries,1,c}'$q$, 'XX');
+-- One network, one minute, 6000 turns. The whole IPv6 /64 is one network.
+select set_config('request.headers', '{"cf-connecting-ip":"2001:db8:7::1","cf-ipcountry":"de"}', false);
+select qa.eq('turn: ten full batches in a minute count', $q$select sum((public.add_turns(600) ->> 'counted')::int)::text from generate_series(1, 10)$q$, '6000');
+select set_config('request.headers', '{"cf-connecting-ip":"2001:db8:7::2","cf-ipcountry":"DE"}', false);
+select qa.eq('turn: the next batch of that network waits', $q$select public.add_turns(1) ->> 'counted'$q$, '0');
+select set_config('request.headers', '{"cf-connecting-ip":"203.0.113.72","cf-ipcountry":"DE"}', false);
+select qa.eq('turn: another network is not held back', $q$select public.add_turns(1) ->> 'counted'$q$, '1');
+reset role;
+update public.turn_limits set minute = minute - interval '1 minute';
+set role authenticated;
+select set_config('request.headers', '{"cf-connecting-ip":"2001:db8:7::1","cf-ipcountry":"DE"}', false);
+select qa.eq('turn: a minute later it counts again, signed in or not', $q$select public.add_turns(2) ->> 'counted'$q$, '2');
+select qa.eq('turn: the busiest country is first', $q$select (public.turn_stats() #>> '{countries,0,c}') || (public.turn_stats() #>> '{countries,0,n}')$q$, 'DE6003');
+select qa.eq('turn: refused turns are not in the total', $q$select public.turn_stats() ->> 'total'$q$, '6031');
+reset role;
+select set_config('request.headers', '', false);

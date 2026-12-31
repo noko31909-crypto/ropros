@@ -1,7 +1,7 @@
 #!/bin/bash
 # Attack tests for the database rules, run against a throwaway local PostgreSQL (16+) set up like Supabase.
 #   PGHOST=/tmp PGPORT=5432 PGUSER=postgres supabase/tests/run.sh [after|before]
-# after (default) = 0001 + 0002 + 0003 + 0004 + 0005 + 0006 + 0007 + 0008 + 0009 + 0010 + 0011 + 0012 + 0013, before = 0001 only. Each check states the secure expectation, so a FAIL line
+# after (default) = 0001 + 0002 + 0003 + 0004 + 0005 + 0006 + 0007 + 0008 + 0009 + 0010 + 0011 + 0012 + 0013 + 0014, before = 0001 only. Each check states the secure expectation, so a FAIL line
 # is a weakness. The parallel checks at the end fire requests at the same instant, so every limit is proven
 # under concurrency. In "after" mode the script exits non-zero if any check fails, which is what CI relies on.
 # It drops and recreates $TEST_DB (default ropros_test): never point it at production.
@@ -28,6 +28,7 @@ $P -f "$R/migrations/0001_init.sql"
 [ "$MODE" = after ] && $P -f "$R/migrations/0011_team_robots.sql"
 [ "$MODE" = after ] && $P -f "$R/migrations/0012_official_teams.sql"
 [ "$MODE" = after ] && $P -f "$R/migrations/0013_classes.sql"
+[ "$MODE" = after ] && $P -f "$R/migrations/0014_turn_machine.sql"
 $P -f "$R/seed.sql"
 $P -f "$D/01_qa.sql"
 $P -f "$D/02_attacks.sql" >/dev/null
@@ -43,6 +44,7 @@ $P -f "$D/02_attacks.sql" >/dev/null
 [ "$MODE" = after ] && $P -f "$D/12_team_robots.sql" >/dev/null
 [ "$MODE" = after ] && $P -f "$D/13_official_teams.sql" >/dev/null
 [ "$MODE" = after ] && $P -f "$D/14_classes.sql" >/dev/null
+[ "$MODE" = after ] && $P -f "$D/15_turn.sql" >/dev/null
 $P -c "select case when pass then 'PASS' else 'FAIL' end as result, name, left(detail, 70) as detail from qa.results order by n"
 FAILED=$($P -tA -c "select count(*) from qa.results where not pass")
 $P -tA -c "select count(*) filter (where pass) || ' passed, ' || count(*) filter (where not pass) || ' failed' from qa.results"
@@ -137,6 +139,11 @@ if [ "$MODE" = after ]; then
   expect "20 simultaneous school applications (limit 2 a day), stored" "$($P -tA -c "select count(*) from public.school_partners where user_id = '$IP'")" 2
   for i in $(seq 1 20); do $P -c "$(as $IP) select public.request_mentorship('cad', 'en', 'Race request number $i');" >/dev/null 2>&1 & done; wait
   expect "20 simultaneous mentorship requests (limit 3 a day), stored" "$($P -tA -c "select count(*) from public.mentorship_requests where user_id = '$IP'")" 3
+  # The gear machine: 40 batches of 600 turns from one network at the same instant, 6000 a minute at most. They have to fall into one minute.
+  while [ "$(date +%S)" -gt 40 ]; do sleep 1; done
+  T0=$($P -tA -c "select public.turn_stats() ->> 'total'")
+  for i in $(seq 1 40); do $P -c "set role anon; select set_config('request.headers','{\"cf-connecting-ip\":\"198.51.100.9\",\"cf-ipcountry\":\"FR\"}',false); select public.add_turns(600);" >/dev/null 2>&1 & done; wait
+  expect "40 simultaneous batches of 600 turns from one network (limit 6000 a minute), counted" "$(( $($P -tA -c "select public.turn_stats() ->> 'total'") - T0 ))" 6000
   # Team Hub: every limit under parallel requests.
   TH=99999999-0000-4000-8000-000000000011
   $P -c "insert into auth.users (id, email) values ('$TH', 'th@example.com')"

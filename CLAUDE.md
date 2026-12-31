@@ -8,7 +8,7 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
 ## Stack
 - Next.js (App Router) + TypeScript (strict) + Tailwind CSS v4 + lucide-react
 - Supabase (Postgres + Auth + Storage). Schema: `supabase/migrations/0001_init.sql` + `0002_security_hardening.sql`
-  + `0003_workbench_comments.sql` + `0004_moderation_notifications.sql` + `0005_tracks_and_makers.sql` + `0006_lab_mastery.sql` + `0007_first_pathway.sql` + `0008_impact_hub.sql` + `0009_team_hub.sql` + `0010_assessments_stories.sql` + `0011_team_robots.sql` + `0012_official_teams.sql` + `0013_classes.sql` (dashboard copies in `supabase/dashboard/` (6a–6e, 7a–7b, 8a–8g, 9a, 10a–10e, 11a, 12a–12e, 13a–13i, 14a–14j, 15a–15f, 16a–16d, 17a–17e, 18a–18k, run in order; max 2 functions per file, unique dollar tags — the SQL editor mis-parses bigger scripts); keep their comments free of quotes and semicolons for the SQL editor).
+  + `0003_workbench_comments.sql` + `0004_moderation_notifications.sql` + `0005_tracks_and_makers.sql` + `0006_lab_mastery.sql` + `0007_first_pathway.sql` + `0008_impact_hub.sql` + `0009_team_hub.sql` + `0010_assessments_stories.sql` + `0011_team_robots.sql` + `0012_official_teams.sql` + `0013_classes.sql` + `0014_turn_machine.sql` (dashboard copies in `supabase/dashboard/` (6a–6e, 7a–7b, 8a–8g, 9a, 10a–10e, 11a, 12a–12e, 13a–13i, 14a–14j, 15a–15f, 16a–16d, 17a–17e, 18a–18k, 19a–19b, run in order; max 2 functions per file, unique dollar tags — the SQL editor mis-parses bigger scripts); keep their comments free of quotes and semicolons for the SQL editor).
   Attack tests: `supabase/tests/run.sh` against a throwaway local Postgres (CI runs it); every new rule or limit gets a check there, limits also a parallel one.
 - zod for every external input. Versions are pinned exactly in package.json; verify they are current before installing.
 
@@ -48,6 +48,11 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
   guide parts tables tick owned parts; `WorkbenchSummary` on home and profile.
 - `/shopping` — missing parts for saved builds (`lib/saved.ts`) minus the workbench (`lib/shopping.ts`, store search links, no affiliate tags).
 - `/serial` — Web Serial monitor (`components/serial/serial-monitor.tsx`, `lib/serial.ts`); guide code tabs link to it with the sketch's baud.
+- `/turn` (0014, both editions): ten gear pairs that all visitors turn together until 10 billion turns ring the bell. `lib/turn/machine.ts` (pure numbers), `draw.ts` (canvas from the sprites in
+  `public/turn/`, renders of our own 3D scenes), `components/turn/turn-machine.tsx`, strings `lib/i18n/messages/turn.ts`, tests `tests/turn.test.ts`. The browser calls `turn_stats()` and `add_turns()` itself;
+  own turns live in local storage (`ropros:turn`). The database keeps sums per country and day only, never who turned. The videos send people here: the home page opens with a bar to it.
+- Underlings is the owner's other project (owner request 2026-12-31: promote both). `lib/underlings.ts` is its early access page, linked from the home page, `/turn` and the footer. ropros never collects
+  emails for it, and nothing here promises a price, a date or a download.
 - MCP server (owner request 2026-12, the one place where the site talks about Claude): `POST /api/mcp`, page `/mcp`, strings `lib/i18n/messages/mcp.ts`. Hand-written, no SDK: `lib/mcp/protocol.ts`
   (stateless JSON-RPC, revisions 2026-07-28, 2025-11-25 and 2025-06-18), `lib/mcp/tools.ts` (6 read-only tools over the guides, finder, shopping list and circuit checker). It never reads cookies, accounts or the database.
   No model runs on ropros. Tests `tests/mcp.test.ts`.
@@ -160,7 +165,7 @@ generator were removed; don't add AI wording or AI-styled UI back without the ow
 5. Done: daily cap of 3 rewarded posts per user (`reward_post()`).
 6. Rate limiter in `lib/rate-limit.ts` is in-memory (per-instance burst control only). Daily limits that matter live in
    Postgres (0002): 10 posts, 5 photos waiting without a post, 3 completed / 5 simulated guides paying XP; (0003) 50 comments a day,
-   200 workbench parts; (0004) 300 saved builds, 20 reports a day; (0005) one track bonus a day; (0007) 150 FTC lessons, 3 help requests a day; (0008) 10 outreach events, 2 school applications, 3 mentorship requests a day; (0009) 3 teams per maker, 2 new teams a day, 40 members, 10 join attempts a day, 20 meetings per team a day, 100 goals per team; (0011) 10 robots per team, 5 robot uploads per maker a day; (0012) 5000 official teams per sync, 10 team detail edits per team a day; (0013) 10 classes per teacher, 3 new classes a day, 40 students and 20 guides per class, 100 wrong class codes per network address in 10 minutes. The `assistant_usage` table and `consume_assistant_quota()` from 0002 are no longer used by the app.
+   200 workbench parts; (0004) 300 saved builds, 20 reports a day; (0005) one track bonus a day; (0007) 150 FTC lessons, 3 help requests a day; (0008) 10 outreach events, 2 school applications, 3 mentorship requests a day; (0009) 3 teams per maker, 2 new teams a day, 40 members, 10 join attempts a day, 20 meetings per team a day, 100 goals per team; (0011) 10 robots per team, 5 robot uploads per maker a day; (0012) 5000 official teams per sync, 10 team detail edits per team a day; (0013) 10 classes per teacher, 3 new classes a day, 40 students and 20 guides per class, 100 wrong class codes per network address in 10 minutes; (0014) 600 turns per call, 6000 turns a minute per network address. The `assistant_usage` table and `consume_assistant_quota()` from 0002 are no longer used by the app.
 7. Not built: flashing ESP32 firmware from the browser. It needs Espressif's `esptool-js` (install it through the Socket npm
    firewall, not straight from npmjs) and firmware to flash: the guides ship source code, not binaries.
 8. Shopping list prices: none on purpose (no price source); the links open each shop's own search.
